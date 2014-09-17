@@ -3,8 +3,11 @@
 ##hostfile:
 
 `10.78.254.1     symphony.prv.cluster symphony`
+
 `10.78.254.2     symphony-directory.prv.cluster symphony-directory`
+
 `10.78.254.3     symphony-repo.prv.cluster symphony-repo`
+
 `10.78.254.4     symphony-monitor.prv.cluster symphony-monitor`
 
 ##packages:
