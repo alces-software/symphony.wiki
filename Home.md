@@ -98,7 +98,7 @@ sed -i -e 's/$releasever/7Server/g' /etc/yum.repos.d/pulp.repo
 ```
 yum -y install https://anorien.csc.warwick.ac.uk/mirrors/epel/7/x86_64/e/epel-release-7-1.noarch.rpm
 ```
-
+## Pulp
 * Install database
 ```
 yum -y install mongodb-server
@@ -138,18 +138,25 @@ systemctl start pulp_celerybeat
 systemctl enable pulp_resource_manager
 systemctl start pulp_resource_manager
 ```
-## Admin Client
+## Pulp Admin Client
 
+* Packages 
+```
 yum groupinstall pulp-admin
+```
+
 edit /etc/pulp/admin/admin.conf:
 server=symphony-repo.prv.cluster
 verify_ssl=false
 
 TODO enable proper ssl
 
+* Setup Admin user
+```
 pulp-admin login -u admin -p admin
 pulp-admin auth user update --login admin --password 'sqrt(s*w)'
-TODO set site password
+#TODO set site password
+```
 
 ##Import Repos
 
