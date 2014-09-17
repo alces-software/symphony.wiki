@@ -20,6 +20,8 @@ systemctl start firewalld
 
 #SYMPHONY
 
+(centos 7 minimal)
+
 ##configure hostname + networking
 
 edit /etc/hostname 
