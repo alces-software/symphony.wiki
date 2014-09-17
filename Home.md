@@ -79,7 +79,7 @@ firewall-cmd --add-service ssh --zone private --permanent
 install repos:
 
 curl https://repos.fedorapeople.org/repos/pulp/pulp/rhel-pulp.repo > /etc/yum.repos.d/pulp.repo
-#TODO fix 7 != 7server bug in pulp repos
+TODO fix 7 != 7server bug in pulp repos
 sed -i -e 's/$releasever/7Server/g' /etc/yum.repos.d/pulp.repo
 
 yum -y install https://anorien.csc.warwick.ac.uk/mirrors/epel/7/x86_64/e/epel-release-7-1.noarch.rpm
@@ -99,7 +99,7 @@ systemctl start qpidd
 
 Edit /etc/pulp/server.conf
 
-#TODO use SSL
+TODO use SSL
 
 Init pulp DB:
 
@@ -124,7 +124,7 @@ edit /etc/pulp/admin/admin.conf:
 server=symphony-repo.prv.cluster
 verify_ssl=false
 
-#TODO enable proper ssl
+TODO enable proper ssl
 
 pulp-admin login -u admin -p admin
 pulp-admin auth user update --login admin --password 'sqrt(s*w)'
