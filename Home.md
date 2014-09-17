@@ -20,7 +20,7 @@ systemctl start firewalld
 
 #SYMPHONY
 
-(centos 7 minimal)
+_(centos 7 minimal)_
 
 ##configure hostname + networking
 
@@ -47,13 +47,13 @@ ONBOOT=yes
 PEERDNS=no
 ZONE=external
 
-##Setup firewall to forward traffic on the external network:
+##Firewall
 
 firewall-cmd --zone=external --add-masquerade --permanent
 
 #SYMPHONY-REPO
 
-(centos 7 minimal vm with large data disk mounted on /var/lib/pulp/content/)
+_(centos 7 minimal vm with large data disk mounted on /var/lib/pulp/content/)_
 
 ##configure hostname + networking:
 
