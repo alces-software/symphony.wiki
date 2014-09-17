@@ -14,7 +14,7 @@
 yum -y install vim yum-priorities augeas
 ```
 
-*general setup
+* General setup
 ```
 systemctl disable NetworkManager
 ```
