@@ -1,6 +1,6 @@
 #ALL
 
-##hostfile:
+* hostfile:
 
 ```
 10.78.254.1     symphony.prv.cluster symphony
@@ -9,28 +9,32 @@
 10.78.254.4     symphony-monitor.prv.cluster symphony-monitor
 ```
 
-##packages:
-
+* packages:
+```
 yum -y install vim yum-priorities augeas
+```
 
+*general setup
+```
 systemctl disable NetworkManager
+```
 
-##Setup firewall
-
+* Setup firewall
+```
 systemctl enable firewalld
 systemctl start firewalld
+```
 
 #SYMPHONY
+_base image = (centos 7 minimal)_
 
-_(centos 7 minimal)_
+* Configure hostname + networking
+```
+echo symphont.prv.cluster > /etc/hostname 
+```
 
-##configure hostname + networking
-
-edit /etc/hostname 
-symphony.prv.cluster
-
-eth0 = primary network
-
+* eth0 = primary network
+```
 IPV6INIT=no
 BOOTPROTO=none
 DEVICE=eth0
@@ -39,30 +43,32 @@ IPADDR=10.78.254.1
 NETMASK=255.255.0.0
 NETWORK=10.78.0.0
 ZONE=trusted
+```
 
-eth1 = public network dhcp
-
+* eth1 = public network dhcp
+```
 IPV6INIT=no
 BOOTPROTO=dhcp
 DEVICE=eth1
 ONBOOT=yes
 PEERDNS=no
 ZONE=external
+```
 
-##Firewall
-
+* Firewall
+```
 firewall-cmd --zone=external --add-masquerade --permanent
+```
 
 #SYMPHONY-REPO
-
 _(centos 7 minimal vm with large data disk mounted on /var/lib/pulp/content/)_
 
-##configure hostname + networking:
+* Configure hostname + networking:
+```
+echo symphony-repo.prv.cluster > /etc/hostname 
+```
 
-edit /etc/hostname 
-symphony-repo.prv.cluster
-
-eth0 = primary network
+* eth0 = primary network
 ```
 IPV6INIT=no
 BOOTPROTO=none
@@ -76,14 +82,14 @@ DNS=10.78.254.2
 ZONE=private
 ```
 
-## firewall
+* Firewall
 ```
 firewall-cmd --new-zone private --permanent
 firewall-cmd --add-service http --zone private --permanent
 firewall-cmd --add-service ssh --zone private --permanent
 ```
 
-* install repos:
+* Install repos:
 ```
 curl https://repos.fedorapeople.org/repos/pulp/pulp/rhel-pulp.repo > /etc/yum.repos.d/pulp.repo
 #TODO fix 7 != 7server bug in pulp repos
@@ -92,13 +98,14 @@ sed -i -e 's/$releasever/7Server/g' /etc/yum.repos.d/pulp.repo
 ```
 yum -y install https://anorien.csc.warwick.ac.uk/mirrors/epel/7/x86_64/e/epel-release-7-1.noarch.rpm
 ```
-* install database
+
+* Install database
 ```
 yum -y install mongodb-server
 systemctl enable mongod
 systemctl start mongod
 ```
-* install message broker
+* Install message broker
 ```
 yum -y install qpid-cpp-server qpid-cpp-server-store
 #TODO Fix bug for augeas with qpidd
