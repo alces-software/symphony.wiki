@@ -137,13 +137,10 @@ TODO set site password
 ###Centos 7
 `pulp-admin rpm repo create --repo-id=centos7.0 --feed=http://www.mirrorservice.org/sites/mirror.centos.org/7.0.1406/os/x86_64/ --serve-http=true --relative-url=centos/7.0/os/
 pulp-admin rpm repo sync run --repo-id centos7.0 --bg
-
 pulp-admin rpm repo create --repo-id=centos7.0-updates --feed=http://www.mirrorservice.org/sites/mirror.centos.org/7.0.1406/updates/x86_64/ --serve-http=true --relative-url=centos/7.0/updates
 pulp-admin rpm repo sync run --repo-id centos7.0-updates --bg
-
 pulp-admin rpm repo create --repo-id=epel7 --feed=http://anorien.csc.warwick.ac.uk/mirrors/epel/7/x86_64/ --serve-http=true --relative-url=epel7
 pulp-admin rpm repo sync run --bg --repo-id=epel7
-
 pulp-admin rpm repo create --repo-id=cobbler-el7 --feed=http://download.opensuse.org/repositories/home:/libertas-ict:/cobbler26/CentOS_CentOS-7/noarch/ --serve-http=true --relative-url=cobbler/el7
 pulp-admin rpm repo sync run --bg --repo-id=cobbler-el7`
 
