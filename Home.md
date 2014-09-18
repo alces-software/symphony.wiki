@@ -173,6 +173,16 @@ pulp-admin rpm repo sync run --bg --repo-id=epel7
 
 pulp-admin rpm repo create --repo-id=cobbler-el7 --feed=http://download.opensuse.org/repositories/home:/libertas-ict:/cobbler26/CentOS_CentOS-7/noarch/ --serve-http=true --relative-url=cobbler/el7
 pulp-admin rpm repo sync run --bg --repo-id=cobbler-el7
+
+pulp-admin rpm repo create --repo-id=pulp-el7 --feed=https://repos.fedorapeople.org/repos/pulp/pulp/stable/2/7Server/x86_64/ --serve-http=true --relative-url=pulp/el7 
+pulp-admin rpm repo sync run --bg --repo-id=pulp-el7
+
+pulp-admin rpm repo create --repo-id=puppet-deps-el7 --feed=https://yum.puppetlabs.com/el/7/dependencies/x86_64/ --serve-http=true --relative-url=puppet/deps/el7
+pulp-admin rpm repo sync run --bg --repo-id=puppet-deps-el7
+
+pulp-admin rpm repo create --repo-id=puppet-base-el7 --feed=https://yum.puppetlabs.com/el/7/products/x86_64 --serve-http=true --relative-url=puppet/base/el7
+pulp-admin rpm repo sync run --bg --repo-id=puppet-base-el7
+
 ```
 
 
