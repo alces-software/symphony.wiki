@@ -64,12 +64,100 @@ NM_CONTROLLED=no
 firewall-cmd --zone=external --add-masquerade --permanent
 firewall-cmd --new-zone private --permanent
 #dhcp
-firewall-cmd --zone private --add-service http --permanent
+firewall-cmd --zone private --add-service dhcpd --permanent
 #tftp
 firewall-cmd --zone private --add-service tftp --permanent
 #http
 firewall-cmd --zone private --add-service http --permanent
 ```
+
+###OpenVPN
+
+* Install
+```
+yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel install openvpn easy-rsa
+```
+
+* Prepare SSL
+
+```
+mkdir /etc/openvpn/easyrsa
+CN=`hostname -f`
+cp -pav /usr/share/easy-rsa/2.0/* /etc/openvpn/easyrsa/
+sed -i /etc/openvpn/easyrsa/vars \
+ -e 's|KEY_COUNTRY=.*$|KEY_COUNTRY=\"GB\"|g' \
+ -e 's|KEY_PROVINCE=.*|KEY_PROVINCE=\"Oxfordshire"|g' \
+ -e 's|KEY_CITY=.*|KEY_CITY=\"Bicester\"|g' \
+ -e 's|KEY_ORG=.*|KEY_ORG=\"Alces Software Ltd\"|g' \
+ -e 's|KEY_EMAIL=.*|KEY_EMAIL=\"ssl@alces-software.com\"|g' \
+ -e 's|KEY_NAME=.*|KEY_NAME=\"server\"|g' \
+ -e 's|KEY_OU=.*|KEY_OU=\"server\"|g' \
+ -e "s|KEY_CN=.*|KEY_CN=\"${CN}\"|g"
+cd /etc/openvpn/easyrsa/
+source ./vars
+./clean-all
+./pkitool --initca
+./pkitool --server server
+./build-dh
+```
+
+* Management vpn
+```
+cat << EOF > /etc/openvpn/manage.conf
+port 1194
+proto tcp
+dev tun0
+ca /etc/openvpn/easyrsa/keys/ca.crt
+cert /etc/openvpn/easyrsa/keys/server.crt
+key /etc/openvpn/easyrsa/keys/server.key
+dh /etc/openvpn/easyrsa/keys/dh2048.pem
+server 10.80.0.0 255.255.255.248
+ifconfig-pool-persist ipp.txt
+push "route 10.78.0.0 255.255.0.0"
+duplicate-cn
+keepalive 10 120
+comp-lzo
+persist-key
+persist-tun
+status openvpn-status.log
+log         /var/log/openvpn.log
+log-append  /var/log/openvpn.log
+verb 3
+client-cert-not-required
+username-as-common-name
+plugin /usr/lib64/openvpn/plugins/openvpn-plugin-auth-pam.so openvpn-manage
+EOF
+
+FQDN=10.101.0.46
+cat << EOF > /etc/openvpn/manage.client.conf
+client
+dev tun
+proto tcp
+remote $FQDN 1194
+resolv-retry infinite
+nobind
+persist-key
+persist-tun
+ca ca.crt
+auth-user-pass
+ns-cert-type server
+comp-lzo
+verb 3
+EOF
+
+cat << EOF > /etc/openvpn/manage.users
+EOF
+
+#Only allow specific users
+sed -e "/^account    required     pam_nologin.so$/iauth       required     pam_listfile.so onerr=fail item=group sense=allow file=/etc/openvpn/manage.users/" /etc/pam.d/login  > /etc/pam.d/openvpn-manage
+
+systemctl enable openvpn@manage.service
+systemctl start openvpn@manage.service
+
+firewall-cmd --zone trusted --add-interface tun0 --permanent
+```
+
+
 
 ###Cobbler
 
