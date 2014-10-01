@@ -125,6 +125,7 @@ yum groupinstall pulp-server-qpid
 * Edit /etc/pulp/server.conf
 
 TODO use SSL
+If you mount up /var/lib/pulp/content from external disk ensure dir is owned by apache:apache
 
 * Init pulp DB:
 ```
