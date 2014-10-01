@@ -1,4 +1,6 @@
-#ALL
+# ALL IMAGES
+
+_base image = (centos 7 minimal)_
 
 * hostfile:
 
