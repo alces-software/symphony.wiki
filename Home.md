@@ -45,6 +45,7 @@ IPADDR=10.78.254.1
 NETMASK=255.255.0.0
 NETWORK=10.78.0.0
 ZONE=trusted
+NM_CONTROLLED=no
 ```
 
 * eth1 = public network dhcp
@@ -55,6 +56,7 @@ DEVICE=eth1
 ONBOOT=yes
 PEERDNS=no
 ZONE=external
+NM_CONTROLLED=no
 ```
 
 * Firewall
@@ -82,6 +84,7 @@ NETWORK=10.78.0.0
 GATEWAY=10.78.254.1
 DNS=10.78.254.2
 ZONE=private
+NM_CONTROLLED=no
 ```
 
 * Firewall
@@ -251,6 +254,7 @@ skip_if_unavailable=1
 gpgcheck=0
 priority=11
 EOF
+
 ```
 
 
