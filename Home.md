@@ -163,7 +163,7 @@ firewall-cmd --zone trusted --add-interface tun0 --permanent
 
 * Install
 ```
-yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install cobbler httpd dhcp fence-agents tftp xinetd tftp-server
+yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install cobbler httpd dhcp fence-agents tftp xinetd tftp-server cobbler-web
 ```
 
 * Modify config
@@ -188,6 +188,12 @@ sed -i /etc/cobbler/dhcp.template \
 -e "s/^     option domain-name-servers 192.168.1.1;.*/     option domain-name-servers $PRIVATE_DHCP_DNS;/g" \
 -e "s/^     option subnet-mask         255.255.255.0;/     option subnet-mask         $PRIVATE_DHCP_NETMASK;/g" \
 -e "s/^     range dynamic-bootp        192.168.1.100 192.168.1.254;.*/     range dynamic-bootp        $PRIVATE_DHCP_RANGE;/g" 
+
+```
+
+* Set WebUI password for 'admin' user
+```
+htdigest /etc/cobbler/users.digest 'Cobbler' admin
 ```
 
 * Start services
