@@ -32,7 +32,7 @@ _base image = (centos 7 minimal)_
 
 * Configure hostname + networking
 ```
-echo symphont.prv.cluster > /etc/hostname 
+echo symphony.prv.cluster > /etc/hostname 
 ```
 
 * eth0 = primary network
