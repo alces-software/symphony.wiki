@@ -65,6 +65,38 @@ firewall-cmd --zone=external --add-masquerade --permanent
 firewall-cmd --new-zone private --permanent
 ```
 
+###Cobbler
+
+* Install
+```
+yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install cobbler
+```
+
+* Modify config
+```
+PASS=`
+#Set default password
+openssl passwd -1` ; sed -i /etc/cobbler/settings -e "s/^default_password_crypted.*/default_password_crypted: \"$PASS\"/g"
+#Set master ip
+IP=`hostname -i`; sed -i /etc/cobbler/settings -e "s/^server:.*/server: $IP/g"
+IP=`hostname -i`; sed -i /etc/cobbler/settings -e "s/^next_server:.*/next_server: $IP/g"
+#Enable dhcp management
+sed -i /etc/cobbler/settings -e "s/^manage_dhcp.*/manage_dhcp: 1/g"
+#Configure dhcp template
+PRIVATE_SUBNET=10.78.0.0
+PRIVATE_NETMASK=255.255.0.0
+PRIVATE_DHCP_GW=10.78.254.1
+PRIVATE_DHCP_DNS=10.78.254.2
+PRIVATE_DHCP_NETMASK=255.255.0.0
+PRIVATE_DHCP_RANGE="10.78.0.1 10.78.0.254"
+sed -i /etc/cobbler/dhcp.template \
+-e "s/^subnet 192.168.1.0 netmask 255.255.255.0 {.*/subnet $PRIVATE_SUBNET netmask $PRIVATE_NETMASK {/g" \
+-e "s/^     option routers             192.168.1.5;.*/     option routers             $PRIVATE_DHCP_GW;/g" \
+-e "s/^     option domain-name-servers 192.168.1.1;.*/     option domain-name-servers $PRIVATE_DHCP_DNS;/g" \
+-e "s/^     option subnet-mask         255.255.255.0;/     option subnet-mask         $PRIVATE_DHCP_NETMASK;/g" \
+-e "s/^     range dynamic-bootp        192.168.1.100 192.168.1.254;.*/     range dynamic-bootp        $PRIVATE_DHCP_RANGE;/g" 
+```
+
 #SYMPHONY-REPO
 _(centos 7 minimal vm with large data disk mounted on /var/lib/pulp/content/)_
 
@@ -281,4 +313,3 @@ priority=9
 EOF
 
 ```
-
