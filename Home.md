@@ -115,7 +115,12 @@ systemctl enable qpidd
 systemctl start qpidd
 ```
 
-Edit /etc/pulp/server.conf
+* Install pulp
+```
+yum groupinstall pulp-server-qpid
+```
+
+* Edit /etc/pulp/server.conf
 
 TODO use SSL
 
