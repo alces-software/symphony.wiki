@@ -63,8 +63,10 @@ NM_CONTROLLED=no
 ```
 firewall-cmd --zone=external --add-masquerade --permanent
 firewall-cmd --new-zone private --permanent
+#dhcp
+firewall-cmd --zone private --add-service http --permanent
 #tftp
-firewall-cmd --zone private --add-port 23/udp --permanent
+firewall-cmd --zone private --add-service tftp --permanent
 #http
 firewall-cmd --zone private --add-service http --permanent
 ```
@@ -73,7 +75,7 @@ firewall-cmd --zone private --add-service http --permanent
 
 * Install
 ```
-yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install cobbler httpd dhcp fence-agents tftp xinetd
+yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install cobbler httpd dhcp fence-agents tftp xinetd tftp-server
 ```
 
 * Modify config
@@ -109,6 +111,8 @@ systemctl start httpd
 systemctl enable httpd
 systemctl start xinetd
 systemctl enable xinetd
+systemctl start dhcpd
+systemctl enable dhcpd
 ```
 
 *Get loaders
