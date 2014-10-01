@@ -88,7 +88,10 @@ ZONE=private
 ```
 firewall-cmd --new-zone private --permanent
 firewall-cmd --add-service http --zone private --permanent
+firewall-cmd --add-service https --zone private --permanent
 firewall-cmd --add-service ssh --zone private --permanent
+#qpidd inbound non-https
+firewall-cmd --add-port 5672/tcp --zone private --permanent
 ```
 
 * Install repos:
