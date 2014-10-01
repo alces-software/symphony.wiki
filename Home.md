@@ -44,7 +44,7 @@ ONBOOT=yes
 IPADDR=10.78.254.1
 NETMASK=255.255.0.0
 NETWORK=10.78.0.0
-ZONE=trusted
+ZONE=private
 NM_CONTROLLED=no
 ```
 
@@ -62,6 +62,7 @@ NM_CONTROLLED=no
 * Firewall
 ```
 firewall-cmd --zone=external --add-masquerade --permanent
+firewall-cmd --new-zone private --permanent
 ```
 
 #SYMPHONY-REPO
@@ -185,7 +186,7 @@ pulp-admin rpm repo sync run --repo-id centos7.0-updates --bg
 pulp-admin rpm repo create --repo-id=epel7 --feed=http://anorien.csc.warwick.ac.uk/mirrors/epel/7/x86_64/ --serve-http=true --relative-url=epel7
 pulp-admin rpm repo sync run --bg --repo-id=epel7
 
-pulp-admin rpm repo create --repo-id=cobbler-el7 --feed=http://download.opensuse.org/repositories/home:/libertas-ict:/cobbler26/CentOS_CentOS-7/noarch/ --serve-http=true --relative-url=cobbler/el7
+pulp-admin rpm repo create --repo-id=cobbler-el7 --feed=http://download.opensuse.org/repositories/home:/libertas-ict:/cobbler26/CentOS_CentOS-7/ --serve-http=true --relative-url=cobbler/el7
 pulp-admin rpm repo sync run --bg --repo-id=cobbler-el7
 
 pulp-admin rpm repo create --repo-id=pulp-el7 --feed=https://repos.fedorapeople.org/repos/pulp/pulp/stable/2/7Server/x86_64/ --serve-http=true --relative-url=pulp/el7 
@@ -249,12 +250,35 @@ priority=11
 [pulp]
 name=Pulp
 baseurl=http://symphony-repo/pulp/repos/pulp/el7/
-enabled=1
+enabled=0
 skip_if_unavailable=1
 gpgcheck=0
-priority=11
+priority=9
+
+[cobbler]
+name=Cobbler
+baseurl=http://symphony-repo/pulp/repos/cobbler/el7/
+enabled=0
+skip_if_unavailable=1
+gpgcheck=0
+priority=9
+
+[puppet-base]
+name=Puppet Base
+baseurl=http://symphony-repo/pulp/repos/puppet/base/el7
+enabled=0
+skip_if_unavailable=1
+gpgcheck=0
+priority=9
+
+[puppet-deps]
+name=Puppet Deps
+baseurl=http://symphony-repo/pulp/repos/puppet/deps/el7
+enabled=0
+skip_if_unavailable=1
+gpgcheck=0
+priority=9
 EOF
 
 ```
-
 
