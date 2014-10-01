@@ -149,7 +149,7 @@ cat << EOF > /etc/openvpn/manage.users
 EOF
 
 #Only allow specific users
-sed -e "/^account    required     pam_nologin.so$/iauth       required     pam_listfile.so onerr=fail item=group sense=allow file=/etc/openvpn/manage.users/" /etc/pam.d/login  > /etc/pam.d/openvpn-manage
+sed -e "/^account    required     pam_nologin.so$/iauth       required     pam_listfile.so onerr=fail item=group sense=allow file=/etc/openvpn/manage.users" /etc/pam.d/login  > /etc/pam.d/openvpn-manage
 
 systemctl enable openvpn@manage.service
 systemctl start openvpn@manage.service
