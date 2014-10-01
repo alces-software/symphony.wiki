@@ -115,10 +115,17 @@ systemctl start dhcpd
 systemctl enable dhcpd
 ```
 
-*Get loaders
+* Get loaders
 ```
 #TODO requires internet access
 cobbler get-loaders
+```
+
+* Create distros
+```
+cobbler distro add --name CentOS7.0 --kernel=http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/vmlinuz --initrd=http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/initrd.img --arch=x86_64 --ksmeta="tree=http://symphony-repo/pulp/repos/centos/7.0/os/" --breed redhat --os-version=rhel7
+
+cobbler sync
 ```
 
 #SYMPHONY-REPO
