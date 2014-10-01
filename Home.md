@@ -196,6 +196,61 @@ pulp-admin rpm repo sync run --bg --repo-id=puppet-base-el7
 
 ```
 
+## Create initial repos
 
+* Create path
+mkdir -p /var/www/html/configs/centos/7.0/
+
+* add file
+```
+cat < EOF > /var/www/html/configs/centos/7.0/yum.conf
+[main]
+cachedir=/var/cache/yum/$basearch/$releasever
+keepcache=0
+debuglevel=2
+logfile=/var/log/yum.log
+exactarch=1
+obsoletes=1
+gpgcheck=1
+plugins=1
+installonly_limit=5
+bugtracker_url=http://bugs.centos.org/set_project.php?project_id=23&ref=http://bugs.centos.org/bug_report_page.php?category=yum
+distroverpkg=centos-release
+metadata_expire=1m
+reposdir=/dev/null
+
+[centos]
+name=CentOS Base
+baseurl=http://symphony-repo/pulp/repos/centos/7.0/os/
+enabled=1
+skip_if_unavailable=1
+gpgcheck=0
+priority=10
+
+[centos-updates]
+name=CentOS Updates
+baseurl=http://symphony-repo/pulp/repos/centos/7.0/updates/
+enabled=1
+skip_if_unavailable=1
+gpgcheck=0
+priority=10
+
+[epel]
+name=Epel
+baseurl=http://symphony-repo/pulp/repos/epel7/
+enabled=0
+skip_if_unavailable=1
+gpgcheck=0
+priority=11
+
+[pulp]
+name=Pulp
+baseurl=http://symphony-repo/pulp/repos/pulp/el7/
+enabled=1
+skip_if_unavailable=1
+gpgcheck=0
+priority=11
+EOF
+```
 
 
