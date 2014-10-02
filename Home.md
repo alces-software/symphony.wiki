@@ -27,6 +27,13 @@ systemctl enable firewalld
 systemctl start firewalld
 ```
 
+* Checkout symphony home
+```
+cd /var/lib
+git clone https://github.com/ste78/symphony.git
+```
+
+
 #SYMPHONY
 _base image = (centos 7 minimal)_
 
