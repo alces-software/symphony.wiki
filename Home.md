@@ -13,7 +13,7 @@ _base image = (centos 7 minimal)_
 
 * packages:
 ```
-yum -y install vim yum-priorities augeas
+yum -y install vim yum-priorities augeas git
 ```
 
 * General setup
@@ -156,7 +156,6 @@ systemctl start openvpn@manage.service
 
 firewall-cmd --zone trusted --add-interface tun0 --permanent
 ```
-
 
 
 ###Cobbler
