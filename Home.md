@@ -1,3 +1,5 @@
+# Creating a symphony Core Network
+
 # ALL IMAGES
 
 _base image = (centos 7 minimal)_
@@ -220,12 +222,32 @@ systemctl enable dhcpd
 cobbler get-loaders
 ```
 
-* Create distros
+* Install Symphony templates
 ```
-cobbler distro add --name CentOS7.0 --kernel=http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/vmlinuz --initrd=http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/initrd.img --arch=x86_64 --ksmeta="tree=http://symphony-repo/pulp/repos/centos/7.0/os/" --breed redhat --os-version=rhel7
+/var/lib/symphony/cobbler/bin/install_templates.sh
+```
+
+* Create config
+```
+#CENTOS7.0
+curl http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/initrd.img > /var/lib/symphony/cobbler/distro_files/CentOS7.0_initrd
+curl http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/vmlinuz > /var/lib/symphony/cobbler/distro_files/CentOS7.0_kernel
+
+cobbler distro add --name CentOS7.0 --kernel=/var/lib/symphony/cobbler/distro_files/CentOS7.0_kernel --initrd=/var/lib/symphony/cobbler/distro_files/CentOS7.0_initrd --arch=x86_64 --ksmeta="tree=http://symphony-repo/pulp/repos/centos/7.0/os/" --breed redhat --os-version=rhel7
+
+
+
 
 cobbler sync
 ```
+
+* Bind / DNS
+
+* Install packages
+```
+yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install bind bind-utils bind-chroot
+```
+
 
 #SYMPHONY-REPO
 _(centos 7 minimal vm with large data disk mounted on /var/lib/pulp/content/)_
