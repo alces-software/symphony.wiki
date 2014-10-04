@@ -38,6 +38,13 @@ git clone https://github.com/ste78/symphony.git
 /var/lib/symphony/profile/bin/install_profiles.sh
 ```
 
+* Logger - everything but symphony
+```
+if [ `hostname -s` != "symphony" ]; then
+  echo "*.*   @symphony:514" >> /etc/rsyslog.conf
+fi
+```
+
 #SYMPHONY
 _base image = (centos 7 minimal)_
 
@@ -170,8 +177,42 @@ systemctl start openvpn@manage.service
 firewall-cmd --zone trusted --add-interface tun0 --permanent
 ```
 
+### Syslog server
 
-###Cobbler
+* Install
+```
+yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install rsyslog
+systemctl enable rsyslog
+firewall-cmd --add-port 514/udp --zone private --permanent
+```
+
+* Configure
+```
+cat << EOF >> /etc/rsyslog.conf
+\$template remoteAuth, "/var/log/slave/%HOSTNAME%/%PROGRAMNAME%.log"
+\$template remoteMessage, "/var/log/slave/%HOSTNAME%/messages.log"
+authpriv.*   ?remoteAuth
+*.info,mail.none,authpriv.none,cron.none   ?remoteMessage
+EOF
+
+sed -i -e "s/^#\$ModLoad imudp.*$/\$ModLoad imudp/g" /etc/rsyslog.conf
+sed -i -e "s/^#\$UDPServerRun 514.*$/\$UDPServerRun 514/g" /etc/rsyslog.conf
+
+#log rotate
+cat << EOF > /etc/logrotate.d/rsyslog-remote
+/var/log/slave/*/* {
+    sharedscripts
+    compress
+    rotate 2
+    postrotate
+        /bin/kill -HUP `cat /var/run/syslogd.pid 2> /dev/null` 2> /dev/null || true
+        /bin/kill -HUP `cat /var/run/rsyslogd.pid 2> /dev/null` 2> /dev/null || true
+    endscript
+}
+EOF
+```
+
+### Cobbler
 
 * Install
 ```
