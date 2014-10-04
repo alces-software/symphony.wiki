@@ -184,6 +184,7 @@ firewall-cmd --zone trusted --add-interface tun0 --permanent
 yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install rsyslog
 systemctl enable rsyslog
 firewall-cmd --add-port 514/udp --zone private --permanent
+firewall-cmd --add-port 514/tcp --zone private --permanent
 ```
 
 * Configure
@@ -197,6 +198,8 @@ EOF
 
 sed -i -e "s/^#\$ModLoad imudp.*$/\$ModLoad imudp/g" /etc/rsyslog.conf
 sed -i -e "s/^#\$UDPServerRun 514.*$/\$UDPServerRun 514/g" /etc/rsyslog.conf
+sed -i -e "s/^#\$ModLoad imtcp.*$/\$ModLoad imtcp/g" /etc/rsyslog.conf
+sed -i -e "s/^#\$InputTCPServerRun 514.*$/\$InputTCPServerRun 514/g" /etc/rsyslog.conf
 
 #log rotate
 cat << EOF > /etc/logrotate.d/rsyslog-remote
@@ -232,7 +235,8 @@ sed -i /etc/cobbler/settings -e "s/^manage_dhcp.*/manage_dhcp: 1/g"
 sed -i /etc/cobbler/settings -e "s/^manage_dns.*/manage_dns: 1/g"
 sed -i /etc/cobbler/settings -e "s/^manage_forward_zones.*/manage_forward_zones: ['prv.cluster.local']/g"
 sed -i /etc/cobbler/settings -e "s/^manage_reverse_zones.*/manage_reverse_zones: ['10.78']/g"
-
+#Other
+sed -i /etc/cobbler/settings -e "s/^pxe_just_once.*$/pxe_just_once: 1/g"
 cat << EOF > /etc/cobbler/dhcp.template
 #Configure dhcp template
 # ******************************************************************
@@ -453,7 +457,7 @@ EOF
 curl http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/initrd.img > /var/lib/symphony/cobbler/distro_files/CentOS7.0_initrd
 curl http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/vmlinuz > /var/lib/symphony/cobbler/distro_files/CentOS7.0_kernel
 
-cobbler distro add --name CentOS7.0 --kernel=/var/lib/symphony/cobbler/distro_files/CentOS7.0_kernel --initrd=/var/lib/symphony/cobbler/distro_files/CentOS7.0_initrd --arch=x86_64 --ksmeta="tree=http://symphony-repo/pulp/repos/centos/7.0/os/" --breed redhat --os-version=rhel7 --kopts="syslog=symphony:514"
+cobbler distro add --name CentOS7.0 --kernel=/var/lib/symphony/cobbler/distro_files/CentOS7.0_kernel --initrd=/var/lib/symphony/cobbler/distro_files/CentOS7.0_initrd --arch=x86_64 --ksmeta="tree=http://symphony-repo/pulp/repos/centos/7.0/os/" --breed redhat --os-version=rhel7 --kopts="syslog=@@server@@"
 
 
 
