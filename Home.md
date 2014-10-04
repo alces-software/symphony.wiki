@@ -33,6 +33,10 @@ cd /var/lib
 git clone https://github.com/ste78/symphony.git
 ```
 
+* Install base symphony tweaks
+```
+/var/lib/symphony/profile/bin/install_profiles.sh
+```
 
 #SYMPHONY
 _base image = (centos 7 minimal)_
@@ -76,6 +80,8 @@ firewall-cmd --zone private --add-service dhcpd --permanent
 firewall-cmd --zone private --add-service tftp --permanent
 #http
 firewall-cmd --zone private --add-service http --permanent
+#named
+firewall-cmd --add-service dns --zone private --permanent
 ```
 
 ###OpenVPN
@@ -169,7 +175,7 @@ firewall-cmd --zone trusted --add-interface tun0 --permanent
 
 * Install
 ```
-yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install cobbler httpd dhcp fence-agents tftp xinetd tftp-server cobbler-web
+yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install cobbler httpd dhcp fence-agents tftp xinetd tftp-server cobbler-web bind bind-utils bind-chroot
 ```
 
 * Modify config
@@ -181,19 +187,100 @@ IP=`hostname -i`; sed -i /etc/cobbler/settings -e "s/^server:.*/server: $IP/g"
 IP=`hostname -i`; sed -i /etc/cobbler/settings -e "s/^next_server:.*/next_server: $IP/g"
 #Enable dhcp management
 sed -i /etc/cobbler/settings -e "s/^manage_dhcp.*/manage_dhcp: 1/g"
+#Enable DNS
+sed -i /etc/cobbler/settings -e "s/^manage_dns.*/manage_dns: 1/g"
+sed -i /etc/cobbler/settings -e "s/^manage_forward_zones.*/manage_forward_zones: ['prv.cluster.local']/g"
+sed -i /etc/cobbler/settings -e "s/^manage_reverse_zones.*/manage_reverse_zones: ['10.78']/g"
+
+cat << EOF > /etc/cobbler/dhcp.template
 #Configure dhcp template
-PRIVATE_SUBNET=10.78.0.0
-PRIVATE_NETMASK=255.255.0.0
-PRIVATE_DHCP_GW=10.78.254.1
-PRIVATE_DHCP_DNS=10.78.254.1
-PRIVATE_DHCP_NETMASK=255.255.0.0
-PRIVATE_DHCP_RANGE="10.78.0.1 10.78.0.254"
-sed -i /etc/cobbler/dhcp.template \
--e "s/^subnet 192.168.1.0 netmask 255.255.255.0 {.*/subnet $PRIVATE_SUBNET netmask $PRIVATE_NETMASK {/g" \
--e "s/^     option routers             192.168.1.5;.*/     option routers             $PRIVATE_DHCP_GW;/g" \
--e "s/^     option domain-name-servers 192.168.1.1;.*/     option domain-name-servers $PRIVATE_DHCP_DNS;/g" \
--e "s/^     option subnet-mask         255.255.255.0;/     option subnet-mask         $PRIVATE_DHCP_NETMASK;/g" \
--e "s/^     range dynamic-bootp        192.168.1.100 192.168.1.254;.*/     range dynamic-bootp        $PRIVATE_DHCP_RANGE;/g" 
+# ******************************************************************
+# Cobbler managed dhcpd.conf file
+#
+# generated from cobbler dhcp.conf template ($date)
+# Do NOT make changes to /etc/dhcpd.conf. Instead, make your changes
+# in /etc/cobbler/dhcp.template, as /etc/dhcpd.conf will be
+# overwritten.
+#
+# ******************************************************************
+
+ddns-update-style interim;
+
+allow booting;
+allow bootp;
+
+ignore client-updates;
+set vendorclass = option vendor-class-identifier;
+
+option pxe-system-type code 93 = unsigned integer 16;
+
+subnet 10.78.0.0 netmask 255.255.0.0 {
+     option routers             10.78.254.1;
+     option domain-name-servers 10.78.254.1;
+     option domain-search "prv.cluster.local","cluster.local";
+     option subnet-mask         255.255.0.0;
+     range dynamic-bootp        10.78.0.1 10.78.0.254;
+     default-lease-time         21600;
+     max-lease-time             43200;
+     next-server                \$next_server;
+     class "pxeclients" {
+          match if substring (option vendor-class-identifier, 0, 9) = "PXEClient";
+          if option pxe-system-type = 00:02 {
+                  filename "ia64/elilo.efi";
+          } else if option pxe-system-type = 00:06 {
+                  filename "grub/grub-x86.efi";
+          } else if option pxe-system-type = 00:07 {
+                  filename "grub/grub-x86_64.efi";
+          } else {
+                  filename "pxelinux.0";
+          }
+     }
+
+}
+
+#for dhcp_tag in \$dhcp_tags.keys():
+    ## group could be subnet if your dhcp tags line up with your subnets
+    ## or really any valid dhcpd.conf construct ... if you only use the
+    ## default dhcp tag in cobbler, the group block can be deleted for a
+    ## flat configuration
+# group for Cobbler DHCP tag: \$dhcp_tag
+group {
+        #for mac in \$dhcp_tags[\$dhcp_tag].keys():
+            #set iface = \$dhcp_tags[\$dhcp_tag][\$mac]
+    host \$iface.name {
+        hardware ethernet \$mac;
+        #if \$iface.ip_address:
+        fixed-address \$iface.ip_address;
+        #end if
+        #if \$iface.hostname:
+        option host-name "\$iface.hostname";
+        #end if
+        #if \$iface.netmask:
+        option subnet-mask \$iface.netmask;
+        #end if
+        #if \$iface.gateway:
+        option routers \$iface.gateway;
+        #end if
+        #if \$iface.enable_gpxe:
+        if exists user-class and option user-class = "gPXE" {
+            filename "http://\$cobbler_server/cblr/svc/op/gpxe/system/\$iface.owner";
+        } else if exists user-class and option user-class = "iPXE" {
+            filename "http://\$cobbler_server/cblr/svc/op/gpxe/system/\$iface.owner";
+        } else {
+            filename "undionly.kpxe";
+        }
+        #else
+        filename "\$iface.filename";
+        #end if
+        ## Cobbler defaults to \$next_server, but some users
+        ## may like to use \$iface.system.server for proxied setups
+        next-server \$next_server;
+        ## next-server \$iface.next_server;
+    }
+        #end for
+}
+#end for
+EOF
 
 ```
 
@@ -212,6 +299,7 @@ systemctl start xinetd
 systemctl enable xinetd
 systemctl start dhcpd
 systemctl enable dhcpd
+systemctl enable named
 ```
 
 * Get loaders
@@ -223,15 +311,6 @@ cobbler get-loaders
 * Install Symphony templates
 ```
 /var/lib/symphony/cobbler/bin/install_templates.sh
-```
-
-* Install packages
-```
-yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install bind bind-utils bind-chroot
-
-firewall-cmd --add-service dns --zone private --permanent
-systemctl enable named
-
 ```
 
 * Configure DNS
