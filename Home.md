@@ -8,9 +8,7 @@ _base image = (centos 7 minimal)_
 
 ```
 10.78.254.1     symphony.prv.cluster symphony
-10.78.254.2     symphony-directory.prv.cluster symphony-directory
 10.78.254.3     symphony-repo.prv.cluster symphony-repo
-10.78.254.4     symphony-monitor.prv.cluster symphony-monitor
 ```
 
 * packages:
@@ -187,7 +185,7 @@ sed -i /etc/cobbler/settings -e "s/^manage_dhcp.*/manage_dhcp: 1/g"
 PRIVATE_SUBNET=10.78.0.0
 PRIVATE_NETMASK=255.255.0.0
 PRIVATE_DHCP_GW=10.78.254.1
-PRIVATE_DHCP_DNS=10.78.254.2
+PRIVATE_DHCP_DNS=10.78.254.1
 PRIVATE_DHCP_NETMASK=255.255.0.0
 PRIVATE_DHCP_RANGE="10.78.0.1 10.78.0.254"
 sed -i /etc/cobbler/dhcp.template \
@@ -246,8 +244,103 @@ cobbler sync
 * Install packages
 ```
 yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install bind bind-utils bind-chroot
+
+firewall-cmd --add-service dns --zone private --permanent
+systemctl enable named
+
 ```
 
+* Configure
+```
+SITE_DNS=10.101.0.1
+cat << EOF > /etc/cobbler/named.template
+options {
+          listen-on port 53 { any; };
+          directory       "/var/named";
+          dump-file       "/var/named/data/cache_dump.db";
+          statistics-file "/var/named/data/named_stats.txt";
+          memstatistics-file "/var/named/data/named_mem_stats.txt";
+          allow-query     { any; };
+          recursion yes;
+
+	  dnssec-enable no;
+	  dnssec-validation no;
+	  dnssec-lookaside auto;
+
+	  forward first;
+	  forwarders {
+        		$SITE_DNS;
+    	  };
+
+};
+
+logging {
+        channel default_debug {
+                file "data/named.run";
+                severity dynamic;
+        };
+};
+
+#for \$zone in \$forward_zones
+zone "\${zone}." {
+    type master;
+    file "\$zone";
+};
+
+#end for
+#for \$zone, \$arpa in \$reverse_zones
+zone "\${arpa}." {
+    type master;
+    file "\$zone";
+};
+
+#end for
+EOF
+```
+* For each managed domain
+```
+cat << EOF > /etc/cobbler/zone_templates/prv.cluster.local
+\\\$TTL 300
+@                       IN      SOA     \$cobbler_server. nobody.example.com. (
+                                        \$serial   ; Serial
+                                        600         ; Refresh
+                                        1800         ; Retry
+                                        604800       ; Expire
+                                        300          ; TTL
+                                        )
+
+                        IN      NS      \$cobbler_server.
+
+
+symphony        IN A    10.78.254.1
+symphony-repo   IN A    10.78.254.3
+
+\$cname_record
+
+\$host_record
+EOF
+
+cat >> /etc/cobbler/zone_templates/10.78 < EOF
+\\\$TTL 300
+@                       IN      SOA     \$cobbler_server. nobody.example.com. (
+                                        \$serial   ; Serial
+                                        600         ; Refresh
+                                        1800         ; Retry
+                                        604800       ; Expire
+                                        300          ; TTL
+                                        )
+
+                        IN      NS      \$cobbler_server.
+
+1.254	IN PTR	symphony.prv.cluster.local.;
+3.254	IN PTR	symphony-repo.prv.cluster.local.;
+
+\$cname_record
+
+\$host_record
+EOF
+
+```
 
 #SYMPHONY-REPO
 _(centos 7 minimal vm with large data disk mounted on /var/lib/pulp/content/)_
