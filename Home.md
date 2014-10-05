@@ -328,6 +328,11 @@ systemctl restart httpd
 firewall-cmd --add-port 8140/tcp --zone private --permanent
 ```
 
+* Install Symphony templates
+```
+/var/lib/symphony/puppet/bin/install_all.sh
+```
+
 ### Cobbler
 
 * Install
@@ -476,7 +481,7 @@ cobbler get-loaders
 
 * Install Symphony templates
 ```
-/var/lib/symphony/cobbler/bin/install_templates.sh
+/var/lib/symphony/cobbler/bin/install_all.sh
 ```
 
 * Configure DNS
