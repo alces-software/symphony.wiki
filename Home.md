@@ -215,6 +215,109 @@ cat << EOF > /etc/logrotate.d/rsyslog-remote
 EOF
 ```
 
+### Puppet
+
+* TODO - requires network access for passenger gems (used to be in epel but misisng in 7) switch to different ruby engine or wait for passenger in epel7
+
+* Install
+```
+yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=puppet-deps --enablerepo=puppet-base install puppet puppet-server hiera httpd httpd-devel mod_ssl ruby-devel rubygems gcc gcc-c++ libcurl-devel openssl-devel zlib-devel
+gem install rack passenger
+passenger-install-apache2-module
+```
+
+* Configure puppet
+```
+cat << EOF > /etc/puppet/puppet.conf
+[main]
+    vardir = /var/lib/puppet
+    logdir = /var/log/puppet
+    rundir = /var/run/puppet
+    ssldir = \$vardir/ssl
+    allow_duplicate_certs = true
+    pluginsync  = true
+    hiera_config=/etc/hiera.yml
+    #dns_alt_names=
+[agent]
+    classfile = \$vardir/classes.txt
+    localconfig = \$vardir/localconfig
+    report      = true
+    pluginsync  = true
+    certname    = symphony
+    server      = symphony
+    listen      = false
+[master]
+    reports     = store
+    certname	= symphony
+    ca = true
+EOF
+
+#Start and stop puppetmaster to generate initial certs
+systemctl start puppetmaster
+puppet agent -t
+systemctl stop puppetmaster
+```
+
+* Configure http
+```
+#GET LASTEST mod_passenger
+PASSENGER_MOD=`find /usr/local/share/gems/gems/passenger-* -type f -iname mod_passenger.so -printf '%T@ %p\n'| sort -n | tail -1 | cut -f2- -d" "`
+PASSENGER_ROOT=`echo $PASSENGER_MOD | sed -e 's|/buildout/apache2/mod_passenger.so||'`
+cat << EOF > /etc/httpd/conf.d/passenger.conf
+LoadModule passenger_module $PASSENGER_MOD
+<IfModule mod_passenger.c>
+   PassengerRoot $PASSENGER_ROOT
+   PassengerRuby /usr/bin/ruby
+   PassengerEnabled off
+</IfModule>
+EOF
+
+cat << EOF > /etc/httpd/conf.d/puppet-master.conf
+PassengerHighPerformance On
+PassengerMaxPoolSize 12
+PassengerMaxRequests 1000
+PassengerPoolIdleTime 600
+
+Listen 8140
+<VirtualHost *:8140>
+    PassengerEnabled On
+    SSLEngine On
+
+    SSLProtocol             All -SSLv2
+    SSLCipherSuite          HIGH:!ADH:RC4+RSA:-MEDIUM:-LOW:-EXP
+    SSLCertificateFile      /var/lib/puppet/ssl/certs/symphony.pem
+    SSLCertificateKeyFile   /var/lib/puppet/ssl/private_keys/symphony.pem
+    SSLCertificateChainFile /var/lib/puppet/ssl/ca/ca_crt.pem
+    SSLCACertificateFile    /var/lib/puppet/ssl/ca/ca_crt.pem
+    SSLCARevocationFile     /var/lib/puppet/ssl/ca/ca_crl.pem
+    SSLCARevocationCheck 	chain
+    SSLVerifyClient         optional
+    SSLVerifyDepth          1
+    SSLOptions              +StdEnvVars +ExportCertData
+    RequestHeader set X-SSL-Subject %{SSL_CLIENT_S_DN}e
+    RequestHeader set X-Client-DN %{SSL_CLIENT_S_DN}e
+    RequestHeader set X-Client-Verify %{SSL_CLIENT_VERIFY}e
+    
+    DocumentRoot /usr/share/puppet/rack/puppetmasterd/public
+    <Directory /usr/share/puppet/rack/puppetmasterd/>
+        Options None
+        AllowOverride None
+        Order Allow,Deny
+        Allow from All
+    </Directory>
+    ErrorLog /var/log/httpd/puppet-server.example.com_ssl_error.log
+    CustomLog /var/log/httpd/puppet-server.example.com_ssl_access.log combined
+</VirtualHost>
+EOF
+
+mkdir -p /usr/share/puppet/rack/puppetmasterd
+mkdir /usr/share/puppet/rack/puppetmasterd/public /usr/share/puppet/rack/puppetmasterd/tmp
+cp /usr/share/puppet/ext/rack/config.ru /usr/share/puppet/rack/puppetmasterd/
+chown puppet:puppet /usr/share/puppet/rack/puppetmasterd/config.ru
+
+systemctl restart httpd
+```
+
 ### Cobbler
 
 * Install
