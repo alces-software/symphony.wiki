@@ -166,6 +166,7 @@ verb 3
 EOF
 
 cat << EOF > /etc/openvpn/manage.users
+admin
 EOF
 
 #Only allow specific users
@@ -173,6 +174,10 @@ sed -e "/^account    required     pam_nologin.so$/iauth       required     pam_l
 
 systemctl enable openvpn@manage.service
 systemctl start openvpn@manage.service
+
+#Create management vpn user
+useradd admin
+passwd admin
 
 firewall-cmd --zone trusted --add-interface tun0 --permanent
 ```
@@ -335,11 +340,19 @@ PASS=`openssl passwd -1` ; sed -i /etc/cobbler/settings -e "s/^default_password_
 IP=`hostname -i`; sed -i /etc/cobbler/settings -e "s/^server:.*/server: $IP/g"
 IP=`hostname -i`; sed -i /etc/cobbler/settings -e "s/^next_server:.*/next_server: $IP/g"
 #Enable dhcp management
-sed -i /etc/cobbler/settings -e "s/^manage_dhcp.*/manage_dhcp: 1/g"
+sed -ri /etc/cobbler/settings -e "s/^#?manage_dhcp.*/manage_dhcp: 1/g"
 #Enable DNS
-sed -i /etc/cobbler/settings -e "s/^manage_dns.*/manage_dns: 1/g"
-sed -i /etc/cobbler/settings -e "s/^manage_forward_zones.*/manage_forward_zones: ['prv.cluster.local']/g"
-sed -i /etc/cobbler/settings -e "s/^manage_reverse_zones.*/manage_reverse_zones: ['10.78']/g"
+sed -ri /etc/cobbler/settings -e "s/^#?manage_dns.*/manage_dns: 1/g"
+sed -ri /etc/cobbler/settings -e "s/^#?manage_forward_zones.*/manage_forward_zones: ['prv.cluster.local']/g"
+sed -ri /etc/cobbler/settings -e "s/^#?manage_reverse_zones.*/manage_reverse_zones: ['10.78']/g"
+#Enable Puppet management
+sed -ri /etc/cobbler/settings \
+-e "s/^#?puppet_auto_setup:.*/puppet_auto_setup: 1/g" \
+-e "s/^#?sign_puppet_certs_automatically:.*/sign_puppet_certs_automatically: 1/g" \
+-e "s/^#?remove_old_puppet_certs_automatically:.*/remove_old_puppet_certs_automatically: 1/g" \
+-e "s/^#?puppet_version:.*/puppet_version: 3/g" \
+-e "s/^#?puppet_server:.*/puppet_server: symphony/g"
+
 #Other
 sed -i /etc/cobbler/settings -e "s/^pxe_just_once.*$/pxe_just_once: 1/g"
 cat << EOF > /etc/cobbler/dhcp.template
