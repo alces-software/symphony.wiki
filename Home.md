@@ -255,8 +255,11 @@ cat << EOF > /etc/puppet/puppet.conf
     reports     = store
     certname	= symphony
     ca = true
+    environmentpath = $confdir/environments/
 EOF
 
+#Create default environment
+mv /etc/puppet/environments/example_env /etc/puppet/environments/production
 #Start and stop puppetmaster to generate initial certs
 systemctl start puppetmaster
 puppet agent -t
