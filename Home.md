@@ -45,12 +45,17 @@ if [ `hostname -s` != "symphony" ]; then
 fi
 ```
 
-#SYMPHONY
+#SYMPHONY DIRECTOR
 _base image = (centos 7 minimal)_
 
 * Configure hostname + networking
 ```
 echo symphony.prv.cluster > /etc/hostname 
+```
+
+* Run installer
+```
+/var/lib/symphony/director/bin/install_all.sh
 ```
 
 * eth0 = primary network
