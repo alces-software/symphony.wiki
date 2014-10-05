@@ -316,6 +316,8 @@ cp /usr/share/puppet/ext/rack/config.ru /usr/share/puppet/rack/puppetmasterd/
 chown puppet:puppet /usr/share/puppet/rack/puppetmasterd/config.ru
 
 systemctl restart httpd
+#Open firewall
+firewall-cmd --add-port 8140/tcp --zone private --permanent
 ```
 
 ### Cobbler
@@ -560,7 +562,7 @@ EOF
 curl http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/initrd.img > /var/lib/symphony/cobbler/distro_files/CentOS7.0_initrd
 curl http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/vmlinuz > /var/lib/symphony/cobbler/distro_files/CentOS7.0_kernel
 
-cobbler distro add --name CentOS7.0 --kernel=/var/lib/symphony/cobbler/distro_files/CentOS7.0_kernel --initrd=/var/lib/symphony/cobbler/distro_files/CentOS7.0_initrd --arch=x86_64 --ksmeta="tree=http://symphony-repo/pulp/repos/centos/7.0/os/" --breed redhat --os-version=rhel7 --kopts="syslog=@@server@@"
+cobbler distro add --name CentOS7.0 --kernel=/var/lib/symphony/cobbler/distro_files/CentOS7.0_kernel --initrd=/var/lib/symphony/cobbler/distro_files/CentOS7.0_initrd --arch=x86_64 --ksmeta="tree=centos/7.0" --breed redhat --os-version=rhel7 --kopts="syslog=@@server@@"
 
 
 
@@ -711,7 +713,7 @@ mkdir -p /var/www/html/configs/centos/7.0/
 
 * add file
 ```
-cat < EOF > /var/www/html/configs/centos/7.0/yum.conf
+cat << EOF > /var/www/html/configs/centos/7.0/yum-main.conf
 [main]
 cachedir=/var/cache/yum/$basearch/$releasever
 keepcache=0
@@ -726,7 +728,8 @@ bugtracker_url=http://bugs.centos.org/set_project.php?project_id=23&ref=http://b
 distroverpkg=centos-release
 metadata_expire=1m
 reposdir=/dev/null
-
+EOF
+cat << EOF > /var/www/html/configs/centos/7.0/yum-repos.conf
 [centos]
 name=CentOS Base
 baseurl=http://symphony-repo/pulp/repos/centos/7.0/os/
@@ -783,5 +786,9 @@ skip_if_unavailable=1
 gpgcheck=0
 priority=9
 EOF
+
+#Compile full yum.conf
+cat /var/www/html/configs/centos/7.0/yum-main.conf > /var/www/html/configs/centos/7.0/yum.conf
+cat /var/www/html/configs/centos/7.0/yum-repos.conf >> /var/www/html/configs/centos/7.0/yum.conf
 
 ```
