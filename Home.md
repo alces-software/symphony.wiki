@@ -246,7 +246,7 @@ cat << EOF > /etc/puppet/puppet.conf
     ssldir = \$vardir/ssl
     allow_duplicate_certs = true
     pluginsync  = true
-    hiera_config=/etc/hiera.yml
+    hiera_config=/etc/puppet/hiera.yaml
     #dns_alt_names=
 [agent]
     classfile = \$vardir/classes.txt
@@ -261,6 +261,19 @@ cat << EOF > /etc/puppet/puppet.conf
     certname	= symphony
     ca = true
     environmentpath = $confdir/environments/
+EOF
+
+cat << EOF > /etc/puppet/hiera.yaml
+---
+:backends:
+  - yaml
+:yaml:
+  :datadir: /etc/puppet/hieradata/
+:hierarchy:
+  - common
+  - "%{::clientcert}"
+  - "%{::environment}"
+  - site
 EOF
 
 #Create default environment
@@ -338,6 +351,11 @@ firewall-cmd --add-port 8140/tcp --zone private --permanent
 /var/lib/symphony/puppet/bin/install_all.sh
 ```
 
+* Generate hiera config
+```
+/var/lib/symphony/puppet/environments/symphony/modules/symphonydirector/gen_config.sh
+```
+
 ### Cobbler
 
 * Install
@@ -364,7 +382,8 @@ sed -ri /etc/cobbler/settings \
 -e "s/^#?sign_puppet_certs_automatically:.*/sign_puppet_certs_automatically: 1/g" \
 -e "s/^#?remove_old_puppet_certs_automatically:.*/remove_old_puppet_certs_automatically: 1/g" \
 -e "s/^#?puppet_version:.*/puppet_version: 3/g" \
--e "s/^#?puppet_server:.*/puppet_server: symphony/g"
+-e "s/^#?puppet_server:.*/puppet_server: symphony/g" \
+-e "s/^#?puppetca_path:.*/puppetca_path: "/usr/bin/puppet"/g"
 
 #Other
 sed -i /etc/cobbler/settings -e "s/^pxe_just_once.*$/pxe_just_once: 1/g"
