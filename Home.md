@@ -13,12 +13,17 @@ _base image = (centos 7 minimal)_
 
 * packages:
 ```
-yum -y install vim yum-priorities augeas git
+yum -y install vim yum-priorities augeas git ntpd
 ```
 
 * General setup
 ```
 systemctl disable NetworkManager
+#TODO - needs internet access - move to local ntp
+systemctl enable ntpd
+ntpdate clock.redhat.com
+systemctl start ntpd
+
 ```
 
 * Setup firewall
@@ -256,11 +261,12 @@ cat << EOF > /etc/puppet/puppet.conf
     certname    = symphony-director
     server      = symphony-director
     listen      = false
+    environment = production
 [master]
     reports     = store
     certname	= symphony-director
     ca = true
-    environmentpath = $confdir/environments/
+    environmentpath = \$confdir/environments/
 EOF
 
 cat << EOF > /etc/puppet/hiera.yaml
