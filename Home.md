@@ -7,7 +7,7 @@ _base image = (centos 7 minimal)_
 * hostfile:
 
 ```
-10.78.254.1     symphony.prv.cluster symphony
+10.78.254.1     symphony-director.prv.cluster symphony-director
 10.78.254.3     symphony-repo.prv.cluster symphony-repo
 ```
 
@@ -40,8 +40,8 @@ git clone https://github.com/ste78/symphony.git
 
 * Logger - everything but symphony
 ```
-if [ `hostname -s` != "symphony" ]; then
-  echo "*.*   @symphony:514" >> /etc/rsyslog.conf
+if [ `hostname -s` != "symphony-director" ]; then
+  echo "*.*   @symphony-director:514" >> /etc/rsyslog.conf
 fi
 ```
 
@@ -50,7 +50,7 @@ _base image = (centos 7 minimal)_
 
 * Configure hostname + networking
 ```
-echo symphony.prv.cluster > /etc/hostname 
+echo symphony-director.prv.cluster > /etc/hostname 
 ```
 
 * Run installer
@@ -253,12 +253,12 @@ cat << EOF > /etc/puppet/puppet.conf
     localconfig = \$vardir/localconfig
     report      = true
     pluginsync  = true
-    certname    = symphony
-    server      = symphony
+    certname    = symphony-director
+    server      = symphony-director
     listen      = false
 [master]
     reports     = store
-    certname	= symphony
+    certname	= symphony-director
     ca = true
     environmentpath = $confdir/environments/
 EOF
@@ -311,8 +311,8 @@ Listen 8140
 
     SSLProtocol             All -SSLv2
     SSLCipherSuite          HIGH:!ADH:RC4+RSA:-MEDIUM:-LOW:-EXP
-    SSLCertificateFile      /var/lib/puppet/ssl/certs/symphony.pem
-    SSLCertificateKeyFile   /var/lib/puppet/ssl/private_keys/symphony.pem
+    SSLCertificateFile      /var/lib/puppet/ssl/certs/symphony-director.pem
+    SSLCertificateKeyFile   /var/lib/puppet/ssl/private_keys/symphony-director.pem
     SSLCertificateChainFile /var/lib/puppet/ssl/ca/ca_crt.pem
     SSLCACertificateFile    /var/lib/puppet/ssl/ca/ca_crt.pem
     SSLCARevocationFile     /var/lib/puppet/ssl/ca/ca_crl.pem
@@ -382,7 +382,7 @@ sed -ri /etc/cobbler/settings \
 -e "s/^#?sign_puppet_certs_automatically:.*/sign_puppet_certs_automatically: 1/g" \
 -e "s/^#?remove_old_puppet_certs_automatically:.*/remove_old_puppet_certs_automatically: 1/g" \
 -e "s/^#?puppet_version:.*/puppet_version: 3/g" \
--e "s/^#?puppet_server:.*/puppet_server: symphony/g" \
+-e "s/^#?puppet_server:.*/puppet_server: symphony-director/g" \
 -e "s/^#?puppetca_path:.*/puppetca_path: "/usr/bin/puppet"/g"
 
 #Other
@@ -571,7 +571,7 @@ cat << EOF > /etc/cobbler/zone_templates/prv.cluster.local
                         IN      NS      \$cobbler_server.
 
 
-symphony        IN A    10.78.254.1
+symphony-director        IN A    10.78.254.1
 symphony-repo   IN A    10.78.254.3
 
 \$cname_record
@@ -591,7 +591,7 @@ cat << EOF > /etc/cobbler/zone_templates/10.78
 
                         IN      NS      \$cobbler_server.
 
-1.254   IN PTR   symphony.prv.cluster.local.;
+1.254   IN PTR   symphony-director.prv.cluster.local.;
 3.254   IN PTR   symphony-repo.prv.cluster.local.;
 
 \$cname_record
