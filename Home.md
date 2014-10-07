@@ -30,6 +30,7 @@ git clone https://github.com/ste78/symphony.git
 if [ `hostname -s` != "symphony-director" ]; then
   /var/lib/symphony/puppet/bin/install_client.sh
 fi
+#Follow instructions about signing certificates
 puppet agent -t --environment=symphony
 ```
 
