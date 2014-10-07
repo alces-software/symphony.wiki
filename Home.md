@@ -30,11 +30,12 @@ git clone https://github.com/ste78/symphony.git
 if [ `hostname -s` != "symphony-director" ]; then
   /var/lib/symphony/puppet/bin/install_client.sh
 fi
+puppet agent -t --environment=symphony
 ```
 
 * packages:
 ```
-yum -y install vim yum-priorities augeas git ntpd
+yum -y install vim
 ```
 
 #SYMPHONY DIRECTOR
