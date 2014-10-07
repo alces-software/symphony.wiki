@@ -36,7 +36,7 @@ puppet agent -t --environment=symphony
 
 * packages:
 ```
-yum -y install vim
+yum -y install vim yum-utils 
 ```
 
 #SYMPHONY DIRECTOR
@@ -863,4 +863,11 @@ DNS=10.78.254.1
 ZONE=private
 NM_CONTROLLED=no
 EOF
+```
+
+=== Ganglia
+
+* Install packages
+```
+yum-config-manager --enable epel
 ```
