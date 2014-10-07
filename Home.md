@@ -4,27 +4,13 @@
 
 _base image = (centos 7 minimal)_
 
-* hostfile:
-
-```
-10.78.254.1     symphony-director.prv.cluster symphony-director
-10.78.254.3     symphony-repo.prv.cluster symphony-repo
-```
-
-* packages:
-```
-yum -y install vim yum-priorities augeas git ntpd
-```
-
 * General setup
 ```
 systemctl disable NetworkManager
-#TODO - needs internet access - move to local ntp
-systemctl enable ntpd
-ntpdate clock.redhat.com
-systemctl start ntpd
 
 ```
+
+* Setup network as hostname as per instructions in specific symphony-x
 
 * Setup firewall
 ```
@@ -34,20 +20,21 @@ systemctl start firewalld
 
 * Checkout symphony home
 ```
+yum install git
 cd /var/lib
 git clone https://github.com/ste78/symphony.git
 ```
 
-* Install base symphony tweaks
-```
-/var/lib/symphony/profile/bin/install_profiles.sh
-```
-
-* Logger - everything but symphony
+* Puppet Client - everything but symphony
 ```
 if [ `hostname -s` != "symphony-director" ]; then
-  echo "*.*   @symphony-director:514" >> /etc/rsyslog.conf
+  /var/lib/symphony/puppet/bin/install_client.sh
 fi
+```
+
+* packages:
+```
+yum -y install vim yum-priorities augeas git ntpd
 ```
 
 #SYMPHONY DIRECTOR
@@ -580,7 +567,9 @@ cat << EOF > /etc/cobbler/zone_templates/prv.cluster.local
 
 
 symphony-director        IN A    10.78.254.1
+@		IN MX	10  symphony-director
 symphony-repo   IN A    10.78.254.3
+symphony-monitor IN A    10.78.254.4
 
 \$cname_record
 
@@ -601,6 +590,7 @@ cat << EOF > /etc/cobbler/zone_templates/10.78
 
 1.254   IN PTR   symphony-director.prv.cluster.local.;
 3.254   IN PTR   symphony-repo.prv.cluster.local.;
+4.254   IN PTR   symphony-monitor.prv.cluster.local;
 
 \$cname_record
 
@@ -629,11 +619,12 @@ _(centos 7 minimal vm with large data disk mounted on /var/lib/pulp/content/)_
 
 * Configure hostname + networking:
 ```
-echo symphony-repo.prv.cluster > /etc/hostname 
+echo symphony-repo.prv.cluster.local > /etc/hostname 
 ```
 
 * eth0 = primary network
 ```
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth0
 IPV6INIT=no
 BOOTPROTO=none
 DEVICE=eth0
@@ -642,9 +633,10 @@ IPADDR=10.78.254.3
 NETMASK=255.255.0.0
 NETWORK=10.78.0.0
 GATEWAY=10.78.254.1
-DNS=10.78.254.2
+DNS=10.78.254.1
 ZONE=private
 NM_CONTROLLED=no
+EOF
 ```
 
 * Firewall
@@ -844,4 +836,29 @@ EOF
 cat /var/www/html/configs/centos/7.0/yum-main.conf > /var/www/html/configs/centos/7.0/yum.conf
 cat /var/www/html/configs/centos/7.0/yum-repos.conf >> /var/www/html/configs/centos/7.0/yum.conf
 
+```
+
+#SYMPHONY-MONITOR
+_(centos 7 minimal)_
+
+* Configure hostname + networking:
+```
+echo symphony-monitor.prv.cluster.local > /etc/hostname 
+```
+
+* eth0 = primary network
+```
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth0
+IPV6INIT=no
+BOOTPROTO=none
+DEVICE=eth0
+ONBOOT=yes
+IPADDR=10.78.254.4
+NETMASK=255.255.0.0
+NETWORK=10.78.0.0
+GATEWAY=10.78.254.1
+DNS=10.78.254.1
+ZONE=private
+NM_CONTROLLED=no
+EOF
 ```
