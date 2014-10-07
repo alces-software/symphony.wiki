@@ -196,7 +196,7 @@ firewall-cmd --zone trusted --add-interface tun0 --permanent
 
 * Install
 ```
-yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install rsyslog
+yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel install rsyslog
 systemctl enable rsyslog
 firewall-cmd --add-port 514/udp --zone private --permanent
 firewall-cmd --add-port 514/tcp --zone private --permanent
