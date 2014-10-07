@@ -99,6 +99,8 @@ firewall-cmd --zone private --add-service tftp --permanent
 firewall-cmd --zone private --add-service http --permanent
 #named
 firewall-cmd --add-service dns --zone private --permanent
+#smtp
+firewall-cmd --add-service smtp --zone private --permanent
 ```
 
 ###OpenVPN
