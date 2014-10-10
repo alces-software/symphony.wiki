@@ -1,4 +1,4 @@
-# Creating a symphony Core Network
+# Symphony Build Platform
 
 # ALL IMAGES
 
