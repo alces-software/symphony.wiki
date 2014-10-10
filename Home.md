@@ -1,4 +1,4 @@
-# Symphony Build Platform
+# Symphony Deployment Platform
 
 # ALL IMAGES
 
@@ -617,7 +617,8 @@ cobbler sync
 
 
 #SYMPHONY-REPO
-_(centos 7 minimal vm with large data disk mounted on /var/lib/pulp/content/)_
+_(centos 7 minimal vm with large data disk (60g+) mounted on /var/lib/pulp/content/)_
+ + large data disk (30g+) mounted /var/lib/mongodb/
 
 * Configure hostname + networking:
 ```
@@ -730,26 +731,6 @@ pulp-admin auth user update --login admin --password 'sqrt(s*w)'
 
 ###Centos 7
 ```bash
-pulp-admin rpm repo create --repo-id=centos7.0 --feed=http://www.mirrorservice.org/sites/mirror.centos.org/7.0.1406/os/x86_64/ --serve-http=true --relative-url=centos/7.0/os/
-pulp-admin rpm repo sync run --repo-id centos7.0 --bg
-
-pulp-admin rpm repo create --repo-id=centos7.0-updates --feed=http://www.mirrorservice.org/sites/mirror.centos.org/7.0.1406/updates/x86_64/ --serve-http=true --relative-url=centos/7.0/updates
-pulp-admin rpm repo sync run --repo-id centos7.0-updates --bg
-
-pulp-admin rpm repo create --repo-id=epel7 --feed=http://anorien.csc.warwick.ac.uk/mirrors/epel/7/x86_64/ --serve-http=true --relative-url=epel7
-pulp-admin rpm repo sync run --bg --repo-id=epel7
-
-pulp-admin rpm repo create --repo-id=cobbler-el7 --feed=http://download.opensuse.org/repositories/home:/libertas-ict:/cobbler26/CentOS_CentOS-7/ --serve-http=true --relative-url=cobbler/el7
-pulp-admin rpm repo sync run --bg --repo-id=cobbler-el7
-
-pulp-admin rpm repo create --repo-id=pulp-el7 --feed=https://repos.fedorapeople.org/repos/pulp/pulp/stable/2/7Server/x86_64/ --serve-http=true --relative-url=pulp/el7 
-pulp-admin rpm repo sync run --bg --repo-id=pulp-el7
-
-pulp-admin rpm repo create --repo-id=puppet-deps-el7 --feed=https://yum.puppetlabs.com/el/7/dependencies/x86_64/ --serve-http=true --relative-url=puppet/deps/el7
-pulp-admin rpm repo sync run --bg --repo-id=puppet-deps-el7
-
-pulp-admin rpm repo create --repo-id=puppet-base-el7 --feed=https://yum.puppetlabs.com/el/7/products/x86_64 --serve-http=true --relative-url=puppet/base/el7
-pulp-admin rpm repo sync run --bg --repo-id=puppet-base-el7
 
 ```
 
