@@ -40,6 +40,8 @@ _NOTE: This step is not essential - it is possible to perform later if VMs are b
 
 * Define images in virsh from `.xml` files - run this for `alces-director.xml`, `alces-repo.xml`, `alces-monitor.xml`.
 
+`virsh define alces-director.xml`
+
 # ALL IMAGES
 
 _base image = (centos 7 minimal)_
