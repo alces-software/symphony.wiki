@@ -8,7 +8,6 @@ _base image = (centos 7 minimal)_
 ```
 systemctl disable NetworkManager
 
-
 ```
 
 * Setup network as hostname as per instructions in specific symphony-x
