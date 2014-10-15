@@ -1,6 +1,6 @@
 # Symphony Deployment Platform
 
-* Install OZ onto temporary host
+* Install OZ onto temporary host - ensure oz >= v0.13
 
 `yum -y install oz `
 
