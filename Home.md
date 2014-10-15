@@ -16,6 +16,10 @@ _**TODO**: Wrap up all OZ templates/cfg into alces-symphony repo_
 
 `sudo ./symphony_create.sh`
 
+* Define images in virsh from `.xml` files - run this for `alces-director.xml`, `alces-repo.xml`, `alces-monitor.xml`.
+
+`virsh define alces-director.xml`
+
 # ALL IMAGES
 
 _base image = (centos 7 minimal)_
