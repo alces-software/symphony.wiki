@@ -8,7 +8,7 @@
 
 `git clone https://github.com/alces-software/oztemplates.git`
 
-_TODO: Wrap up all OZ templates/cfg into alces-symphony repo_
+_**TODO**: Wrap up all OZ templates/cfg into alces-symphony repo_
 
 # ALL IMAGES
 
