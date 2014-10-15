@@ -852,3 +852,10 @@ EOF
 ```
 yum-config-manager --enable epel
 ```
+
+=== Nagios
+
+* Set Password
+```
+htpasswd /etc/nagios/passwd nagiosadmin
+```
