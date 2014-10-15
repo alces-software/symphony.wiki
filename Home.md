@@ -2,11 +2,11 @@
 
 * Install OZ onto temporary host
 
-_yum -y install oz 
+`yum -y install oz `
 
 * Clone alces-symphony (oztemplates for now) repository
 
-_git clone https://github.com/alces-software/oztemplates.git
+`git clone https://github.com/alces-software/oztemplates.git`
 
 TODO: Wrap up all OZ templates/cfg into alces-symphony repo
 
