@@ -731,94 +731,9 @@ pulp-admin auth user update --login admin --password 'sqrt(s*w)'
 
 ###Centos 7
 ```bash
-
-```
-
-## Create initial repos
-
-* Create path
-mkdir -p /var/www/html/configs/centos/7.0/
-
-* add file
-```
-cat << EOF > /var/www/html/configs/centos/7.0/yum-main.conf
-[main]
-cachedir=/var/cache/yum/$basearch/$releasever
-keepcache=0
-debuglevel=2
-logfile=/var/log/yum.log
-exactarch=1
-obsoletes=1
-gpgcheck=1
-plugins=1
-installonly_limit=5
-bugtracker_url=http://bugs.centos.org/set_project.php?project_id=23&ref=http://bugs.centos.org/bug_report_page.php?category=yum
-distroverpkg=centos-release
-metadata_expire=1m
-reposdir=/dev/null
-EOF
-cat << EOF > /var/www/html/configs/centos/7.0/yum-repos.conf
-[centos]
-name=CentOS Base
-baseurl=http://symphony-repo/pulp/repos/centos/7.0/os/
-enabled=1
-skip_if_unavailable=1
-gpgcheck=0
-priority=10
-
-[centos-updates]
-name=CentOS Updates
-baseurl=http://symphony-repo/pulp/repos/centos/7.0/updates/
-enabled=1
-skip_if_unavailable=1
-gpgcheck=0
-priority=10
-
-[epel]
-name=Epel
-baseurl=http://symphony-repo/pulp/repos/epel7/
-enabled=0
-skip_if_unavailable=1
-gpgcheck=0
-priority=11
-
-[pulp]
-name=Pulp
-baseurl=http://symphony-repo/pulp/repos/pulp/el7/
-enabled=0
-skip_if_unavailable=1
-gpgcheck=0
-priority=9
-
-[cobbler]
-name=Cobbler
-baseurl=http://symphony-repo/pulp/repos/cobbler/el7/
-enabled=0
-skip_if_unavailable=1
-gpgcheck=0
-priority=9
-
-[puppet-base]
-name=Puppet Base
-baseurl=http://symphony-repo/pulp/repos/puppet/base/el7
-enabled=0
-skip_if_unavailable=1
-gpgcheck=0
-priority=9
-
-[puppet-deps]
-name=Puppet Deps
-baseurl=http://symphony-repo/pulp/repos/puppet/deps/el7
-enabled=0
-skip_if_unavailable=1
-gpgcheck=0
-priority=9
-EOF
-
-#Compile full yum.conf
-cat /var/www/html/configs/centos/7.0/yum-main.conf > /var/www/html/configs/centos/7.0/yum.conf
-cat /var/www/html/configs/centos/7.0/yum-repos.conf >> /var/www/html/configs/centos/7.0/yum.conf
-
+/var/lib/symphony/repo/bin/import_pulp.sh centos7.0
+/var/lib/symphony/repo/bin/import_pulp.sh el7other
+/var/lib/symphony/repo/bin/import_pulp.sh el7symphony
 ```
 
 #SYMPHONY-MONITOR
