@@ -7,6 +7,7 @@ yum -y install oz
 * Clone alces-symphony (oztemplates for now) repository
 
 git clone https://github.com/alces-software/oztemplates.git
+
 TODO: Wrap up all OZ templates/cfg into alces-symphony repo
 
 # ALL IMAGES
