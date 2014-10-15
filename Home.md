@@ -16,10 +16,7 @@ _**TODO**: Wrap up all OZ templates/cfg into alces-symphony repo_
 
 `sudo ./symphony_create.sh`
 
-* Define images in virsh from `.xml` files - run this for `alces-director.xml`, `alces-repo.xml`, `alces-monitor.xml`.
-
-`virsh define alces-director.xml`
-
+TODO: Wrap up adding Networks and Drives post creation in symphony_create.sh script.
 * Define secondary Network for `symphony-director` in `alces-director.xml`:
 
 `    <interface type="bridge">
@@ -27,6 +24,7 @@ _**TODO**: Wrap up all OZ templates/cfg into alces-symphony repo_
       <model type="virtio"/>
     </interface>`
 
+_NOTE: This step is not essential - it is possible to perform later if VMs are being moved at a later date before Repos are synced._
 * Create and add data disk for `symphony-repo` and define in `alces-repo.xml`
 * Define in `alces-repo.xml`:
 
@@ -35,9 +33,12 @@ _**TODO**: Wrap up all OZ templates/cfg into alces-symphony repo_
       <source file="/opt/vm2/symphony-repo-data.qcow2"/>
       <driver type="qcow2" name="qemu"/>
     </disk>`
+
 * Create disk in your defined storage pool as set during the initial configuration (possibly `/var/lib/libvirt/images`)
 
 `qemu-img create -f qcow2 -o preallocation=metadata /var/lib/libvirt/images/alces-repo-data.qcow2 80G`
+
+* Define images in virsh from `.xml` files - run this for `alces-director.xml`, `alces-repo.xml`, `alces-monitor.xml`.
 
 # ALL IMAGES
 
