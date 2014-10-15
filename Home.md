@@ -10,6 +10,8 @@
 
 _**TODO**: Wrap up all OZ templates/cfg into alces-symphony repo_
 
+* Modify `oztemplates/config/oz.cfg` to suit requirements, mainly `bridge_name` and `output_dir`
+
 # ALL IMAGES
 
 _base image = (centos 7 minimal)_
