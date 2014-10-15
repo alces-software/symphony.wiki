@@ -20,7 +20,7 @@ _**TODO**: Wrap up all OZ templates/cfg into alces-symphony repo_
 
 `virsh define alces-director.xml`
 
-*Define secondary Network for `symphony-director` in `alces-director.xml`:
+* Define secondary Network for `symphony-director` in `alces-director.xml`:
 
 `    <interface type="bridge">
       <source bridge="dmz"/>
