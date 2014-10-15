@@ -25,16 +25,16 @@ _**TODO**: Wrap up all OZ templates/cfg into alces-symphony repo_
 `    <interface type="bridge">
       <source bridge="dmz"/>
       <model type="virtio"/>
-    </interface>
+    </interface>`
 
 * Create and add data disk for `symphony-repo` and define in `alces-repo.xml`
-** Define in `alces-repo.xml`:
+* Define in `alces-repo.xml`:
 `     <disk device="disk" type="file">
       <target bus="virtio" dev="vdb"/>
       <source file="/opt/vm2/symphony-repo-data.qcow2"/>
       <driver type="qcow2" name="qemu"/>
     </disk>`
-** Create disk in your defined storage pool as set during the initial configuration (possibly `/var/lib/libvirt/images`)
+* Create disk in your defined storage pool as set during the initial configuration (possibly `/var/lib/libvirt/images`)
 `qemu-img create -f qcow2 -o preallocation=metadata /var/lib/libvirt/images/alces-repo-data.qcow2 80G`
 
 # ALL IMAGES
