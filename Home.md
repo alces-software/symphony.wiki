@@ -846,6 +846,17 @@ NM_CONTROLLED=no
 EOF
 ```
 
+=== Firewall
+
+```
+firewall-cmd --new-zone private --permanent
+firewall-cmd --add-interface eth0 --zone private --permanent
+firewall-cmd --add-port 8659/tcp --zone private --permanent
+firewall-cmd --add-port 8649/udp --zone private --permanent
+firewall-cmd --add-service http --zone private --permanent
+firewall-cmd --reload
+```
+
 === Ganglia
 
 * Install packages
