@@ -701,7 +701,7 @@ curl https://repos.fedorapeople.org/repos/pulp/pulp/rhel-pulp.repo > /etc/yum.re
 sed -i -e 's/$releasever/7Server/g' /etc/yum.repos.d/pulp.repo
 ```
 ```
-yum -y install https://anorien.csc.warwick.ac.uk/mirrors/epel/7/x86_64/e/epel-release-7-1.noarch.rpm
+yum -y install https://anorien.csc.warwick.ac.uk/mirrors/epel/7/x86_64/e/epel-release-7-2.noarch.rpm
 ```
 ## Pulp
 * Install database
@@ -714,6 +714,7 @@ systemctl start mongod
 ```
 yum -y install qpid-cpp-server qpid-cpp-server-store
 #TODO Fix bug for augeas with qpidd
+yum -y install augeas
 ln -snf /etc/qpid/qpidd.conf /etc/qpidd.conf
 augtool -s set /files/etc/qpidd.conf/auth no
 systemctl enable qpidd
@@ -728,7 +729,14 @@ yum groupinstall pulp-server-qpid
 * Edit /etc/pulp/server.conf
 
 TODO use SSL
-If you mount up /var/lib/pulp/content from external disk ensure dir is owned by apache:apache
+
+* If you mount up /var/lib/pulp/content from external disk ensure dir is owned by apache:apache
+
+mkdir -p /var/lib/pulp/content
+mkfs.xfs /dev/vdb 
+mount -t /dev/vdb /var/lib/pulp/content
+chown apache:apache /var/lib/pulp/content
+
 
 * Init pulp DB:
 ```
@@ -757,15 +765,16 @@ yum groupinstall pulp-admin
 ```
 
 edit /etc/pulp/admin/admin.conf:
-server=symphony-repo.prv.cluster
+server=symphony-repo.prv.cluster.local
 verify_ssl=false
+Add symphony-repo.prv.cluster.local to /etc/hosts
 
 TODO enable proper ssl
 
 * Setup Admin user
 ```
 pulp-admin login -u admin -p admin
-pulp-admin auth user update --login admin --password 'sqrt(s*w)'
+pulp-admin auth user update --login admin --password 'A1ce$'
 #TODO set site password
 ```
 
