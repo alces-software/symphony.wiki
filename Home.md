@@ -145,7 +145,8 @@ yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel 
 
 ```
 mkdir /etc/openvpn/easyrsa
-CN=`hostname -f`
+CN=`symphony-director.prv.cluster.local`
+TODO: Set CN to FQDN without the use of hostname due to having no DNS.
 cp -pav /usr/share/easy-rsa/2.0/* /etc/openvpn/easyrsa/
 sed -i /etc/openvpn/easyrsa/vars \
  -e 's|KEY_COUNTRY=.*$|KEY_COUNTRY=\"GB\"|g' \
@@ -191,7 +192,7 @@ username-as-common-name
 plugin /usr/lib64/openvpn/plugins/openvpn-plugin-auth-pam.so openvpn-manage
 EOF
 
-FQDN=10.101.0.46
+FQDN=10.101.0.37
 cat << EOF > /etc/openvpn/manage.client.conf
 client
 dev tun
@@ -315,6 +316,7 @@ cat << EOF > /etc/puppet/hiera.yaml
   - site
 EOF
 
+TODO: put symphony-repo in /etc/hosts
 #Create default environment
 mv /etc/puppet/environments/example_env /etc/puppet/environments/production
 #Start and stop puppetmaster to generate initial certs
@@ -422,7 +424,7 @@ sed -ri /etc/cobbler/settings \
 -e "s/^#?remove_old_puppet_certs_automatically:.*/remove_old_puppet_certs_automatically: 1/g" \
 -e "s/^#?puppet_version:.*/puppet_version: 3/g" \
 -e "s/^#?puppet_server:.*/puppet_server: symphony-director/g" \
--e "s/^#?puppetca_path:.*/puppetca_path: "/usr/bin/puppet"/g"
+-e "s/^#?puppetca_path:.*/puppetca_path: \/usr\/bin\/puppet/g"
 
 #Other
 sed -i /etc/cobbler/settings -e "s/^pxe_just_once.*$/pxe_just_once: 1/g"
@@ -531,7 +533,6 @@ systemctl start httpd
 systemctl enable httpd
 systemctl start xinetd
 systemctl enable xinetd
-systemctl start dhcpd
 systemctl enable dhcpd
 systemctl enable named
 ```
