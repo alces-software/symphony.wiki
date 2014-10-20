@@ -652,8 +652,15 @@ curl http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/vmlinuz > /var
 
 cobbler distro add --name CentOS7.0 --kernel=/var/lib/symphony/cobbler/distro_files/CentOS7.0_kernel --initrd=/var/lib/symphony/cobbler/distro_files/CentOS7.0_initrd --arch=x86_64 --ksmeta="tree=centos/7.0" --breed redhat --os-version=rhel7 --kopts="syslog=@@server@@"
 
+cobbler profile add --name CentOS7.0 --distro CentOS7.0 --kickstart /var/lib/cobbler/kickstarts/symphony/CentOS7.0_basic.ks
 
+#CENTOS6.5
+curl http://symphony-repo/pulp/repos/centos/6.5/os/images/pxeboot/initrd.img > /var/lib/symphony/cobbler/distro_files/CentOS6.5_initrd
+curl http://symphony-repo/pulp/repos/centos/6.5/os/images/pxeboot/vmlinuz > /var/lib/symphony/cobbler/distro_files/CentOS6.5_kernel
 
+cobbler distro add --name CentOS6.5 --kernel=/var/lib/symphony/cobbler/distro_files/CentOS6.5_kernel --initrd=/var/lib/symphony/cobbler/distro_files/CentOS6.5_initrd --arch=x86_64 --ksmeta="tree=centos/6.5" --breed redhat --os-version=rhel6 --kopts="syslog=@@server@@"
+
+cobbler profile add --name CentOS6.5 --distro CentOS6.5 --kickstart /var/lib/cobbler/kickstarts/symphony/CentOS6.5_basic.ks
 
 cobbler sync
 ```
