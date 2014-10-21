@@ -1,1 +1,59 @@
-TODO
+### Configure Symphony Repo
+This guide will walk through the process of the initial configuration after a base install of CentOS 7.0 provided by the scripts and guide from the Configure VM Host wiki page.
+
+* Setup Hostname
+```
+echo "symphony-repo.prv.cluster.local" > /etc/hostname
+```
+
+* Disable Unused Services
+```
+systemctl stop NetworkManager
+systemctl disable NetworkManager
+```
+
+* Enable Firewall
+```
+systemctl enable firewalld
+systemctl start firewalld
+```
+
+* Configure Firewall Zones
+```
+firewall-cmd --new-zone private --permanent
+firewall-cmd --add-service ssh --zone private --permanent
+firewall-cmd --reload
+
+```
+
+* Configure Network Interfaces
+
+Configure eth0 (Private Network) 
+`/etc/sysconfig/network-scripts/ifcfg-eth0`
+
+```
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth0
+IPV6INIT=no
+BOOTPROTO=none
+DEVICE=eth0
+ONBOOT=yes
+IPADDR=10.78.254.3
+NETMASK=255.255.0.0
+NETWORK=10.78.0.0
+GATEWAY=10.78.254.1
+DNS=10.78.254.1
+ZONE=private
+NM_CONTROLLED=no
+EOF
+```
+
+* Install Repos
+```
+curl https://repos.fedorapeople.org/repos/pulp/pulp/rhel-pulp.repo > /etc/yum.repos.d/pulp.repo
+#TODO fix 7 != 7server bug in pulp repos
+sed -i -e 's/$releasever/7Server/g' /etc/yum.repos.d/pulp.repo
+yum -y install https://anorien.csc.warwick.ac.uk/mirrors/epel/7/x86_64/e/epel-release-7-2.noarch.rpm
+```
+### Pulp
+* Install Database
+```
