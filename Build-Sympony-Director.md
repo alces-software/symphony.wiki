@@ -1,4 +1,4 @@
-#Build Symphony Director
+### Configure Symphony Director
 This guide will walk through the process of the initial configuration after a base install of CentOS 7.0 provided by the scripts and guide from the Configure VM Host wiki page.
 
 * Setup Hostname
@@ -161,7 +161,7 @@ passwd admin
 firewall-cmd --zone trusted --add-interface tun0 --permanent
 ```
 
-#Syslog Server
+### Syslog Server
 
 * Install and Enable Syslog
 ```
@@ -198,7 +198,7 @@ cat << EOF > /etc/logrotate.d/rsyslog-remote
 EOF
 ```
 
-# Puppet
+### Puppet
 
 * Install Puppet
 ```
@@ -260,3 +260,317 @@ systemctl start puppetmaster
 puppet agent -t
 systemctl stop puppetmaster
 ```
+
+* Configure http
+
+```
+#GET LASTEST mod_passenger
+PASSENGER_MOD=`find /usr/local/share/gems/gems/passenger-* -type f -iname mod_passenger.so -printf '%T@ %p\n'| sort -n | tail -1 | cut -f2- -d" "`
+PASSENGER_ROOT=`echo $PASSENGER_MOD | sed -e 's|/buildout/apache2/mod_passenger.so||'`
+cat << EOF > /etc/httpd/conf.d/passenger.conf
+LoadModule passenger_module $PASSENGER_MOD
+<IfModule mod_passenger.c>
+   PassengerRoot $PASSENGER_ROOT
+   PassengerRuby /usr/bin/ruby
+   PassengerEnabled off
+</IfModule>
+EOF
+
+cat << EOF > /etc/httpd/conf.d/puppet-master.conf
+PassengerHighPerformance On
+PassengerMaxPoolSize 12
+PassengerMaxRequests 1000
+PassengerPoolIdleTime 600
+
+Listen 8140
+<VirtualHost *:8140>
+    PassengerEnabled On
+    SSLEngine On
+
+    SSLProtocol             All -SSLv2
+    SSLCipherSuite          HIGH:!ADH:RC4+RSA:-MEDIUM:-LOW:-EXP
+    SSLCertificateFile      /var/lib/puppet/ssl/certs/symphony-director.pem
+    SSLCertificateKeyFile   /var/lib/puppet/ssl/private_keys/symphony-director.pem
+    SSLCertificateChainFile /var/lib/puppet/ssl/ca/ca_crt.pem
+    SSLCACertificateFile    /var/lib/puppet/ssl/ca/ca_crt.pem
+    SSLCARevocationFile     /var/lib/puppet/ssl/ca/ca_crl.pem
+    SSLCARevocationCheck    chain
+    SSLVerifyClient         optional
+    SSLVerifyDepth          1
+    SSLOptions              +StdEnvVars +ExportCertData
+    RequestHeader set X-SSL-Subject %{SSL_CLIENT_S_DN}e
+    RequestHeader set X-Client-DN %{SSL_CLIENT_S_DN}e
+    RequestHeader set X-Client-Verify %{SSL_CLIENT_VERIFY}e
+
+    DocumentRoot /usr/share/puppet/rack/puppetmasterd/public
+    <Directory /usr/share/puppet/rack/puppetmasterd/>
+        Options None
+        AllowOverride None
+        Order Allow,Deny
+        Allow from All
+    </Directory>
+    ErrorLog /var/log/httpd/puppet-server.example.com_ssl_error.log
+    CustomLog /var/log/httpd/puppet-server.example.com_ssl_access.log combined
+</VirtualHost>
+EOF
+
+mkdir -p /usr/share/puppet/rack/puppetmasterd
+mkdir /usr/share/puppet/rack/puppetmasterd/public /usr/share/puppet/rack/puppetmasterd/tmp
+cp /usr/share/puppet/ext/rack/config.ru /usr/share/puppet/rack/puppetmasterd/
+chown puppet:puppet /usr/share/puppet/rack/puppetmasterd/config.ru
+
+systemctl restart httpd
+#Open firewall
+firewall-cmd --add-port 8140/tcp --zone private --permanent
+```
+
+* Install Symphony Templates
+`/var/lib/symphony/puppet/bin/install_all.sh`
+
+* Generate Heira configuration
+`/var/lib/symphony/puppet/environments/symphony/modules/symphonydirector/gen_config.sh`
+
+### Cobbler
+
+* Install Cobbler Package
+`yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install cobbler httpd dhcp fence-agents tftp xinetd tftp-server cobbler-web bind bind-utils bind-chroot`
+
+* Modify Configuration
+```
+#Set default password
+PASS=`openssl passwd -1` ; sed -i /etc/cobbler/settings -e "s/^default_password_crypted.*/default_password_crypted: \"$PASS\"/g"
+#Set master ip
+IP=`hostname -i`; sed -i /etc/cobbler/settings -e "s/^server:.*/server: $IP/g"
+IP=`hostname -i`; sed -i /etc/cobbler/settings -e "s/^next_server:.*/next_server: $IP/g"
+#Enable dhcp management
+sed -ri /etc/cobbler/settings -e "s/^#?manage_dhcp.*/manage_dhcp: 1/g"
+#Enable DNS
+sed -ri /etc/cobbler/settings -e "s/^#?manage_dns.*/manage_dns: 1/g"
+sed -ri /etc/cobbler/settings -e "s/^#?manage_forward_zones.*/manage_forward_zones: ['prv.cluster.local']/g"
+sed -ri /etc/cobbler/settings -e "s/^#?manage_reverse_zones.*/manage_reverse_zones: ['10.78']/g"
+#Enable Puppet management
+sed -ri /etc/cobbler/settings \
+-e "s/^#?puppet_auto_setup:.*/puppet_auto_setup: 1/g" \
+-e "s/^#?sign_puppet_certs_automatically:.*/sign_puppet_certs_automatically: 1/g" \
+-e "s/^#?remove_old_puppet_certs_automatically:.*/remove_old_puppet_certs_automatically: 1/g" \
+-e "s/^#?puppet_version:.*/puppet_version: 3/g" \
+-e "s/^#?puppet_server:.*/puppet_server: symphony-director/g" \
+-e "s/^#?puppetca_path:.*/puppetca_path: \/usr\/bin\/puppet/g"
+
+#Other
+sed -i /etc/cobbler/settings -e "s/^pxe_just_once.*$/pxe_just_once: 1/g"
+cat << EOF > /etc/cobbler/dhcp.template
+#Configure dhcp template
+# ******************************************************************
+# Cobbler managed dhcpd.conf file
+#
+# generated from cobbler dhcp.conf template ($date)
+# Do NOT make changes to /etc/dhcpd.conf. Instead, make your changes
+# in /etc/cobbler/dhcp.template, as /etc/dhcpd.conf will be
+# overwritten.
+#
+# ******************************************************************
+
+ddns-update-style interim;
+
+allow booting;
+allow bootp;
+
+ignore client-updates;
+set vendorclass = option vendor-class-identifier;
+
+option pxe-system-type code 93 = unsigned integer 16;
+
+subnet 10.78.0.0 netmask 255.255.0.0 {
+     option routers             10.78.254.1;
+     option domain-name-servers 10.78.254.1;
+     option domain-search "prv.cluster.local","cluster.local";
+     option subnet-mask         255.255.0.0;
+     range dynamic-bootp        10.78.0.1 10.78.0.254;
+     default-lease-time         21600;
+     max-lease-time             43200;
+     next-server                \$next_server;
+     class "pxeclients" {
+          match if substring (option vendor-class-identifier, 0, 9) = "PXEClient";
+          if option pxe-system-type = 00:02 {
+                  filename "ia64/elilo.efi";
+          } else if option pxe-system-type = 00:06 {
+                  filename "grub/grub-x86.efi";
+          } else if option pxe-system-type = 00:07 {
+                  filename "grub/grub-x86_64.efi";
+          } else {
+                  filename "pxelinux.0";
+          }
+     }
+
+}
+
+#for dhcp_tag in \$dhcp_tags.keys():
+    ## group could be subnet if your dhcp tags line up with your subnets
+    ## or really any valid dhcpd.conf construct ... if you only use the
+    ## default dhcp tag in cobbler, the group block can be deleted for a
+    ## flat configuration
+# group for Cobbler DHCP tag: \$dhcp_tag
+group {
+        #for mac in \$dhcp_tags[\$dhcp_tag].keys():
+            #set iface = \$dhcp_tags[\$dhcp_tag][\$mac]
+    host \$iface.name {
+        hardware ethernet \$mac;
+        #if \$iface.ip_address:
+        fixed-address \$iface.ip_address;
+        #end if
+        #if \$iface.hostname:
+        option host-name "\$iface.hostname";
+        #end if
+        #if \$iface.netmask:
+        option subnet-mask \$iface.netmask;
+        #end if
+        #if \$iface.gateway:
+        option routers \$iface.gateway;
+        #end if
+        #if \$iface.enable_gpxe:
+        if exists user-class and option user-class = "gPXE" {
+            filename "http://\$cobbler_server/cblr/svc/op/gpxe/system/\$iface.owner";
+        } else if exists user-class and option user-class = "iPXE" {
+            filename "http://\$cobbler_server/cblr/svc/op/gpxe/system/\$iface.owner";
+        } else {
+            filename "undionly.kpxe";
+        }
+        #else
+        filename "\$iface.filename";
+        #end if
+        ## Cobbler defaults to \$next_server, but some users
+        ## may like to use \$iface.system.server for proxied setups
+        next-server \$next_server;
+        ## next-server \$iface.next_server;
+    }
+        #end for
+}
+#end for
+EOF
+```
+
+* Set WebUI password for 'admin' user (use cluster-wide 'admin' password)
+`htdigest /etc/cobbler/users.digest 'Cobbler' admin`
+
+* Start Services
+```
+systemctl start cobblerd.service
+systemctl enable cobblerd.service
+systemctl start httpd
+systemctl enable httpd
+systemctl start xinetd
+systemctl enable xinetd
+systemctl enable dhcpd
+systemctl enable named
+```
+
+* Get Loaders
+`cobbler get-loaders`
+
+* Configure DNS
+```
+SITE_DNS=10.101.0.1
+cat << EOF > /etc/cobbler/named.template
+options {
+          listen-on port 53 { any; };
+          directory       "/var/named";
+          dump-file       "/var/named/data/cache_dump.db";
+          statistics-file "/var/named/data/named_stats.txt";
+          memstatistics-file "/var/named/data/named_mem_stats.txt";
+          allow-query     { any; };
+          recursion yes;
+
+
+          dnssec-enable no;
+          dnssec-validation no;
+          dnssec-lookaside auto;
+
+          forward first;
+          forwarders {
+              $SITE_DNS;
+          };
+
+};
+
+logging {
+        channel default_debug {
+                file "data/named.run";
+                severity dynamic;
+        };
+};
+
+#for \$zone in \$forward_zones
+zone "\${zone}." {
+    type master;
+    file "\$zone";
+};
+
+#end for
+#for \$zone, \$arpa in \$reverse_zones
+zone "\${arpa}." {
+    type master;
+    file "\$zone";
+};
+
+#end for
+EOF
+```
+
+* Generate Zone files for each managed domain
+```
+cat << EOF > /etc/cobbler/zone_templates/prv.cluster.local
+\\\$TTL 300
+@                       IN      SOA     \$cobbler_server. nobody.example.com. (
+                                        \$serial   ; Serial
+                                        600         ; Refresh
+                                        1800         ; Retry
+                                        604800       ; Expire
+                                        300          ; TTL
+                                        )
+
+                        IN      NS      \$cobbler_server.
+
+
+symphony-director        IN A    10.78.254.1
+@       IN MX   10  symphony-director
+symphony-repo   IN A    10.78.254.3
+symphony-monitor IN A    10.78.254.4
+
+\$cname_record
+
+\$host_record
+EOF
+
+cat << EOF > /etc/cobbler/zone_templates/10.78
+\\\$TTL 300
+@                       IN      SOA     \$cobbler_server. nobody.example.com. (
+                                        \$serial   ; Serial
+                                        600         ; Refresh
+                                        1800         ; Retry
+                                        604800       ; Expire
+                                        300          ; TTL
+                                        )
+
+                        IN      NS      \$cobbler_server.
+
+1.254   IN PTR   symphony-director.prv.cluster.local.;
+3.254   IN PTR   symphony-repo.prv.cluster.local.;
+4.254   IN PTR   symphony-monitor.prv.cluster.local;
+
+\$cname_record
+
+\$host_record
+EOF
+```
+
+* Create configuration
+```
+curl http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/initrd.img > /var/lib/symphony/cobbler/distro_files/CentOS7.0_initrd
+curl http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/vmlinuz > /var/lib/symphony/cobbler/distro_files/CentOS7.0_kernel
+
+cobbler distro add --name CentOS7.0 --kernel=/var/lib/symphony/cobbler/distro_files/CentOS7.0_kernel --initrd=/var/lib/symphony/cobbler/distro_files/CentOS7.0_initrd --arch=x86_64 --ksmeta="tree=centos/7.0" --breed redhat --os-version=rhel7 --kopts="syslog=@@server@@"
+
+cobbler profile add --name CentOS7.0 --distro CentOS7.0 --kickstart /var/lib/cobbler/kickstarts/symphony/CentOS7.0_basic.ks
+```
+
