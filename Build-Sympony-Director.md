@@ -1,31 +1,31 @@
 #Build Symphony Director
 This guide will walk through the process of the initial configuration after a base install of CentOS 7.0 provided by the scripts and guide from the Configure VM Host wiki page.
 
-*Setup Hostname
+* Setup Hostname
 ```
 echo "symphony-director.prv.cluster.local" > /etc/hostname
 ```
 
-*Disable Unused Services
+* Disable Unused Services
 ```
 systemctl stop NetworkManager
 systemctl disable NetworkManager
 ```
 
-*Enable Firewall
+* Enable Firewall
 ```
 systemctl enable firewalld
 systemctl start firewalld
 ```
 
-*Configure Firewall Zones
+* Configure Firewall Zones
 ```
 firewall-cmd --zone=external --add-masquerade --permanent
 firewall-cmd --new-zone private --permanent
 firewall-cmd --reload
 ```
 
-*Configure Network Interfaces
+* Configure Network Interfaces
 
 Configure eth0 (Private Network) `/etc/sysconfig/network-scripts/ifcfg-eth0`
 ```
