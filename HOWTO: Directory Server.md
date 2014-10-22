@@ -21,7 +21,7 @@ hostname -f
 mkdir -p /etc/puppet/environments/freeipa/{modules,manifests}
 puppet module --environment freeip --modulepath=/etc/puppet/environments/freeipa/modules install huit-ipa
 
-cat << EOF > /etc/puppet/environments/test/manifests/site.pp
+cat << EOF > /etc/puppet/environments/freeipa/manifests/site.pp
 node 'directory0.stevescluster.alces-software.com' {
   class { 'ipa':
     master  => true, # Only one master per Puppet master
@@ -32,4 +32,5 @@ node 'directory0.stevescluster.alces-software.com' {
   }
 }
 EOF
+service httpd reload
 ```
