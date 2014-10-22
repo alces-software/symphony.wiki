@@ -121,3 +121,13 @@ systemctl start pulp_celerybeat
 systemctl enable pulp_resource_manager
 systemctl start pulp_resource_manager
 ```
+### Pulp Admin
+
+* Install Pulp Admin client
+`yum groupinstall pulp-admin`
+
+* Edit Pulp Admin Configuration file` /etc/pulp/admin/admin.conf`
+```
+server=symphony-repo.prv.cluster.local
+verify_ssl=false
+```
