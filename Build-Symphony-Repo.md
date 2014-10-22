@@ -55,5 +55,35 @@ sed -i -e 's/$releasever/7Server/g' /etc/yum.repos.d/pulp.repo
 yum -y install https://anorien.csc.warwick.ac.uk/mirrors/epel/7/x86_64/e/epel-release-7-2.noarch.rpm
 ```
 ### Pulp
-* Install Database
+* Configure Repo & Database Storage
 ```
+mkfs.xfs /dev/vdb 
+mkfs.xfs /dev/vdc
+cat << EOF > /etc/fstab
+/dev/vdb                /var/lib/pulp/content   xfs     defaults        0 0
+/dev/vdc                /var/lib/mongodb        xfs     defaults        0 0
+EOF
+
+chown apache:apache /var/lib/pulp/content
+```
+
+* Install Database Server
+```
+yum -y install mongodb-server
+systemctl enable mongod
+systemctl start mongod
+```
+* Install Message Broker
+```
+yum -y install qpid-cpp-server qpid-cpp-server-store
+yum -y install augeas
+ln -snf /etc/qpid/qpidd.conf /etc/qpidd.conf
+augtool -s set /files/etc/qpidd.conf/auth no
+systemctl enable qpidd
+systemctl start qpidd
+```
+
+* Install Pulp
+`yum groupinstall pulp-server-qpid`
+
+* Configure 
