@@ -1,9 +1,8 @@
-### Configure Symphony Repo
+### Configure Symphony Monitor
 This guide will walk through the process of the initial configuration after a base install of CentOS 7.0 provided by the scripts and guide from the Configure VM Host wiki page.
 
 * Setup Hostname
-```
-echo "symphony-repo.prv.cluster.local" > /etc/hostname
+`echo "symphony-monitor.prv.cluster.local" > /etc/hostname`
 
 * Disable Unused Services
 ```
@@ -57,28 +56,6 @@ yum-config-manager --enable epel
 ```
 htpasswd /etc/nagios/passwd nagiosadmin
 ```
-
-```
-echo symphony-monitor.prv.cluster.local > /etc/hostname 
-```
-
-* eth0 = primary network
-```
-cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth0
-IPV6INIT=no
-BOOTPROTO=none
-DEVICE=eth0
-ONBOOT=yes
-IPADDR=10.78.254.4
-NETMASK=255.255.0.0
-NETWORK=10.78.0.0
-GATEWAY=10.78.254.1
-DNS=10.78.254.1
-ZONE=private
-NM_CONTROLLED=no
-EOF
-```
-
 === Firewall
 
 ```
