@@ -171,12 +171,12 @@ firewall-cmd --add-port 514/udp --zone private --permanent
 firewall-cmd --add-port 514/tcp --zone private --permanent
 ```
 * Configure Syslog
+
 ```
-cat << EOF >> /etc/rsyslog.conf
-\$template remoteMessage, "/var/log/slave/%HOSTNAME%/messages.log"
+#Put these three lines as the first rule in /etc/rsyslog.conf (after the ###RULES### comment)
+$template remoteMessage, "/var/log/slave/%HOSTNAME%/messages.log"
 :fromhost-ip, !isequal, "127.0.0.1" ?remoteMessage
 & ~
-EOF
 
 sed -i -e "s/^#\$ModLoad imudp.*$/\$ModLoad imudp/g" /etc/rsyslog.conf
 sed -i -e "s/^#\$UDPServerRun 514.*$/\$UDPServerRun 514/g" /etc/rsyslog.conf
