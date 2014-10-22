@@ -11,6 +11,14 @@ echo "symphony-repo.prv.cluster.local" > /etc/hostname
 systemctl stop NetworkManager
 systemctl disable NetworkManager
 ```
+* Configure Temporary Hosts File
+```
+cat << EOF > /etc/hosts
+10.78.254.1  symphony-director.prv.cluster.local symphony-director
+10.78.254.2  symphony-repo.prv.cluster.local symphony-repo
+10.78.254.2  symphony-monitor.prv.cluster.local	symphony-monitor
+EOF
+```
 
 * Enable Firewall
 ```
@@ -57,6 +65,8 @@ yum -y install https://anorien.csc.warwick.ac.uk/mirrors/epel/7/x86_64/e/epel-re
 ### Pulp
 * Configure Repo & Database Storage
 ```
+mkdir -p /var/lib/pulp/content
+mkdir -p /var/lib/mongodb
 mkfs.xfs /dev/vdb 
 mkfs.xfs /dev/vdc
 cat << EOF > /etc/fstab
@@ -86,4 +96,28 @@ systemctl start qpidd
 * Install Pulp
 `yum groupinstall pulp-server-qpid`
 
-* Configure 
+* Initialize Pulp Database
+`sudo -u apache pulp-manage-db`
+
+* Configure Firewall Rules
+```
+firewall-cmd --add-service http --zone private --permanent
+firewall-cmd --add-service https --zone private --permanent
+firewall-cmd --add-service ssh --zone private --permanent
+firewall-cmd --add-port 5672/tcp --zone private --permanent
+```
+
+* Enable and Start Pulp Services
+```
+systemctl enable httpd
+systemctl start httpd
+
+systemctl enable pulp_workers
+systemctl start pulp_workers
+
+systemctl enable pulp_celerybeat
+systemctl start pulp_celerybeat
+
+systemctl enable pulp_resource_manager
+systemctl start pulp_resource_manager
+```
