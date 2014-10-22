@@ -563,6 +563,22 @@ cat << EOF > /etc/cobbler/zone_templates/10.78
 EOF
 ```
 
+* Configure Firewall
+```
+firewall-cmd --zone private --add-service dhcpd --permanent
+
+firewall-cmd --zone private --add-service tftp --permanent
+
+firewall-cmd --zone private --add-service http --permanent
+
+firewall-cmd --add-service dns --zone private --permanent
+
+firewall-cmd --add-service smtp --zone private --permanent
+
+firewall-cmd --add-service ntp --zone private --permanent
+```
+
+
 * Create configuration
 ```
 curl http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/initrd.img > /var/lib/symphony/cobbler/distro_files/CentOS7.0_initrd
