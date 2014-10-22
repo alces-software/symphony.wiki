@@ -173,10 +173,9 @@ firewall-cmd --add-port 514/tcp --zone private --permanent
 * Configure Syslog
 ```
 cat << EOF >> /etc/rsyslog.conf
-\$template remoteAuth, "/var/log/slave/%HOSTNAME%/%PROGRAMNAME%.log"
 \$template remoteMessage, "/var/log/slave/%HOSTNAME%/messages.log"
-authpriv.*   ?remoteAuth
-*.info,mail.none,authpriv.none,cron.none   ?remoteMessage
+:fromhost-ip, !isequal, "127.0.0.1" ?remoteMessage
+& ~
 EOF
 
 sed -i -e "s/^#\$ModLoad imudp.*$/\$ModLoad imudp/g" /etc/rsyslog.conf
