@@ -34,3 +34,8 @@ node 'directory0.stevescluster.alces-software.com' {
 EOF
 service httpd reload
 ```
+
+* Run puppet on built machine
+```
+puppet agent -t --environment freeipa
+```
