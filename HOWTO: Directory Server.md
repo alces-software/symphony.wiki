@@ -35,7 +35,8 @@ EOF
 service httpd reload
 ```
 
-* Run puppet on built machine
+* Run puppet on built machine (twice)
 ```
+puppet agent -t --environment freeipa
 puppet agent -t --environment freeipa
 ```
