@@ -23,12 +23,17 @@ puppet module --environment freeip --modulepath=/etc/puppet/environments/freeipa
 
 cat << EOF > /etc/puppet/environments/freeipa/manifests/site.pp
 node 'directory0.stevescluster.alces-software.com' {
+  package { 'bind-dyndb-ldap':
+    ensure  => 'installed'
+  }
   class { 'ipa':
     master  => true, # Only one master per Puppet master
     domain  => 'stevescluster.alces-software.com',
     realm   => 'STEVESCLUSTER.ALCES-SOFTWARE.COM',
-    adminpw => 'A1ce$$0ftware',
-    dspw    => 'A1ce$$0ftware'
+    adminpw => 'A1ce\$\$0ftware',
+    dspw    => 'A1ce\$\$0ftware',
+    dns     => 'true',
+    forwarders => ['10.101.0.1'],
   }
 }
 EOF
