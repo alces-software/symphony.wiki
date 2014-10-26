@@ -589,3 +589,12 @@ cobbler distro add --name CentOS7.0 --kernel=/var/lib/symphony/cobbler/distro_fi
 cobbler profile add --name CentOS7.0 --distro CentOS7.0 --kickstart /var/lib/cobbler/kickstarts/symphony/CentOS7.0_basic.ks
 ```
 
+## Symphony Toolset
+
+```
+curl http://download.alces-software.com/symphony/bootstrap | /bin/bash
+su -
+alces facility install stack
+alces sync -c push symphony-repo symphony-monitor
+```
+
