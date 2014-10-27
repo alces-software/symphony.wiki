@@ -244,6 +244,7 @@ cat << EOF > /etc/puppet/hiera.yaml
   - common
   - "%{::clientcert}"
   - "%{::alces_hostname}"
+  - "%{::hostname}"
   - "%{::alces_machine}"
   - "%{::alces_role}"
   - "%{::environment}"
