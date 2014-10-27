@@ -239,11 +239,16 @@ cat << EOF > /etc/puppet/hiera.yaml
 :backends:
   - yaml
 :yaml:
-  :datadir: /etc/puppet/hieradata/
+  :datadir: /etc/puppet/environments/%{environment}/hieradata/
 :hierarchy:
   - common
   - "%{::clientcert}"
+  - "%{::alces_hostname}"
+  - "%{::alces_machine}"
+  - "%{::alces_role}"
   - "%{::environment}"
+  - network
+  - cluster
   - site
 EOF
 ```
