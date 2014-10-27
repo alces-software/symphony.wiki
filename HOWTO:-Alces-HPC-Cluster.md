@@ -19,6 +19,8 @@ mkdir -p /etc/puppet/environments/alceshpc/; cd /etc/puppet/environments/alceshp
 curl https://raw.githubusercontent.com/ste78/puppet-alcesbase/symphony/autoclone > autoclone
 /bin/bash autoclone
 ```
+* Import additional alces hpc repos and modify symphony hiera conf to enable those repos at installation for all intended machines
+
 ### Headnode
 
 * Add a headnode to cobbler:
