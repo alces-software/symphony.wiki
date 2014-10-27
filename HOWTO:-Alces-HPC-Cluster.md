@@ -28,5 +28,6 @@ curl https://raw.githubusercontent.com/ste78/puppet-alcesbase/symphony/autoclone
 cobbler system add --name headnode1 --hostname headnode1.prv.stevescluster.alces-software.com --profile CentOS6.5
 cobbler system edit --name headnode1 --interface eth1 --dns-name=headnode1.prv.cluster.local --ip-address=10.78.0.11 --mac='52:54:00:54:37:FF'
 cobbler system edit --name headnode1 --interface eth0 --dns-name=headnode1.prv.testclueter.dmz.alces-software.com --ip-address=10.10.0.11 --netmask=255.255.0.0 --static=true
+cobbler system edit --name headnode1 --netboot=1 --in-place --ksmeta="alceshpcmachine=headnodemachine"
 cobbler sync
 ```
