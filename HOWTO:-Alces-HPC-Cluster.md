@@ -1,0 +1,25 @@
+# Build a simple HPC cluster with GridEngine using Alces Symphony Deployment suite and the Alces HPC puppet module
+
+### Assumptions
+
+* 1 headnode
+* Network consists of:
+ - 1 management / build network, holding all bmc ips, infrastructure ips as well as used for primary management interface for each machine (eth1|10.78.0.0/16 on all vms in this example)
+ - 1 private cluster LAN for cluster storage / MPI traffic (eth0|10.10.0.0/16 in this example)
+* 1..* login nodes
+* 1..* compute nodes
+
+### Pre-requisites
+
+* Prepare VMs, in this example we use standard vm containers with 2 virtual interfaces (eth0,eth1)
+* Add dns management for your private cluster LAN in cobbler by adding the domain tail to the relevant manage_forward_zones and manage_reverse_zones and then creating the zone templates.
+
+### Headnode
+
+* Add a headnode to cobbler:
+```
+cobbler system add --name headnode1 --hostname headnode1.prv.stevescluster.alces-software.com --profile CentOS6.5
+cobbler system edit --name headnode1 --interface eth1 --dns-name=headnode1.prv.cluster.local --ip-address=10.78.0.11 --mac='52:54:00:54:37:FF'
+cobbler system edit --name headnode1 --interface eth0 --dns-name=headnode1.prv.testclueter.dmz.alces-software.com --ip-address=10.10.0.11 --netmask=255.255.0.0 --static=true
+cobbler sync
+```
