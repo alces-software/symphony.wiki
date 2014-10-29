@@ -1,4 +1,4 @@
-# Symphony Deployment Platform
+# Creating the virtual machines for symphony
 
 Configure VM Host to begin installation of Symphony Deployment Platform trio.
 
