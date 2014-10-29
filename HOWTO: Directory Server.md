@@ -73,5 +73,27 @@ puppet agent -t --environment freeipa
 
 # Installing using Redhat install scripts:
 
-service firewalld off
+```
+yum update
 yum install ipa-server bind bind-dyndb-ldap
+ipa-server-install -a 'A1ce$$0ftware' --hostname directory1.prv.stevescluster.alces-software.com  -r 'PRV.STEVESCLUSTER.ALCES-SOFTWARE.COM' -p 'A1ce$$0ftware' -n prv.stevescluster.alces-software.com --no-ntp  --setup-dns --forwarder='10.78.254.1' --unattended
+
+service iptables stop
+cat << EOF > /etc/sysconfig/iptables
+*filter
+:INPUT ACCEPT [0:0]
+:FORWARD ACCEPT [0:0]
+:OUTPUT ACCEPT [1152:258444]
+-A INPUT -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A INPUT -p icmp -j ACCEPT
+-A INPUT -i lo -j ACCEPT
+-A INPUT -i eth1 -j ACCEPT
+-A INPUT -p tcp -m state --state NEW -m tcp --dport 22 -j ACCEPT
+-A INPUT -i eth0 -p tcp -m multiport --dports 80,443,389,636,88,464,53 -j ACCEPT
+-A INPUT -i eth0 -p udp -m multiport --dports 88,464,53
+-A INPUT -j REJECT --reject-with icmp-host-prohibited
+-A FORWARD -j REJECT --reject-with icmp-host-prohibited
+COMMIT
+EOF
+service iptables start
+```
