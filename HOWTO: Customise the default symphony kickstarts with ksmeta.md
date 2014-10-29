@@ -27,5 +27,5 @@ The default cobbler kickstarts provided with symphony support multiple kickstart
 * serial
  - When using one of the builtin disklayouts, setting 'serial' will add bootloader configure lines to allow boot messages to appear on the serial console. 
  - By default this will be left blank allowing the system to console to the primary console only
- - Typical Values for 'serial
+ - Typical Values for 'serial'
     - serial=ttyS0,115200n8 (com1 115200 8n1)
