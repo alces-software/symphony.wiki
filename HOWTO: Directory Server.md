@@ -19,7 +19,7 @@ mkdir -p /etc/puppet/environments/freeipa/{modules,manifests}
 puppet module --environment freeip --modulepath=/etc/puppet/environments/freeipa/modules install huit-ipa
 
 cat << EOF > /etc/puppet/environments/freeipa/manifests/site.pp
-node 'directory1.stevescluster.alces-software.com' {
+node 'directory1.prv.stevescluster.alces-software.com' {
   package { 'bind-dyndb-ldap':
     ensure  => 'installed'
   }
