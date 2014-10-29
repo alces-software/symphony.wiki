@@ -73,6 +73,7 @@ puppet agent -t --environment freeipa
 
 # Installing using Redhat install scripts
 
+* Install and configure the master services
 ```
 yum update
 yum install ipa-server bind bind-dyndb-ldap
@@ -96,4 +97,17 @@ cat << EOF > /etc/sysconfig/iptables
 COMMIT
 EOF
 service iptables start
+```
+
+* Configure IdM
+
+```
+kinit admin
+ipa config-mod --defaultshell /bin/bash
+ipa config-mod --homedirectory /users
+ipa config-mod --emaildomain=alces-software.com
+ipa group-add ClusterUsers --desc="Generic Cluster Users"
+ipa config-mod --defaultgroup ClusterUsers
+ipa pwpolicy-mod --maxlife=999
+ipa user-add alces-cluster --first Alces --last Software
 ```
