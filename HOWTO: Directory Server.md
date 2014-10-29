@@ -71,7 +71,7 @@ puppet agent -t --environment freeipa
 puppet agent -t --environment freeipa
 ```
 
-# Installing using Redhat install scripts:
+# Installing using Redhat install scripts
 
 ```
 yum update
