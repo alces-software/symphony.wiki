@@ -1,4 +1,11 @@
 ## FreeIPA directory server using Symphony & CentOS6 base image
+
+### Further reading
+Redhat IdM: https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux/6/html/Identity_Management_Guide/installing-ipa.html#Installing_the_IPA_Server_Packages
+FreeIPA (Parent project): http://www.freeipa.org/page/Documentation
+
+
+ 
 ### Assumptions
 
 * 1 IPA node
@@ -12,6 +19,8 @@
 
 * Prepare VMs, in this example we use standard vm containers with 2 virtual interfaces (eth0,eth1)
 * Add dns management for your private cluster LAN in cobbler by adding the domain tail to the relevant manage_forward_zones and manage_reverse_zones and then creating the zone templates.
+* Enable symphony epel repository in hiera for target node
+
 * Prepare the freeIPA puppet environment
  - On symphony-master. Eg:
 ```
@@ -62,3 +71,7 @@ puppet agent -t --environment freeipa
 puppet agent -t --environment freeipa
 ```
 
+# Installing using Redhat install scripts:
+
+service firewalld off
+yum install ipa-server bind bind-dyndb-ldap
