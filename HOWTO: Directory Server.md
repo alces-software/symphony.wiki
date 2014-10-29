@@ -43,7 +43,7 @@ service httpd reload
 cobbler system add --name directory1 --hostname directory1.prv.stevescluster.alces-software.com --profile CentOS6.5 --name-servers-search prv.stevescluster.alces-software.com --name-servers=10.78.254.1
 cobbler system edit --name directory1 --interface eth1 --dns-name=directory1.prv.cluster.local --ip-address=10.78.0.1 --mac='52:54:00:c4:a5:a9'
 cobbler system edit --name directory1 --interface eth0 --dns-name=directory1.prv.stevescluster.alces-software.com --ip-address=10.10.0.1 --netmask=255.255.0.0 --static=true
-cobbler system edit --name directory1 --netboot=1 --in-place --ksmeta="disklayout='default',disk1='vda',serial='ttyS0,115200n8'"
+cobbler system edit --name directory1 --netboot=1 --in-place --ksmeta="disklayout='default-tiny',disk1='vda',serial='ttyS0,115200n8'"
 cobbler sync
 ```
 
