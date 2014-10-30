@@ -77,7 +77,7 @@ puppet agent -t --environment freeipa
 ```
 yum update
 yum install ipa-server bind bind-dyndb-ldap
-ipa-server-install -a 'A1ce$$0ftware' --hostname directory1.prv.stevescluster.alces-software.com  -r 'PRV.STEVESCLUSTER.ALCES-SOFTWARE.COM' -p 'A1ce$$0ftware' -n prv.stevescluster.alces-software.com --no-ntp  --setup-dns --forwarder='10.78.254.1' --unattended
+ipa-server-install -a 'A1ce$$0ftware' --hostname directory1.prv.stevescluster.alces-software.com  -r 'PRV.STEVESCLUSTER.ALCES-SOFTWARE.COM' -p 'A1ce$$0ftware' -n prv.stevescluster.alces-software.com --no-ntp  --setup-dns --forwarder='10.78.254.1' --ssh-trust-dns --unattended
 
 service iptables stop
 cat << EOF > /etc/sysconfig/iptables
@@ -91,7 +91,7 @@ cat << EOF > /etc/sysconfig/iptables
 -A INPUT -i eth1 -j ACCEPT
 -A INPUT -p tcp -m state --state NEW -m tcp --dport 22 -j ACCEPT
 -A INPUT -i eth0 -p tcp -m multiport --dports 80,443,389,636,88,464,53 -j ACCEPT
--A INPUT -i eth0 -p udp -m multiport --dports 88,464,53
+-A INPUT -i eth0 -p udp -m multiport --dports 88,464,53 -j ACCEPT
 -A INPUT -j REJECT --reject-with icmp-host-prohibited
 -A FORWARD -j REJECT --reject-with icmp-host-prohibited
 COMMIT
@@ -109,5 +109,21 @@ ipa config-mod --emaildomain=alces-software.com
 ipa group-add ClusterUsers --desc="Generic Cluster Users"
 ipa config-mod --defaultgroup ClusterUsers
 ipa pwpolicy-mod --maxlife=999
-ipa user-add alces-cluster --first Alces --last Software
+
+ipa user-add alces-cluster --first Alces --last Software --random
 ```
+
+* Add host to Ipa server
+
+```
+ipa host-add headnode1.prv.stevescluster.alces-software.com --password='52:54:00:54:37:FF' --ip-address 10.10.0.11
+```
+
+* Sign up client
+
+```
+yum -y -e0 install ipa-client ipa-admintools
+echo 'nameserver 10.10.0.1' > /etc/resolv.conf
+ipa-client-install --no-ntp --mkhomedir -w `facter macaddress_eth1` --unattended
+```
+
