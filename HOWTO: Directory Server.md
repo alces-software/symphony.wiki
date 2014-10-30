@@ -21,30 +21,6 @@ FreeIPA (Parent project): http://www.freeipa.org/page/Documentation
 * Add dns management for your private cluster LAN in cobbler by adding the domain tail to the relevant manage_forward_zones and manage_reverse_zones and then creating the zone templates.
 * Enable symphony epel repository in hiera for target node
 
-* Prepare the freeIPA puppet environment
- - On symphony-master. Eg:
-```
-mkdir -p /etc/puppet/environments/freeipa/{modules,manifests}
-puppet module --environment freeip --modulepath=/etc/puppet/environments/freeipa/modules install huit-ipa
-
-cat << EOF > /etc/puppet/environments/freeipa/manifests/site.pp
-node 'directory1.prv.stevescluster.alces-software.com' {
-  package { 'bind-dyndb-ldap':
-    ensure  => 'installed'
-  }
-  class { 'ipa':
-    master  => true, # Only one master per Puppet master
-    domain  => 'prv.stevescluster.alces-software.com',
-    realm   => 'PRV.STEVESCLUSTER.ALCES-SOFTWARE.COM',
-    adminpw => 'A1ce\$\$0ftware',
-    dspw    => 'A1ce\$\$0ftware',
-    #dns     => 'true',
-    #forwarders => ['10.78.254.1'],
-  }
-}
-EOF
-service httpd reload
-```
 ### IPAnode
 
 * Add the IPAnode to cobbler:
@@ -65,19 +41,13 @@ hostname -f
 # directory1.prv.stevescluster.alces-software.com
 ```
 
-* Run puppet on built machine (twice)
-```
-puppet agent -t --environment freeipa
-puppet agent -t --environment freeipa
-```
-
 # Installing using Redhat install scripts
 
 * Install and configure the master services
 ```
 yum update
 yum install ipa-server bind bind-dyndb-ldap
-ipa-server-install -a 'A1ce$$0ftware' --hostname directory1.prv.stevescluster.alces-software.com  -r 'PRV.STEVESCLUSTER.ALCES-SOFTWARE.COM' -p 'A1ce$$0ftware' -n prv.stevescluster.alces-software.com --no-ntp  --setup-dns --forwarder='10.78.254.1' --ssh-trust-dns --unattended
+ipa-server-install -a 'A1ce$$0ftware' --hostname directory1.prv.stevescluster.alces-software.com  -r 'PRV.STEVESCLUSTER.ALCES-SOFTWARE.COM' -p 'A1ce$$0ftware' -n prv.stevescluster.alces-software.com --no-ntp  --setup-dns --forwarder='10.78.254.1' --reverse-zone='10.10.0.0' --ssh-trust-dns --unattended
 
 service iptables stop
 cat << EOF > /etc/sysconfig/iptables
@@ -126,4 +96,3 @@ yum -y -e0 install ipa-client ipa-admintools
 echo 'nameserver 10.10.0.1' > /etc/resolv.conf
 ipa-client-install --no-ntp --mkhomedir -w `facter macaddress_eth1` --unattended
 ```
-
