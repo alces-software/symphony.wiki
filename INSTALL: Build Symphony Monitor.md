@@ -34,6 +34,9 @@ systemctl disable NetworkManager
 ```
 systemctl enable firewalld
 systemctl start firewalld
+firewall-cmd --new-zone private --permanent
+firewall-cmd --add-service ssh --zone private --permanent
+firewall-cmd --reload
 ```
 
 * eth0 = primary network
@@ -72,8 +75,6 @@ yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install vim yum
 * Firewall
 
 ```
-firewall-cmd --new-zone private --permanent
-firewall-cmd --add-interface eth0 --zone private --permanent
 firewall-cmd --add-port 8659/tcp --zone private --permanent
 firewall-cmd --add-port 8649/udp --zone private --permanent
 firewall-cmd --add-service http --zone private --permanent
