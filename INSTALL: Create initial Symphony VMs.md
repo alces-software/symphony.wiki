@@ -17,19 +17,22 @@ Configure VM Host to begin installation of Symphony Deployment Platform trio.
 TODO: Wrap up adding Networks and Drives post creation in symphony.sh script.
 * Define secondary Network for `symphony-director` in `alces-director.xml`:
 
-`    <interface type="bridge">
+```
+    <interface type="bridge">
       <source bridge="dmz"/>
       <model type="virtio"/>
-    </interface>`
-
+    </interface>
+```
 * Create and add data disk for `symphony-repo` and define in `alces-repo.xml`
 * Define in `alces-repo.xml`:
 
-`     <disk device="disk" type="file">
+```
+     <disk device="disk" type="file">
       <target bus="virtio" dev="vdb"/>
       <source file="/opt/vm2/symphony-repo-data.qcow2"/>
       <driver type="qcow2" name="qemu"/>
-    </disk>`
+    </disk>
+```
 
 * Create disk in your defined storage pool as set during the initial configuration (possibly `/var/lib/libvirt/images`)
 
