@@ -71,7 +71,7 @@ mkdir -p /var/lib/pulp/content
 mkdir -p /var/lib/mongodb
 mkfs.xfs /dev/vdb 
 mkfs.xfs /dev/vdc
-cat << EOF > /etc/fstab
+cat << EOF >> /etc/fstab
 /dev/vdb                /var/lib/pulp/content   xfs     defaults        0 0
 /dev/vdc                /var/lib/mongodb        xfs     defaults        0 0
 EOF
@@ -92,7 +92,9 @@ yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install vim yum
 
 
 
-## (STAGE3) Pulp Install
+## (STAGE2) Symphony Base configuration
+
+###Pulp Install
 
 * Install httpd
 ```
@@ -102,14 +104,14 @@ chown apache:apache /var/lib/pulp/content
 
 * Install Database Server
 ```
-yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install mongodb-server
+yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo epel --enablerepo pulp install mongodb-server
 systemctl enable mongod
 systemctl start mongod
 ```
 
 * Install Message Broker
 ```
-yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install qpid-cpp-server qpid-cpp-server-store augeas
+yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo epel --enablerepo pulp install qpid-cpp-server qpid-cpp-server-store augeas
 ln -snf /etc/qpid/qpidd.conf /etc/qpidd.conf
 augtool -s set /files/etc/qpidd.conf/auth no
 systemctl enable qpidd
@@ -118,7 +120,7 @@ systemctl start qpidd
 
 * Install Pulp
 ```
-yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf groupinstall pulp-server-qpid
+yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo epel --enablerepo pulp groupinstall pulp-server-qpid
 ```
 
 * Initialize Pulp Database
@@ -132,12 +134,13 @@ firewall-cmd --add-service http --zone private --permanent
 firewall-cmd --add-service https --zone private --permanent
 firewall-cmd --add-service ssh --zone private --permanent
 firewall-cmd --add-port 5672/tcp --zone private --permanent
+firewall-cmd --reload
 ```
 
 * Enable and Start Pulp Services
 ```
 systemctl enable httpd
-systemctl start httpd
+systemctl restart httpd
 
 systemctl enable pulp_workers
 systemctl start pulp_workers
@@ -149,16 +152,35 @@ systemctl enable pulp_resource_manager
 systemctl start pulp_resource_manager
 ```
 
-### Pulp Admin
-
 * Install Pulp Admin client
-`yum groupinstall pulp-admin`
+```
+yum --config=http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo epel --enablerepo pulp groupinstall pulp-admin
+```
 
-* Edit Pulp Admin Configuration file` /etc/pulp/admin/admin.conf`
+* Edit Pulp Admin Configuration file `/etc/pulp/admin/admin.conf`
+set:
+ - server
+   - host=symphony-repo.mgt.symphony.local
+   - verify_ssl=false
+
+* Delete temp entries from host file
 ```
-server=symphony-repo.prv.cluster.local
-verify_ssl=false
+cat << EOF > /etc/hosts
+127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4
+::1         localhost localhost.localdomain localhost6 localhost6.localdomain6
+EOF
+cat << EOF > /etc/resolv.conf
+search mgt.symphony.local. symphony.local.
+nameserver 10.78.254.1
+EOF
 ```
+* Restart
+```
+shutdown -r now
+```
+
+## STAGE 3 (Repo Import)
+
 * Setup Admin user
 ```
 pulp-admin login -u admin -p admin
