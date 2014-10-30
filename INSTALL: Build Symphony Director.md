@@ -1,9 +1,19 @@
-### Configure Symphony Director
+# Configure Symphony Director
 This guide will walk through the process of the initial configuration after a base install of CentOS 7.0 provided by the scripts and guide from the Configure VM Host wiki page.
 
+As with the other appliances, run stage 1 completely on all appliances before moving to stage2
+
+## Assumptions
+
+* Network
+  - 1 network interface connected to symphony management network (eth0)
+  - 1 network interface connected to external network with internet access (eth1)
+
+## (STAGE 1) Base configuration
 * Setup Hostname
+
 ```
-echo "symphony-director.prv.cluster.local" > /etc/hostname
+echo "symphony-director.mgt.symphony.local" > /etc/hostname
 ```
 
 * Disable Unused Services
@@ -25,11 +35,19 @@ firewall-cmd --new-zone private --permanent
 firewall-cmd --reload
 ```
 
+* Configure Temporary Hosts File
+```
+cat << EOF >> /etc/hosts
+10.101.0.93  symphony-repo.mgt.symphony.local symphony-repo
+EOF
+```
+
 * Configure Network Interfaces
 
-Configure eth0 (Private Network) 
-`/etc/sysconfig/network-scripts/ifcfg-eth0`
+Configure eth0 (Private Network):
+
 ```
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth0
 IPV6INIT=no
 BOOTPROTO=none
 DEVICE=eth0
@@ -39,11 +57,14 @@ NETMASK=255.255.0.0
 NETWORK=10.78.0.0
 ZONE=private
 NM_CONTROLLED=no
+DNS=10.78.254.1
+EOF
 ```
 
-Configure eth1 (Public Network - assumed DHCP) 
-`/etc/sysconfig/network-scripts/ifcfg-eth1`
+Configure eth1 (Public Network - assumed DHCP):
+
 ```
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth1
 IPV6INIT=no
 BOOTPROTO=dhcp
 DEVICE=eth1
@@ -51,11 +72,28 @@ ONBOOT=yes
 PEERDNS=no
 ZONE=external
 NM_CONTROLLED=no
+EOF
 ```
+
+* Update 
+```
+yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf update
+```
+
+* packages:
+```
+yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install vim yum-utils 
+```
+
+* Reboot _(Will remove from network)_
+ - reboot the machine, now is also the time to configure the host VM to sit on the correct bridge
+
+
+## (STAGE 2) Symphony Base Configuration
 
 * Checkout Alces Symphony Git Repository
 ```
-yum install git
+yum --coinstall git
 cd /var/lib
 git clone https://github.com/ste78/symphony.git
 ```
@@ -603,4 +641,3 @@ su -
 alces facility install stack
 alces sync -c push symphony-repo symphony-monitor
 ```
-
