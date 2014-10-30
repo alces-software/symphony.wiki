@@ -14,6 +14,10 @@ Configure VM Host to begin installation of Symphony Deployment Platform trio.
 
 * Run the symphony creator script which will clone the centos 7 minimal image and create new configs for the symphony vms
 
+```
+oztemplates/bin/symphony.sh
+```
+
 TODO: Wrap up adding Networks and Drives post creation in symphony.sh script.
 * Define secondary Network for `symphony-director` in `alces-director.xml`:
 
