@@ -12,11 +12,9 @@ Configure VM Host to begin installation of Symphony Deployment Platform trio.
 
 * Modify `oztemplates/etc/vars` to suit requirements, mainly EXT_BRIDGE and POOL_PATH
 
-* Run the symphony creator script as root.
+* Run the symphony creator script which will clone the centos 7 minimal image and create new configs for the symphony vms
 
-`sudo oztemplates/bin/symphony.sh`
-
-TODO: Wrap up adding Networks and Drives post creation in symphony_create.sh script.
+TODO: Wrap up adding Networks and Drives post creation in symphony.sh script.
 * Define secondary Network for `symphony-director` in `alces-director.xml`:
 
 `    <interface type="bridge">
@@ -24,7 +22,6 @@ TODO: Wrap up adding Networks and Drives post creation in symphony_create.sh scr
       <model type="virtio"/>
     </interface>`
 
-_NOTE: This step is not essential - it is possible to perform later if VMs are being moved at a later date before Repos are synced._
 * Create and add data disk for `symphony-repo` and define in `alces-repo.xml`
 * Define in `alces-repo.xml`:
 
