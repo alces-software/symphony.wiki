@@ -694,6 +694,7 @@ cobbler profile add --name CentOS7.0 --distro CentOS7.0 --kickstart /var/lib/cob
 ## Symphony Toolset
 
 ```
+yum -y install libgenders-devel bzip2
 curl http://download.alces-software.com/symphony/bootstrap | /bin/bash
 su -
 alces facility install stack
