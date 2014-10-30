@@ -4,10 +4,10 @@ This guide will walk through the process of the initial configuration after a ba
 ## Assumptions
 
 * Network
-  - 1 network interface connected to symphony management network
+  - 1 network interface connected to symphony management network (eth0)
   - 3 internal disks (1 for system, 1 for pulp repos, 1 for mongodb)
 
-### Base configuration
+## (STAGE 1) Base configuration
 
 Base configuration will need to be performed directly on the host (virsh console is a useful tool for getting a console)
 
@@ -25,9 +25,7 @@ systemctl disable NetworkManager
 * Configure Temporary Hosts File
 ```
 cat << EOF >> /etc/hosts
-10.78.254.1  symphony-director.mgt.symphony.local symphony-director
-10.78.254.2  symphony-repo.mgt.symphony.local symphony-repo
-10.78.254.2  symphony-monitor.mgt.symphony.local symphony-monitor
+10.101.0.93  symphony-repo.mgt.symphony.local symphony-repo
 EOF
 ```
 
@@ -65,15 +63,6 @@ NM_CONTROLLED=no
 EOF
 ```
 
-* Install Repos
-```
-curl https://repos.fedorapeople.org/repos/pulp/pulp/rhel-pulp.repo > /etc/yum.repos.d/pulp.repo
-#TODO fix 7 != 7server bug in pulp repos
-sed -i -e 's/$releasever/7Server/g' /etc/yum.repos.d/pulp.repo
-yum -y install https://anorien.csc.warwick.ac.uk/mirrors/epel/7/x86_64/e/epel-release-7-2.noarch.rpm
-```
-
-### Pulp
 * Configure Repo & Database Storage
 ```
 mkdir -p /var/lib/pulp/content
@@ -84,20 +73,31 @@ cat << EOF > /etc/fstab
 /dev/vdb                /var/lib/pulp/content   xfs     defaults        0 0
 /dev/vdc                /var/lib/mongodb        xfs     defaults        0 0
 EOF
+```
 
+* Update 
+```
+yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf update
+```
+
+## (STAGE2) Pulp Install
+
+* Install httpd
+```
+yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install httpd
 chown apache:apache /var/lib/pulp/content
 ```
 
 * Install Database Server
 ```
-yum -y install mongodb-server
+yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install mongodb-server
 systemctl enable mongod
 systemctl start mongod
 ```
+
 * Install Message Broker
 ```
-yum -y install qpid-cpp-server qpid-cpp-server-store
-yum -y install augeas
+yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install qpid-cpp-server qpid-cpp-server-store augeas
 ln -snf /etc/qpid/qpidd.conf /etc/qpidd.conf
 augtool -s set /files/etc/qpidd.conf/auth no
 systemctl enable qpidd
@@ -105,10 +105,14 @@ systemctl start qpidd
 ```
 
 * Install Pulp
-`yum groupinstall pulp-server-qpid`
+```
+yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf groupinstall pulp-server-qpid
+```
 
 * Initialize Pulp Database
-`sudo -u apache pulp-manage-db`
+```
+sudo -u apache pulp-manage-db
+```
 
 * Configure Firewall Rules
 ```
@@ -132,6 +136,7 @@ systemctl start pulp_celerybeat
 systemctl enable pulp_resource_manager
 systemctl start pulp_resource_manager
 ```
+
 ### Pulp Admin
 
 * Install Pulp Admin client
