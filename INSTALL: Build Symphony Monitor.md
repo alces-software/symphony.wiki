@@ -69,8 +69,24 @@ yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install vim yum
 * Reboot _(Will remove from network)_
  - reboot the machine, now is also the time to configure the host VM to sit on the correct bridge
 
+## (STAGE 2) Configure
 
-## (STAGE 3) Configuration
+* Delete temp entries from host file
+```
+cat << EOF > /etc/hosts
+127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4
+::1         localhost localhost.localdomain localhost6 localhost6.localdomain6
+EOF
+cat << EOF > /etc/resolv.conf
+search mgt.symphony.local. symphony.local.
+nameserver 10.78.254.1
+EOF
+```
+
+* Clone Symphony home
+```
+scp -pr symphony-director:/var/lib/symphony /var/lib/.
+```
 
 * Firewall
 
@@ -81,11 +97,14 @@ firewall-cmd --add-service http --zone private --permanent
 firewall-cmd --reload
 ```
 
-* Ganglia
+## (STAGE 3) Puppet Run
 
-* Install packages
+* Install puppet client
+
 ```
-yum-config-manager --enable epel
+/var/lib/symphony/puppet/bin/install_client.sh
+#Follow instructions (sign cert) 
+puppet agent -t --environment=symphony
 ```
 
 * Nagios
@@ -93,4 +112,9 @@ yum-config-manager --enable epel
 * Set Password
 ```
 htpasswd /etc/nagios/passwd nagiosadmin
+```
+
+* Restart
+```
+shutdown -r now
 ```
