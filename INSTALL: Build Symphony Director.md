@@ -91,9 +91,16 @@ yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install vim yum
 
 ## (STAGE 2) Symphony Base Configuration
 
+* Add to Temporary Hosts File
+```
+cat << EOF >> /etc/hosts
+10.78.254.1  symphony-director.mgt.symphony.local symphony-director
+EOF
+```
+
 * Checkout Alces Symphony Git Repository
 ```
-yum --coinstall git
+yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install git
 cd /var/lib
 git clone https://github.com/ste78/symphony.git
 ```
@@ -103,23 +110,17 @@ git clone https://github.com/ste78/symphony.git
 /var/lib/symphony/director/bin/install_all.sh
 ```
 
-* Install Extra Packages
-```
-yum -y install vim yum-utils
-```
-
-* Configure OpenVPN
+### Configure OpenVPN
 
 *Install Repos and Packages Required
 ```
-yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel install openvpn easy-rsa
+yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel install openvpn easy-rsa facter
 ```
 
 * Prepare SSL
 ```
 mkdir /etc/openvpn/easyrsa
-CN=`symphony-director.prv.cluster.local`
-TODO: Set CN to FQDN without the use of hostname due to having no DNS.
+CN="symphony-director.mgt.symphony.local"
 cp -pav /usr/share/easy-rsa/2.0/* /etc/openvpn/easyrsa/
 sed -i /etc/openvpn/easyrsa/vars \
  -e 's|KEY_COUNTRY=.*$|KEY_COUNTRY=\"GB\"|g' \
@@ -138,7 +139,7 @@ source ./vars
 ./build-dh
 ```
 
-* Configure Management VPN
+### Configure Management VPN
 ```
 cat << EOF > /etc/openvpn/manage.conf
 port 1194
@@ -165,7 +166,7 @@ username-as-common-name
 plugin /usr/lib64/openvpn/plugins/openvpn-plugin-auth-pam.so openvpn-manage
 EOF
 
-FQDN=10.101.0.37
+FQDN='symphony-director.mgt.symphony.cluster'
 cat << EOF > /etc/openvpn/manage.client.conf
 client
 dev tun
@@ -235,13 +236,19 @@ cat << EOF > /etc/logrotate.d/rsyslog-remote
 EOF
 ```
 
+* Restart
+```
+systemctl restart rsyslog
+```
+
 ### Puppet
 
 * Install Puppet
 ```
-yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=puppet-deps --enablerepo=puppet-base install puppet puppet-server hiera httpd httpd-devel mod_ssl ruby-devel rubygems gcc gcc-c++ libcurl-devel openssl-devel zlib-devel
+yum -y --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=puppet-deps --enablerepo=puppet-base install puppet puppet-server hiera httpd httpd-devel mod_ssl ruby-devel rubygems gcc gcc-c++ libcurl-devel openssl-devel zlib-devel
 gem install rack passenger
 passenger-install-apache2-module
+#press enter to confirm all defaults during the passenger install, don't make any of the manual edits it asks for
 ```
 
 * Configure Puppet
@@ -294,7 +301,9 @@ EOF
 
 * Create Default Puppet Environment
 
-`mv /etc/puppet/environments/example_env /etc/puppet/environments/production`
+```
+mv /etc/puppet/environments/example_env /etc/puppet/environments/production
+```
 
 * Invoke Generation of initial certificates
 
@@ -368,15 +377,29 @@ firewall-cmd --add-port 8140/tcp --zone private --permanent
 ```
 
 * Install Symphony Templates
-`/var/lib/symphony/puppet/bin/install_all.sh`
+```
+/var/lib/symphony/puppet/bin/install_all.sh
+```
 
 * Generate Heira configuration
-`/var/lib/symphony/puppet/environments/symphony/modules/symphonydirector/gen_config.sh`
+```
+cd /var/lib/symphony/puppet/environments/symphony/modules/symphonydirector/
+./gen_config.sh >> ../../hieradata/site.yaml
+cd /var/lib/symphony/puppet/environments/symphony/modules/symphonyrepo/
+./gen_config.sh >> ../../hieradata/site.yaml
+./fetch_templates.sh
+cd /var/lib/symphony/puppet/environments/symphony/modules/symphonydirector/
+./gen_config.sh >> ../../hieradata/site.yaml
+cd /var/lib/symphony/puppet/environments/symphony/modules/
+./fetch_modules.sh
+```
 
 ### Cobbler
 
 * Install Cobbler Package
-`yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install cobbler httpd dhcp fence-agents tftp xinetd tftp-server cobbler-web bind bind-utils bind-chroot`
+```
+yum -y --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install cobbler httpd dhcp fence-agents tftp xinetd tftp-server cobbler-web bind bind-utils bind-chroot
+```
 
 * Modify Configuration
 ```
@@ -389,7 +412,7 @@ IP=`hostname -i`; sed -i /etc/cobbler/settings -e "s/^next_server:.*/next_server
 sed -ri /etc/cobbler/settings -e "s/^#?manage_dhcp.*/manage_dhcp: 1/g"
 #Enable DNS
 sed -ri /etc/cobbler/settings -e "s/^#?manage_dns.*/manage_dns: 1/g"
-sed -ri /etc/cobbler/settings -e "s/^#?manage_forward_zones.*/manage_forward_zones: ['prv.cluster.local']/g"
+sed -ri /etc/cobbler/settings -e "s/^#?manage_forward_zones.*/manage_forward_zones: ['mgt.symphony.local']/g"
 sed -ri /etc/cobbler/settings -e "s/^#?manage_reverse_zones.*/manage_reverse_zones: ['10.78']/g"
 #Enable Puppet management
 sed -ri /etc/cobbler/settings \
@@ -427,7 +450,7 @@ option pxe-system-type code 93 = unsigned integer 16;
 subnet 10.78.0.0 netmask 255.255.0.0 {
      option routers             10.78.254.1;
      option domain-name-servers 10.78.254.1;
-     option domain-search "prv.cluster.local","cluster.local";
+     option domain-search "mgt.symphony.local","cluster.local";
      option subnet-mask         255.255.0.0;
      range dynamic-bootp        10.78.0.1 10.78.0.254;
      default-lease-time         21600;
@@ -494,14 +517,16 @@ EOF
 ```
 
 * Set WebUI password for 'admin' user (use cluster-wide 'admin' password)
-`htdigest /etc/cobbler/users.digest 'Cobbler' admin`
+```
+htdigest /etc/cobbler/users.digest 'Cobbler' admin
+```
 
 * Start Services
 ```
 systemctl start cobblerd.service
 systemctl enable cobblerd.service
-systemctl start httpd
 systemctl enable httpd
+systemctl restart httpd
 systemctl start xinetd
 systemctl enable xinetd
 systemctl enable dhcpd
@@ -509,7 +534,10 @@ systemctl enable named
 ```
 
 * Get Loaders
-`cobbler get-loaders`
+_TODO_ Needs internet accesss
+```
+cobbler get-loaders
+```
 
 * Configure DNS
 ```
@@ -562,7 +590,7 @@ EOF
 
 * Generate Zone files for each managed domain
 ```
-cat << EOF > /etc/cobbler/zone_templates/prv.cluster.local
+cat << EOF > /etc/cobbler/zone_templates/mgt.symphony.local
 \\\$TTL 300
 @                       IN      SOA     \$cobbler_server. nobody.example.com. (
                                         \$serial   ; Serial
@@ -597,9 +625,9 @@ cat << EOF > /etc/cobbler/zone_templates/10.78
 
                         IN      NS      \$cobbler_server.
 
-1.254   IN PTR   symphony-director.prv.cluster.local.;
-3.254   IN PTR   symphony-repo.prv.cluster.local.;
-4.254   IN PTR   symphony-monitor.prv.cluster.local;
+1.254   IN PTR   symphony-director.mgt.symphony.local.;
+3.254   IN PTR   symphony-repo.mgt.symphony.local.;
+4.254   IN PTR   symphony-monitor.mgt.symphony.local;
 
 \$cname_record
 
@@ -609,7 +637,7 @@ EOF
 
 * Configure Firewall
 ```
-firewall-cmd --zone private --add-service dhcpd --permanent
+firewall-cmd --zone private --add-service dhcp --permanent
 
 firewall-cmd --zone private --add-service tftp --permanent
 
@@ -620,8 +648,22 @@ firewall-cmd --add-service dns --zone private --permanent
 firewall-cmd --add-service smtp --zone private --permanent
 
 firewall-cmd --add-service ntp --zone private --permanent
+firewall-cmd --reload
 ```
 
+* Delete temp entries from host file
+```
+echo << EOF > /etc/hosts
+127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4
+::1         localhost localhost.localdomain localhost6 localhost6.localdomain6
+EOF
+echo << EOF > /etc/resolv.conf
+search mgt.symphony.local. symphony.local.
+nameserver 10.78.254.1
+EOF
+```
+
+## (STAGE 3) Configure
 
 * Create configuration
 ```
