@@ -1,23 +1,5 @@
 # Symphony Deployment Platform
 
-# ALL IMAGES
-
-_base image = (centos 7 minimal)_
-
-* General setup
-```
-systemctl disable NetworkManager
-
-```
-
-* Setup network as hostname as per instructions in specific symphony-x
-
-* Setup firewall
-```
-systemctl enable firewalld
-systemctl start firewalld
-```
-
 * Checkout symphony home
 ```
 yum install git
@@ -32,11 +14,6 @@ if [ `hostname -s` != "symphony-director" ]; then
 fi
 #Follow instructions about signing certificates
 puppet agent -t --environment=symphony
-```
-
-* packages:
-```
-yum -y install vim yum-utils 
 ```
 
 
