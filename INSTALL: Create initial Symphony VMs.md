@@ -10,13 +10,11 @@ Configure VM Host to begin installation of Symphony Deployment Platform trio.
 
 `git clone https://github.com/alces-software/oztemplates.git`
 
-_**TODO**: Wrap up all OZ templates/cfg into alces-symphony repo_
+* Modify `oztemplates/etc/vars` to suit requirements, mainly EXT_BRIDGE and POOL_PATH
 
-* Modify `oztemplates/config/oz.cfg` to suit requirements, mainly `bridge_name` and `output_dir`
+* Run the symphony creator script as root.
 
-* Switch to `oztemplates/centos/7.0/` and run vm creator script as root.
-
-`sudo ./symphony_create.sh`
+`sudo oztemplates/bin/symphony.sh`
 
 TODO: Wrap up adding Networks and Drives post creation in symphony_create.sh script.
 * Define secondary Network for `symphony-director` in `alces-director.xml`:
