@@ -6,7 +6,7 @@ Configure VM Host to begin installation of Symphony Deployment Platform trio.
 
 `yum -y install oz `
 
-* Clone alces-symphony (oztemplates for now) repository
+* Clone oztemplates git repo
 
 `git clone https://github.com/alces-software/oztemplates.git`
 
