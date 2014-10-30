@@ -653,11 +653,11 @@ firewall-cmd --reload
 
 * Delete temp entries from host file
 ```
-echo << EOF > /etc/hosts
+cat << EOF > /etc/hosts
 127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4
 ::1         localhost localhost.localdomain localhost6 localhost6.localdomain6
 EOF
-echo << EOF > /etc/resolv.conf
+cat << EOF > /etc/resolv.conf
 search mgt.symphony.local. symphony.local.
 nameserver 10.78.254.1
 EOF
