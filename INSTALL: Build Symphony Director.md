@@ -663,6 +663,11 @@ nameserver 10.78.254.1
 EOF
 ```
 
+* Restart
+```
+shutdown -r now
+```
+
 ## (STAGE 3) Configure
 
 * Create configuration
