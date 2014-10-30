@@ -1,4 +1,4 @@
-### Configure Symphony Repo
+# Configure Symphony Repo
 This guide will walk through the process of the initial configuration after a base install of CentOS 7.0 provided by the scripts and guide from the Configure VM Host wiki page.
 
 As with the other appliances, run stage 1 completely on all appliances before moving to stage2
