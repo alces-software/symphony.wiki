@@ -679,6 +679,8 @@ puppet agent -t --environment=symphony
 
 * Create configuration
 ```
+/var/lib/symphony/cobbler/bin/install_all.sh
+
 #CENTOS 7
 curl http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/initrd.img > /var/lib/symphony/cobbler/distro_files/CentOS7.0_initrd
 curl http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/vmlinuz > /var/lib/symphony/cobbler/distro_files/CentOS7.0_kernel
