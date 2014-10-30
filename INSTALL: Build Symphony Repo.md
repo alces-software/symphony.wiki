@@ -1,6 +1,8 @@
 ### Configure Symphony Repo
 This guide will walk through the process of the initial configuration after a base install of CentOS 7.0 provided by the scripts and guide from the Configure VM Host wiki page.
 
+As with the other appliances, run stage 1 completely on all appliances before moving to stage2
+
 ## Assumptions
 
 * Network
@@ -79,6 +81,9 @@ EOF
 ```
 yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf update
 ```
+
+* Reboot _(Will remove from network)_
+ - reboot the machine, now is also the time to configure the host VM to sit on the correct bridge
 
 ## (STAGE2) Pulp Install
 
