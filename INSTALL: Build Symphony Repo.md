@@ -1,9 +1,19 @@
 ### Configure Symphony Repo
 This guide will walk through the process of the initial configuration after a base install of CentOS 7.0 provided by the scripts and guide from the Configure VM Host wiki page.
 
+## Assumptions
+
+* Network
+  - 1 network interface connected to symphony management network
+  - 3 internal disks (1 for system, 1 for pulp repos, 1 for mongodb)
+
+### Base configuration
+
+Base configuration will need to be performed directly on the host (virsh console is a useful tool for getting a console)
+
 * Setup Hostname
 ```
-echo "symphony-repo.prv.cluster.local" > /etc/hostname
+echo "symphony-repo.mgt.symphony.local" > /etc/hostname
 ```
 
 * Disable Unused Services
@@ -11,12 +21,13 @@ echo "symphony-repo.prv.cluster.local" > /etc/hostname
 systemctl stop NetworkManager
 systemctl disable NetworkManager
 ```
+
 * Configure Temporary Hosts File
 ```
-cat << EOF > /etc/hosts
-10.78.254.1  symphony-director.prv.cluster.local symphony-director
-10.78.254.2  symphony-repo.prv.cluster.local symphony-repo
-10.78.254.2  symphony-monitor.prv.cluster.local	symphony-monitor
+cat << EOF >> /etc/hosts
+10.78.254.1  symphony-director.mgt.symphony.local symphony-director
+10.78.254.2  symphony-repo.mgt.symphony.local symphony-repo
+10.78.254.2  symphony-monitor.mgt.symphony.local symphony-monitor
 EOF
 ```
 
@@ -36,8 +47,7 @@ firewall-cmd --reload
 
 * Configure Network Interfaces
 
-Configure eth0 (Private Network) 
-`/etc/sysconfig/network-scripts/ifcfg-eth0`
+Configure eth0 (Private Network):
 
 ```
 cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth0
@@ -62,6 +72,7 @@ curl https://repos.fedorapeople.org/repos/pulp/pulp/rhel-pulp.repo > /etc/yum.re
 sed -i -e 's/$releasever/7Server/g' /etc/yum.repos.d/pulp.repo
 yum -y install https://anorien.csc.warwick.ac.uk/mirrors/epel/7/x86_64/e/epel-release-7-2.noarch.rpm
 ```
+
 ### Pulp
 * Configure Repo & Database Storage
 ```
