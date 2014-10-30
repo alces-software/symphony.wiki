@@ -662,13 +662,19 @@ search mgt.symphony.local. symphony.local.
 nameserver 10.78.254.1
 EOF
 ```
-
 * Restart
 ```
 shutdown -r now
 ```
 
-## (STAGE 3) Configure
+## (STAGE 3) Puppet run
+
+* Run puppet symphony env
+```
+puppet agent -t --environment=symphony
+```
+
+## (STAGE 4) Configure
 
 * Create configuration
 ```
