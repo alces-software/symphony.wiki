@@ -174,6 +174,12 @@ search mgt.symphony.local. symphony.local.
 nameserver 10.78.254.1
 EOF
 ```
+
+* Clone Symphony home
+```
+scp -pr symphony-director:/var/lib/symphony /var/lib/.
+```
+
 * Restart
 ```
 shutdown -r now
@@ -184,8 +190,7 @@ shutdown -r now
 * Setup Admin user
 ```
 pulp-admin login -u admin -p admin
-pulp-admin auth user update --login admin --password 'A1ce$'
-#TODO set site password
+pulp-admin auth user update --login admin --password 'A1ce$$0ftware'
 ```
 
 * Import Repos
