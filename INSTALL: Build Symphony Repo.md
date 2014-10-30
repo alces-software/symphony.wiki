@@ -82,10 +82,17 @@ EOF
 yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf update
 ```
 
+* packages:
+```
+yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install vim yum-utils 
+```
+
 * Reboot _(Will remove from network)_
  - reboot the machine, now is also the time to configure the host VM to sit on the correct bridge
 
-## (STAGE2) Pulp Install
+
+
+## (STAGE3) Pulp Install
 
 * Install httpd
 ```
