@@ -32,6 +32,7 @@ systemctl start firewalld
 ```
 firewall-cmd --zone=external --add-masquerade --permanent
 firewall-cmd --new-zone private --permanent
+firewall-cmd --add-service ssh --zone private --permanent
 firewall-cmd --reload
 ```
 
