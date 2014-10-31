@@ -43,6 +43,8 @@ cat << EOF >> /etc/hosts
 EOF
 ```
 
+TODO: Discuss options for getting onto network initially rather than manually typing data in.
+
 * Configure Network Interfaces
 
 Configure eth0 (Private Network):
