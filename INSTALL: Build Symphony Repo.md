@@ -84,7 +84,7 @@ yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf update
 
 * packages:
 ```
-yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install vim yum-utils 
+yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install vim yum-utils wget
 ```
 
 * Reboot _(Will remove from network)_
