@@ -455,7 +455,7 @@ subnet 10.78.0.0 netmask 255.255.0.0 {
      option domain-name-servers 10.78.254.1;
      option domain-search "mgt.symphony.local","cluster.local";
      option subnet-mask         255.255.0.0;
-     range dynamic-bootp        10.78.0.1 10.78.0.254;
+     #range dynamic-bootp        10.78.0.1 10.78.0.254;
      default-lease-time         21600;
      max-lease-time             43200;
      next-server                \$next_server;
