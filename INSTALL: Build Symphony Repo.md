@@ -199,3 +199,13 @@ pulp-admin auth user update --login admin --password 'A1ce$$0ftware'
 /var/lib/symphony/repo/bin/import_pulp.sh el7other
 /var/lib/symphony/repo/bin/import_pulp.sh el7symphony
 ```
+
+## (STAGE 4) Puppet Run
+
+* Install puppet client
+
+```
+/var/lib/symphony/puppet/bin/install_client.sh
+#Follow instructions (sign cert) 
+puppet agent -t --environment=symphony
+```
