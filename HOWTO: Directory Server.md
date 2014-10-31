@@ -1,7 +1,7 @@
-## FreeIPA directory server using Symphony & CentOS6 base image
+## FreeIPA directory server using Symphony & CentOS7 base image
 
 ### Further reading
-Redhat IdM: https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux/6/html/Identity_Management_Guide/installing-ipa.html#Installing_the_IPA_Server_Packages
+Redhat IdM: https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux/7/html/Linux_Domain_Identity_Authentication_and_Policy_Guide/installing-ipa.html
 FreeIPA (Parent project): http://www.freeipa.org/page/Documentation
 
 
@@ -25,10 +25,11 @@ FreeIPA (Parent project): http://www.freeipa.org/page/Documentation
 
 * Add the IPAnode to cobbler:
 ```
-cobbler system add --name directory1 --hostname directory1.prv.stevescluster.alces-software.com --profile CentOS6.5 --name-servers-search prv.stevescluster.alces-software.com --name-servers=10.78.254.1
-cobbler system edit --name directory1 --interface eth1 --dns-name=directory1.prv.cluster.local --ip-address=10.78.0.1 --mac='52:54:00:c4:a5:a9'
-cobbler system edit --name directory1 --interface eth0 --dns-name=directory1.prv.stevescluster.alces-software.com --ip-address=10.10.0.1 --netmask=255.255.0.0 --static=true
-cobbler system edit --name directory1 --netboot=1 --in-place --ksmeta="disklayout='default-tiny',disk1='vda',serial='ttyS0,115200n8'"
+DOMAIN=prv.mycluster.alces-software.com
+cobbler system add --name directory1 --hostname directory1.$DOMAIN --profile CentOS7.0 --name-servers-search $DOMAIN --name-servers=10.78.254.1
+cobbler system edit --name directory1 --interface eth1 --dns-name=directory1.mgt.symphony.local --ip-address=10.78.0.1 --mac='52:54:00:c4:a5:a9'
+cobbler system edit --name directory1 --interface eth0 --dns-name=directory1.$DOMAIN --ip-address=10.10.0.1 --netmask=255.255.0.0 --static=true
+cobbler system edit --name directory1 --netboot=1 --in-place --ksmeta="disklayout='default-tiny' disk1='vda' serial='ttyS0,115200n8'"
 cobbler sync
 ```
 
@@ -45,10 +46,18 @@ hostname -f
 
 * Install and configure the master services
 ```
-yum update
-yum install ipa-server bind bind-dyndb-ldap
-ipa-server-install -a 'A1ce$$0ftware' --hostname directory1.prv.stevescluster.alces-software.com  -r 'PRV.STEVESCLUSTER.ALCES-SOFTWARE.COM' -p 'A1ce$$0ftware' -n prv.stevescluster.alces-software.com --no-ntp  --setup-dns --forwarder='10.78.254.1' --reverse-zone='10.10.0.0' --ssh-trust-dns --unattended
+DOMAIN=prv.mycluster.alces-software.com
+REALM=PRV.MYCLUSTER.ALCES-SOFTWARE.COM
+PASSWORD="A1ce$$0ftware"
 
+yum -y update
+yum -y install ipa-server bind bind-dyndb-ldap
+ipa-server-install -a "$PASSWORD" --hostname directory1.$DOMAIN  -r "$REALM" -p "$PASSWORD" -n "$DOMAIN" --no-ntp  --setup-dns --forwarder='10.78.254.1' --reverse-zone='10.10.in-addr.arpa.' --ssh-trust-dns --unattended
+```
+
+* Setup Firewall
+ -  EL6
+```
 service iptables stop
 cat << EOF > /etc/sysconfig/iptables
 *filter
@@ -68,6 +77,23 @@ COMMIT
 EOF
 service iptables start
 ```
+
+- EL7
+```
+systemctl enable firewalld
+systemctl start firewalld
+firewall-cmd --new-zone private --permanent
+firewall-cmd --add-interface eth0 --zone private --permanent
+firewall-cmd --add-interface eth1 --zone private --permanent
+firewall-cmd --add-service http --zone private --permanent
+firewall-cmd --add-service https --zone private --permanent
+firewall-cmd --add-service ldap --zone private --permanent
+firewall-cmd --add-service ldaps --zone private --permanent
+firewall-cmd --add-service kerberos --zone private --permanent
+firewall-cmd --add-service dns --zone private --permanent
+firewall-cmd --reload
+```
+
 
 * Configure IdM
 
