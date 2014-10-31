@@ -684,12 +684,7 @@ puppet agent -t --environment=symphony
 /var/lib/symphony/cobbler/bin/install_all.sh
 
 #CENTOS 7
-curl http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/initrd.img > /var/lib/symphony/cobbler/distro_files/CentOS7.0_initrd
-curl http://symphony-repo/pulp/repos/centos/7.0/os/images/pxeboot/vmlinuz > /var/lib/symphony/cobbler/distro_files/CentOS7.0_kernel
-
-cobbler distro add --name CentOS7.0 --kernel=/var/lib/symphony/cobbler/distro_files/CentOS7.0_kernel --initrd=/var/lib/symphony/cobbler/distro_files/CentOS7.0_initrd --arch=x86_64 --ksmeta="tree=centos/7.0" --breed redhat --os-version=rhel7 --kopts="syslog=@@server@@"
-
-cobbler profile add --name CentOS7.0 --distro CentOS7.0 --kickstart /var/lib/cobbler/kickstarts/symphony/CentOS7.0_basic.ks
+/var/lib/symphony/cobbler/bin/install_distro.sh centos7.0
 
 ```
 
