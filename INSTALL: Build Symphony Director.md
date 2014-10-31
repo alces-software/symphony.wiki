@@ -199,6 +199,8 @@ useradd admin
 passwd admin
 
 firewall-cmd --zone trusted --add-interface tun0 --permanent
+firewall-cmd --add-port 1194/tcp --zone external --permanent
+firewall-cmd --reload
 ```
 
 ### Syslog Server
