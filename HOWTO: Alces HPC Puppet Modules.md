@@ -35,9 +35,23 @@ cobbler system add --name headnode1 --hostname headnode1.$DOMAIN --profile CentO
 cobbler system edit --name headnode1 --interface eth1 --dns-name=headnode1.mgt.symphony.local --ip-address=10.78.0.11 --mac='52:54:00:54:37:FF'
 cobbler system edit --name headnode1 --interface eth0 --dns-name=headnode1.$DOMAIN --ip-address=10.10.0.11 --netmask=255.255.0.0 --static=true
 cobbler system edit --name headnode1 --netboot=1 --in-place --ksmeta="alceshpcmachine=headnodemachine disklayout='default-tiny' disk1='vda' serial='ttyS1,115200n8'"
+
 # if using IPA Directory Server
 cobbler system edit --name headnode1 --name-servers=10.10.0.1
+
+# bmc
+cobbler system edit --name headnode1 --power-type=ipmilan --power-address=10.78.0.11 --power-user=admin --power-pass=BiGlynt5 
+cobbler system edit --name headnode1 --interface bmc --dns-name=headnode1.bmc.mgt.symphony.cluster --ip-address=10.78.0.11 --netmask=255.255.0.0 --static=true
+
+# infiniband adapter?
+IBDOMAIN=ib.mycluster.alces-software.com
+cobbler system edit --name headnode1 --interface ib0 --dns-name=headnode1.$DOMAIN --ip-address=10.12.0.11 --netmask=255.255.0.0 --static=true --name-servers-search="$DOMAIN $IBDOMAIN"
+
+
+
 cobbler sync
+
+
 ```
 
 ### Compute node
