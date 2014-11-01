@@ -74,7 +74,7 @@ cobbler system edit --name $HOSTNAME --interface eth0 --dns-name=$HOSTNAME.$DOMA
 cobbler system edit --name $HOSTNAME --netboot=1 --in-place --ksmeta="alceshpcmachine=computemachine disklayout='compute' disk1='sda' serial='ttyS1,115200n8'"
 
 # if using IPA Directory Server
-cobbler system edit --name $HOSTNAME --name-servers=10.10.0.1 --name-server-search="$DOMAIN $IBDOMAIN mgt.symphony.local"
+cobbler system edit --name $HOSTNAME --name-servers=10.10.0.1 --name-servers-search="$DOMAIN $IBDOMAIN mgt.symphony.local"
 
 # bmc
 cobbler system edit --name $HOSTNAME --power-type=ipmilan --power-address=$IPBMC --power-user=admin --power-pass='BiGlynt5' 
