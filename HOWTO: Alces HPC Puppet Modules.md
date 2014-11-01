@@ -31,10 +31,13 @@ curl https://raw.githubusercontent.com/ste78/puppet-alcesbase/symphony/autoclone
 * Add a headnode to cobbler:
 ```
 DOMAIN=prv.mycluster.alces-software.com
-cobbler system add --name headnode1 --hostname headnode1.$DOMAIN --profile CentOS6.5 --name-servers-search $DOMAIN --name-servers=10.78.254.1
+PROFILE=CentOS6.5
+IBDOMAIN=ib.mycluster.alces-software.com
+
+cobbler system add --name headnode1 --hostname headnode1.$DOMAIN --profile $PROFILE --name-servers-search $DOMAIN --name-servers=10.78.254.1
 cobbler system edit --name headnode1 --interface eth1 --dns-name=headnode1.mgt.symphony.local --ip-address=10.78.0.11 --mac='52:54:00:54:37:FF'
 cobbler system edit --name headnode1 --interface eth0 --dns-name=headnode1.$DOMAIN --ip-address=10.10.0.11 --netmask=255.255.0.0 --static=true
-cobbler system edit --name headnode1 --netboot=1 --in-place --ksmeta="alceshpcmachine=headnodemachine disklayout='default-tiny' disk1='vda' serial='ttyS1,115200n8'"
+cobbler system edit --name headnode1 --netboot=1 --in-place --ksmeta="alceshpcmachine=headnodemachine disklayout='headnode' disk1='sda' serial='ttyS1,115200n8'"
 
 # if using IPA Directory Server
 cobbler system edit --name headnode1 --name-servers=10.10.0.1
@@ -45,8 +48,7 @@ cobbler system edit --name headnode1 --interface bmc --dns-name=headnode1.bmc.mg
 cobbler system edit --name headnode1 --in-place --ksmeta "ipmiset=true ipminetmask='255.255.0.0' ipmigateway='10.78.254.1'"
 
 # infiniband adapter?
-IBDOMAIN=ib.mycluster.alces-software.com
-cobbler system edit --name headnode1 --interface ib0 --dns-name=headnode1.$DOMAIN --ip-address=10.12.0.11 --netmask=255.255.0.0 --static=true --name-servers-search="$DOMAIN $IBDOMAIN"
+cobbler system edit --name headnode1 --interface ib0 --dns-name=headnode1.$IBDOMAIN --ip-address=10.12.0.11 --netmask=255.255.0.0 --static=true --name-servers-search="$DOMAIN $IBDOMAIN"
 
 
 
@@ -57,8 +59,29 @@ cobbler sync
 
 ### Compute node
 ```
-cobbler system add --name node01 --hostname node01.prv.stevescluster.alces-software.com --profile CentOS6.5 --name-servers-search prv.stevescluster.alces-software.com --name-servers=10.78.254.1
-cobbler system edit --name node01 --interface eth1 --dns-name=node01.prv.cluster.local --ip-address=10.78.0.101 --mac="52:54:00:54:32:ff"  
-cobbler system edit --name node01 --interface eth0 --dns-name=node01.prv.stevescluster.alces-software.com --ip-address=10.10.0.101 --netmask=255.255.0.0 --static=true
-cobbler system edit --name node01 --netboot=1 --in-place --ksmeta="alceshpcmachine=computemachine disklayout='default-tiny' disk1='vda' serial='ttyS0,115200n8'"
+DOMAIN=prv.mycluster.alces-software.com
+IBDOMAIN=ib.mycluster.alces-software.com
+PROFILE=CentOS6.5
+HOSTNAME=node01
+IPMGT=10.78.0.101
+IPBMC=10.78.1.101
+IPPRV=10.10.0.101
+IPIB=10.12.0.101
+
+cobbler system add --name $HOSTNAME --hostname $HOSTNAME.$DOMAIN --profile $PROFILE --name-servers-search $DOMAIN --name-servers=10.78.254.1
+cobbler system edit --name $HOSTNAME --interface eth1 --dns-name=$HOSTNAME.mgt.symphony.local --ip-address=$IPMGT"  
+cobbler system edit --name $HOSTNAME --interface eth0 --dns-name=$HOSTNAME.$DOMAIN--ip-address=$IPPRV --netmask=255.255.0.0 --static=true
+cobbler system edit --name $HOSTNAME --netboot=1 --in-place --ksmeta="alceshpcmachine=computemachine disklayout='compute' disk1='sda' serial='ttyS1,115200n8'"
+
+# if using IPA Directory Server
+cobbler system edit --name $HOSTNAME --name-servers=10.10.0.1 --name-server-search="$DOMAIN $IBDOMAIN mgt.symphony.local"
+
+# bmc
+cobbler system edit --name $HOSTNAME --power-type=ipmilan --power-address=$IPBMC --power-user=admin --power-pass='BiGlynt5' 
+cobbler system edit --name $HOSTNAME --interface bmc --dns-name=$HOSTNAME.bmc.mgt.symphony.local --ip-address=$IPBMC
+cobbler system edit --name $HOSTNAME --in-place --ksmeta "ipmiset=true ipminetmask='255.255.0.0' ipmigateway='10.78.254.1'"
+
+# infiniband adapter?
+cobbler system edit --name $HOSTNAME --interface ib0 --dns-name=$HOSTNAME.$IBDOMAIN --ip-address=$IPIB --netmask=255.255.0.0 --static=true
+
 ```
