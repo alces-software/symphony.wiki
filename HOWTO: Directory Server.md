@@ -1,8 +1,8 @@
 ## FreeIPA directory server using Symphony & CentOS7 base image
 
 ### Further reading
-Redhat IdM: https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux/7/html/Linux_Domain_Identity_Authentication_and_Policy_Guide/installing-ipa.html
-FreeIPA (Parent project): http://www.freeipa.org/page/Documentation
+- Redhat IdM: https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux/7/html/Linux_Domain_Identity_Authentication_and_Policy_Guide/installing-ipa.html
+- FreeIPA (Parent project): http://www.freeipa.org/page/Documentation
 
 
  
@@ -13,7 +13,6 @@ FreeIPA (Parent project): http://www.freeipa.org/page/Documentation
  - 1 management / build network, holding all bmc ips, infrastructure ips as well as used for primary management interface for each machine (eth1|10.78.0.0/16 on all vms in this example) 
  - 1 private ipa managed LAN
 * 1..* client nodes
-* 1..* compute nodes
 
 ### Pre-requisites
 
