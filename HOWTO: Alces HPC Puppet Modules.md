@@ -41,7 +41,7 @@ cobbler system edit --name headnode1 --name-servers=10.10.0.1
 
 # bmc
 cobbler system edit --name headnode1 --power-type=ipmilan --power-address=10.78.0.11 --power-user=admin --power-pass='BiGlynt5' 
-cobbler system edit --name headnode1 --in-place --ksmeta "ipminetmask='255.255.0.0' ipmigateway='10.78.254.1'"
+cobbler system edit --name headnode1 --in-place --ksmeta "ipmiset=true ipminetmask='255.255.0.0' ipmigateway='10.78.254.1'"
 
 # infiniband adapter?
 IBDOMAIN=ib.mycluster.alces-software.com
