@@ -70,7 +70,7 @@ IPIB=10.12.0.101
 
 cobbler system add --name $HOSTNAME --hostname $HOSTNAME.$DOMAIN --profile $PROFILE --name-servers-search $DOMAIN --name-servers=10.78.254.1
 cobbler system edit --name $HOSTNAME --interface eth1 --dns-name=$HOSTNAME.mgt.symphony.local --ip-address=$IPMGT
-cobbler system edit --name $HOSTNAME --interface eth0 --dns-name=$HOSTNAME.$DOMAIN--ip-address=$IPPRV --netmask=255.255.0.0 --static=true
+cobbler system edit --name $HOSTNAME --interface eth0 --dns-name=$HOSTNAME.$DOMAIN --ip-address=$IPPRV --netmask=255.255.0.0 --static=true
 cobbler system edit --name $HOSTNAME --netboot=1 --in-place --ksmeta="alceshpcmachine=computemachine disklayout='compute' disk1='sda' serial='ttyS1,115200n8'"
 
 # if using IPA Directory Server
