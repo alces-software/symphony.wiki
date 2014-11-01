@@ -218,7 +218,7 @@ firewall-cmd --add-port 514/tcp --zone private --permanent
 
 ```
 #Put these three lines as the first rule in /etc/rsyslog.conf (after the ###RULES### comment)
-$template remoteMessage, "/var/log/slave/%HOSTNAME%/messages.log"
+$template remoteMessage, "/var/log/slave/%FROMHOST%/messages.log"
 :fromhost-ip, !isequal, "127.0.0.1" ?remoteMessage
 & ~
 
