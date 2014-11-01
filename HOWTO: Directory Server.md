@@ -114,7 +114,9 @@ ipa user-add alces-cluster --first Alces --last Software --random
 * Add host to Ipa server
 
 ```
-ipa host-add headnode1.prv.stevescluster.alces-software.com --password='52:54:00:54:37:FF' --ip-address 10.10.0.11
+DOMAIN=`hostname -d`
+PASSWORD="A1ce$$0ftware"
+ipa host-add headnode1.$DOMAIN --password="$PASSWORD" --ip-address 10.10.0.11
 ```
 
 * Sign up client
@@ -122,5 +124,5 @@ ipa host-add headnode1.prv.stevescluster.alces-software.com --password='52:54:00
 ```
 yum -y -e0 install ipa-client ipa-admintools
 echo 'nameserver 10.10.0.1' > /etc/resolv.conf
-ipa-client-install --no-ntp --mkhomedir -w `facter macaddress_eth1` --unattended
+ipa-client-install --no-ntp --mkhomedir -w "$PASSWORD" --unattended
 ```
