@@ -115,7 +115,7 @@ ipa user-add alces-cluster --first Alces --last Software --random
 
 ```
 DOMAIN=`hostname -d`
-PASSWORD="A1ce$$0ftware"
+PASSWORD="PAssW0rd"
 ipa host-add headnode1.$DOMAIN --password="$PASSWORD" --ip-address 10.10.0.11
 ipa dnsrecord-add prv.cfdhpc.cluster headnode --cname-hostname headnode1
 ```
@@ -124,7 +124,9 @@ ipa dnsrecord-add prv.cfdhpc.cluster headnode --cname-hostname headnode1
 
 ```
 yum -y -e0 install ipa-client ipa-admintools
-PASSWORD="A1ce$$0ftware"
-echo 'nameserver 10.10.0.1' > /etc/resolv.conf
+PASSWORD="PAssW0rd"
+if ! ( grep -q 10.10.0.1 /etc/resolv.conf ); then
+  sed "s/^nameserver.*$/nameserver 10.10.0.1/g" /etc/resolv.conf
+fi
 ipa-client-install --no-ntp --mkhomedir -w "$PASSWORD" --unattended
 ```
