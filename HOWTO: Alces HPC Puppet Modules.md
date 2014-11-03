@@ -57,6 +57,34 @@ cobbler sync
 
 ```
 
+## Configure Headnode
+
+Perform all following commands on the newly install headnode
+
+* Run puppet
+
+```
+puppet agent -t --environment alceshpc
+/var/lib/alces/bin/init-gridscheduler.sh
+```
+
+* Reboot the headnode
+
+* Re-run the gridscheduler install script
+```
+service qmaster.alces-gridscheduler start
+/var/lib/alces/bin/init-gridscheduler.sh
+```
+
+* Install the symphony client tools
+```
+curl http://download.alces-software.com/symphony/bootstrap | /bin/bash
+su -
+alces facility install stack
+```
+
+* Configure a /etc/genders file
+
 ### Compute node
 ```
 DOMAIN=prv.mycluster.alces-software.com
@@ -85,3 +113,4 @@ cobbler system edit --name $HOSTNAME --in-place --ksmeta "ipmiset=true ipminetma
 cobbler system edit --name $HOSTNAME --interface ib0 --dns-name=$HOSTNAME.$IBDOMAIN --ip-address=$IPIB --netmask=255.255.0.0 --static=true
 
 ```
+
