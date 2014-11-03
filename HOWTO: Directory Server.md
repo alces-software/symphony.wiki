@@ -111,18 +111,20 @@ ipa pwpolicy-mod --maxlife=999
 ipa user-add alces-cluster --first Alces --last Software --random
 ```
 
-* Add host to Ipa server
+* Add Headnode host to Ipa server
 
 ```
 DOMAIN=`hostname -d`
 PASSWORD="A1ce$$0ftware"
 ipa host-add headnode1.$DOMAIN --password="$PASSWORD" --ip-address 10.10.0.11
+ipa dnsrecord-add prv.cfdhpc.cluster headnode --cname-hostname headnode1
 ```
 
 * Sign up client
 
 ```
 yum -y -e0 install ipa-client ipa-admintools
+PASSWORD="A1ce$$0ftware"
 echo 'nameserver 10.10.0.1' > /etc/resolv.conf
 ipa-client-install --no-ntp --mkhomedir -w "$PASSWORD" --unattended
 ```
