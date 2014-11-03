@@ -693,7 +693,7 @@ puppet agent -t --environment=symphony
 ## Symphony Toolset
 
 ```
-yum -y install libgenders-devel bzip2
+yum -y install libgenders-devel bzip2 genders
 curl http://download.alces-software.com/symphony/bootstrap | /bin/bash
 su -
 alces facility install stack
