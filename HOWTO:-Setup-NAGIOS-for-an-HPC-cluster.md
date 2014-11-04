@@ -84,7 +84,9 @@ This guide will walk through the basic steps of setting up Nagios on a RHEL6 bas
 >          firewall-cmd --add-port 5666/tcp --zone private --permanent
            firewall-cmd --reload      
 
+## Enabling notifications
 
-          
+The final step once you're happy that the checks are all working properly is to enable live notifications. Only do this when you're prepared to have emails sent to you about any checks that returning warnings or errors. 
 
-
+* Setup an email forward so you can receive the emails. The default settings send emails to the root user of the server where Nagios is running, so add an email address in `/root/.forward` there if you want to forward the emails to your own address.
+* Enable notifications in the `/etc/nagios/nagios.cfg` file on the monitoring server. Restart Nagios to enable the change. 
