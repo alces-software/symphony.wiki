@@ -57,6 +57,7 @@ This guide will walk through the basic steps of setting up Nagios on a RHEL6 bas
 * Enable services for the new nodes by adding them to the `hostgroup_name` field for each service. Uncomment services that you need for these hosts. Remember that it's best to monitor things only once in your environment - e.g. if you're monitoring how full a shared filesystem is, only monitor it on the server, not on every node. 
 
 * Add any new commands you need to `/etc/nagios/objects/commands.cfg`
+* Update the commands file for the standard location of plugins (necessary if you're using a template from the previous alcesstack version); e.g. `sed -i 's?/var/lib/alces/share/nagios/plugins/?/usr/lib64/nagios/plugins/alces/?g' /etc/nagios/objects/commands.cfg`
 * Update the `/etc/nagios/nrpe.cfg` file to include remote commands to be run on machines
 * Update the sudoers file for Nagios plugins that need to be run as root; e.g. 
 
@@ -68,16 +69,21 @@ This guide will walk through the basic steps of setting up Nagios on a RHEL6 bas
   - Add commands to that group which need to be run with elevated privileges
   - Allow the nagios user to run commands in that group; e.g.  
 
->         nagios    ALL=(ALL)       NOPASSWD: MONITOR
+>         nagios,nrpe    ALL=(ALL)       NOPASSWD: MONITOR
 
-* Install any plugins you need to the correct place; custom ones are usually added to the `/usr/lib64/nagios/plugins/alces/` directory on each host being monitored. Remember that normal plugins will need to be installed on the symphony-monitor machine, and plugins run via NRPE will need to be installed on the machine being monitored. 
+* Install any plugins you need to the correct place; custom ones are usually added to the `/usr/lib64/nagios/plugins/alces/` directory on each host being monitored. Remember that normal plugins will need to be installed on the symphony-monitor machine, and plugins run via NRPE will need to be installed on the machine being monitored. e.g.
+>         yum install nagios-plugins-disk nagios-plugins-load nagios-plugins-users  nagios-plugins-procs
 
-    - on the symphony-monitor machine:
+   - on the symphony-monitor machine:
 >         yum install nagios-plugins-nrpe freeipmi
-    - add the cluster IPMI username and password to the /etc/freeipmi/freeipmi.conf file, and change the driver type from `KCS` to `lanplus`
-    - Edit the `/etc/cron.hourly/symphonymonitor-ipmi-check` file to get information for the relevant nodes
-    - Edit the `/etc/cron.daily/symphonymonitor-ecc-check` file to get information for the relevant nodes
-    - 
+   - add the cluster IPMI username and password to the /etc/freeipmi/freeipmi.conf file, and change the driver type from `KCS` to `lanplus`  
+   - Edit the `/etc/cron.hourly/symphonymonitor-ipmi-check` file to get information for the relevant nodes  
+   - Edit the `/etc/cron.daily/symphonymonitor-ecc-check` file to get information for the relevant nodes  
+   - Install and configure the "alces temps" service on the headnode to broadcast temperature data via ganglia; N.B. you may need to set "-I lanplus" in the actions file to allow ipmitool to talk to certain hardware. The action file to edit is `/var/lib/alces/nodeware/opt/symphony/lib/stack/lib/actions/temps` on the headnode. Test with `alces temps node01` on the headnode - if it works, chkconfig the `alces-temps` service on, and start the service. If necessary, edit the service start script `/etc/init.d/alces-temps` to point to the new BIN location: `BIN="/var/lib/alces/nodeware/bin/alces`
+   - Ensure firewall ports are open on monitored machines for NRPE:
+>          firewall-cmd --add-port 5666/tcp --zone private --permanent
+           firewall-cmd --reload      
+
 
           
 
