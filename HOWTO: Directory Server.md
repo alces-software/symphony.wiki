@@ -128,5 +128,5 @@ PASSWORD="PAssW0rd"
 if ! ( grep -q 10.10.0.1 /etc/resolv.conf ); then
   sed "s/^nameserver.*$/nameserver 10.10.0.1/g" /etc/resolv.conf
 fi
-ipa-client-install --no-ntp --mkhomedir -w "$PASSWORD" --unattended
+ipa-client-install --no-ntp --mkhomedir -w "$PASSWORD" --unattended --ssh-trust-dns
 ```
