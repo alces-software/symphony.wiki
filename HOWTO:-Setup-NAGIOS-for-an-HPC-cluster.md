@@ -6,7 +6,79 @@ This guide will walk through the basic steps of setting up Nagios on a RHEL6 bas
 * You have already installed a Linux instance that you want to run Nagios itself on (including the web GUI). 
 * You have one or more machines that you want to monitor (via the Nagios NRPE agent)
 * The machines can all communicate together on a network. 
+* You have run the puppet recipe to install Nagios and NRPE where you need it. 
 
-## Installing the software
+## Configuring Nagios
+
+* Check that you can login to the Nagios web GUI - the default username is **nagiosadmin**. You should see a basic configuration already in place, with just the trio machines configured. 
+* Add the machines in your cluster to the `/etc/nagios/objects/cluster.cfg` file; remember to also add any VM instances that you're using, e.g.
+     
+>    define host{  
+        use                     generic  
+        host_name               headnode1  
+        alias                   headnode1.mgt.symphony.local  
+        address                 headnode1  
+        }  
+
+>    define host{  
+        use                     generic  
+        host_name               node01  
+        alias                   node01.mgt.symphony.local  
+        address                 node01  
+        }
+
+> define host{  
+        use                     generic  
+        host_name               login1  
+        alias                   login1.mgt.symphony.local  
+        address                 login1  
+        }  
+
+* Add groups for your new hosts as well; e.g.
+
+> define hostgroup{   
+        hostgroup_name  headnodes   
+        alias           Headnode systems   
+        members         headnode1   
+        }   
+
+> define hostgroup{   
+        hostgroup_name  compute   
+        alias           Compute node systems   
+        members         node01,node02,node03,node04,node05,node06,node07,node08   
+        }   
+
+> define hostgroup{   
+        hostgroup_name  logins   
+        alias           Login node systems   
+        members         login1   
+        }   
+
+* Enable services for the new nodes by adding them to the `hostgroup_name` field for each service. Uncomment services that you need for these hosts. Remember that it's best to monitor things only once in your environment - e.g. if you're monitoring how full a shared filesystem is, only monitor it on the server, not on every node. 
+
+* Add any new commands you need to `/etc/nagios/objects/commands.cfg`
+* Update the `/etc/nagios/nrpe.cfg` file to include remote commands to be run on machines
+* Update the sudoers file for Nagios plugins that need to be run as root; e.g. 
+
+  - Disable `requiretty`
+  - Add a new command alias called `MONITOR`; e.g.    
+>        Cmnd_Alias MONITOR = /usr/lib64/nagios/plugins/alces/check_PSUs, \    
+                       /usr/lib64/nagios/plugins/alces/check_dirvish 
+
+  - Add commands to that group which need to be run with elevated privileges
+  - Allow the nagios user to run commands in that group; e.g.  
+
+>         nagios    ALL=(ALL)       NOPASSWD: MONITOR
+
+* Install any plugins you need to the correct place; custom ones are usually added to the `/usr/lib64/nagios/plugins/alces/` directory on each host being monitored. Remember that normal plugins will need to be installed on the symphony-monitor machine, and plugins run via NRPE will need to be installed on the machine being monitored. 
+
+    - on the symphony-monitor machine:
+>         yum install nagios-plugins-nrpe freeipmi
+    - add the cluster IPMI username and password to the /etc/freeipmi/freeipmi.conf file, and change the driver type from `KCS` to `lanplus`
+    - Edit the `/etc/cron.hourly/symphonymonitor-ipmi-check` file to get information for the relevant nodes
+    - Edit the `/etc/cron.daily/symphonymonitor-ecc-check` file to get information for the relevant nodes
+    - 
+
+          
 
 
