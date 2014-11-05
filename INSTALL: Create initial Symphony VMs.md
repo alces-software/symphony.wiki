@@ -48,10 +48,6 @@ TODO: Wrap up adding Networks and Drives post creation in symphony.sh script.
     
 ```
 
-* Create disk in your defined storage pool as set during the initial configuration (possibly `/var/lib/libvirt/images`)
-
-`qemu-img create -f qcow2 -o preallocation=metadata /var/lib/libvirt/images/alces-repo-data.qcow2 80G`
-
 * Define images in virsh from `.xml` files - run this for `alces-director.xml`, `alces-repo.xml`, `alces-monitor.xml`.
 
 TODO: Configure Reboot/Shutdown/Reset actions in XML - currently set to "Destroy" - possibly available in oz configuration?
