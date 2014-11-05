@@ -78,8 +78,6 @@ NM_CONTROLLED=no
 EOF
 ```
 
-TODO: Possibly STAGE2?
-
 * Update 
 ```
 yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf update
@@ -119,7 +117,7 @@ git clone https://github.com/ste78/symphony.git
 
 *Install Repos and Packages Required
 ```
-yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel install openvpn easy-rsa facter
+yum -y --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel install openvpn easy-rsa facter
 ```
 
 * Prepare SSL
