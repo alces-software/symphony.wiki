@@ -1,14 +1,29 @@
-* [[Build The DIRECTOR node|INSTALL:-Build-Symphony-Director]]
+#Alces Symphony
 
-HOME
+Overview:
 
 
-HOWTO: Alces HPC Puppet Modules
-HOWTO: Customise the default symphony kickstarts with ksmeta
-HOWTO: Directory Server
-HOWTO: Pulp import Redhat channels
-HOWTO: Setup NAGIOS for an HPC cluster
-INSTALL: Build Symphony Director
-INSTALL: Build Symphony Monitor
-INSTALL: Build Symphony Repo
-INSTALL: Create initial Symphony VMs
+##Appliance installation:
+
+#Pre-requisite:
+* [[Prepare base os image|INSTALL:-Create-initial-Symphony-VMs]]
+
+* [[Build the DIRECTOR node|INSTALL:-Build-Symphony-Director]]
+* [[Build the REPO node|INSTALL:-Build-Symphony-Repo]]
+* [[Build the MONITOR node|INSTALL:-Build-Symphony-Monitor]]
+
+
+##General Howtos:
+
+* [[Symphony kickstarts & Cobbler|HOWTO:-Customise-the-default-symphony-kickstarts-with-ksmeta]
+* [[Import Redhat channels to pulp|HOWTO:-Pulp-import-Redhat-channels]
+
+##Content Howtos:
+
+##Alces HPC Stack
+* [[Install and run Alces HPC Stack modules|HOWTO-Alces-HPC-Puppet-Modules]]
+* [[Configure Nagios|
+* [[Configure symphony monitor Nagios for an HPC cluster|HOWTO:-Setup-NAGIOS-for-an-HPC-cluster]
+
+##User management
+* [[IPA Directory server|HOWTO:-Directory-Server]]
