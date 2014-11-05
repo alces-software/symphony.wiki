@@ -8,6 +8,7 @@ Overview:
 #Pre-requisite:
 * [[Prepare base os image|INSTALL:-Create-initial-Symphony-VMs]]
 
+#Install
 * [[Build the DIRECTOR node|INSTALL:-Build-Symphony-Director]]
 * [[Build the REPO node|INSTALL:-Build-Symphony-Repo]]
 * [[Build the MONITOR node|INSTALL:-Build-Symphony-Monitor]]
