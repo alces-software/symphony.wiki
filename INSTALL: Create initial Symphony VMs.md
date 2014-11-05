@@ -48,8 +48,5 @@ TODO: Wrap up adding Networks and Drives post creation in symphony.sh script.
     
 ```
 
-* Define images in virsh from `.xml` files - run this for `alces-director.xml`, `alces-repo.xml`, `alces-monitor.xml`.
-
 TODO: Configure Reboot/Shutdown/Reset actions in XML - currently set to "Destroy" - possibly available in oz configuration?
 
-`virsh define alces-director.xml`
