@@ -18,11 +18,11 @@ Overview:
 * [[Symphony kickstarts & Cobbler|HOWTO:-Customise-the-default-symphony-kickstarts-with-ksmeta]]
 * [[Import Redhat channels to pulp|HOWTO:-Pulp-import-Redhat-channels]]
 
-##Content Howtos:
+##Content Howtos
 
-##Alces HPC Stack
+#Alces HPC Stack
 * [[Install and run Alces HPC Stack modules|HOWTO-Alces-HPC-Puppet-Modules]]
 * [[Configure symphony monitor Nagios for an HPC cluster|HOWTO:-Setup-NAGIOS-for-an-HPC-cluster]]
 
-##User management
+#User management
 * [[IPA Directory server|HOWTO:-Directory-Server]]
