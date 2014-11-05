@@ -5,10 +5,10 @@ Overview:
 
 ##Appliance installation:
 
-#Pre-requisite:
+###Pre-requisite:
 * [[Prepare base os image|INSTALL:-Create-initial-Symphony-VMs]]
 
-#Install
+###Install
 * [[Build the DIRECTOR node|INSTALL:-Build-Symphony-Director]]
 * [[Build the REPO node|INSTALL:-Build-Symphony-Repo]]
 * [[Build the MONITOR node|INSTALL:-Build-Symphony-Monitor]]
@@ -21,9 +21,9 @@ Overview:
 
 ##Content Howtos
 
-#Alces HPC Stack
+###Alces HPC Stack
 * [[Install and run Alces HPC Stack modules|HOWTO-Alces-HPC-Puppet-Modules]]
 * [[Configure symphony monitor Nagios for an HPC cluster|HOWTO:-Setup-NAGIOS-for-an-HPC-cluster]]
 
-#User management
+###User management
 * [[IPA Directory server|HOWTO:-Directory-Server]]
