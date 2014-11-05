@@ -1,5 +1,4 @@
-
-* <INSTALL:-Build-Symphony-Director>
+* [[Build The DIRECTOR node|INSTALL:-Build-Symphony-Director]]
 
 HOME
 
