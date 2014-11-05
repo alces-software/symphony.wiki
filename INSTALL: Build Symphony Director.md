@@ -78,6 +78,8 @@ NM_CONTROLLED=no
 EOF
 ```
 
+TODO: Possibly STAGE2?
+
 * Update 
 ```
 yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf update
