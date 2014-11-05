@@ -1,4 +1,7 @@
-== HOME
+
+* <INSTALL:-Build-Symphony-Director>
+
+HOME
 
 
 HOWTO: Alces HPC Puppet Modules
