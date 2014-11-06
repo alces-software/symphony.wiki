@@ -92,6 +92,7 @@ firewall-cmd --add-service https --zone private --permanent
 firewall-cmd --add-service ldap --zone private --permanent
 firewall-cmd --add-service ldaps --zone private --permanent
 firewall-cmd --add-service kerberos --zone private --permanent
+firewall-cmd --add-service kpasswd --zone private --permanent
 firewall-cmd --add-service dns --zone private --permanent
 firewall-cmd --reload
 ```
