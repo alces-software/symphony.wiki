@@ -6,11 +6,11 @@ As with the other appliances, run stage 1 completely on all appliances before mo
 ## Assumptions
 
 * Network
-  - 1 network interface connected to symphony management network (eth0)
+  - 1 network interface connected to Symphony management network (eth0)
   - 1 network interface connected to external network with internet access (eth1)
 
 ## (STAGE 1) Base configuration
-* Setup Hostname
+* Setup Hostname - Note that it is strongly advised to leave the "mgt.symphony.local" domain - this is not the domain that will be used for the specified deployment.
 
 ```
 echo "symphony-director.mgt.symphony.local" > /etc/hostname
@@ -22,7 +22,7 @@ systemctl stop NetworkManager
 systemctl disable NetworkManager
 ```
 
-* Enable Firewall
+* Enable Firewall Service
 ```
 systemctl enable firewalld
 systemctl start firewalld
@@ -36,7 +36,7 @@ firewall-cmd --add-service ssh --zone private --permanent
 firewall-cmd --reload
 ```
 
-* Configure Temporary Hosts File
+* Configure Temporary Hosts File - this is not the finalised file, it is purely a way of easily referencing other appliances during the install process.
 ```
 cat << EOF >> /etc/hosts
 10.101.0.93  symphony-repo.mgt.symphony.local symphony-repo
@@ -45,9 +45,9 @@ EOF
 
 TODO: Discuss options for getting onto network initially rather than manually typing data in.
 
-* Configure Network Interfaces
+* Configure Network Interfaces - It is strongly advised to use these settings.
 
-Configure eth0 (Private Network):
+Configure eth0 (Private internal Alces Symphony Network):
 
 ```
 cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth0
@@ -64,7 +64,7 @@ DNS=10.78.254.1
 EOF
 ```
 
-Configure eth1 (Public Network - assumed DHCP):
+Configure eth1 (Public Network - This guide assumes that the external facing network is using DHCP to configure the external interface - on your VM host being used, this interface will need to be able to access the internet) :
 
 ```
 cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth1
@@ -78,14 +78,14 @@ NM_CONTROLLED=no
 EOF
 ```
 
-* Update 
+* Perform update of currently installed packages from local, internal repository (on DMZ as referenced in hosts file). 
 ```
 yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf update
 ```
 
-* packages:
+* Install some useful packages 
 ```
-yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install vim yum-utils 
+yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install vim emacs yum-utils 
 ```
 
 * Reboot _(Will remove from network)_
