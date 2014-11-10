@@ -13,7 +13,7 @@ As with the other appliances, run stage 1 completely on all appliances before mo
 
 Base configuration will need to be performed directly on the host (virsh console is a useful tool for getting a console)
 
-* Setup Hostname
+* Setup Hostname - as on Symphony Director, it is unwise to change the domain that is used for the Alces Symphony appliances.
 ```
 echo "symphony-repo.mgt.symphony.local" > /etc/hostname
 ```
@@ -24,7 +24,7 @@ systemctl stop NetworkManager
 systemctl disable NetworkManager
 ```
 
-* Configure Temporary Hosts File
+* Configure Temporary Hosts File to access local 
 ```
 cat << EOF >> /etc/hosts
 10.101.0.93  symphony-repo.mgt.symphony.local symphony-repo
