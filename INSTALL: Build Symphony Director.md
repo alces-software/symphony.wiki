@@ -105,7 +105,7 @@ EOF
 ```
 yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install git
 cd /var/lib
-git clone https://github.com/ste78/symphony.git
+git clone https://github.com/alces-software/symphony.git
 ```
 
 * Run Alces Symphony Installer
