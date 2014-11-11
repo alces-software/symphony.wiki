@@ -22,7 +22,7 @@ Overview:
 ##Content Howtos
 
 ###Alces HPC Stack
-* [[Install and run Alces HPC Stack modules|HOWTO-Alces-HPC-Puppet-Modules]]
+* [[Install and run Alces HPC Stack modules|HOWTO-Alces-HPC-Modules]]
 * [[Configure symphony monitor Nagios for an HPC cluster|HOWTO:-Setup-NAGIOS-for-an-HPC-cluster]]
 
 ###User management
