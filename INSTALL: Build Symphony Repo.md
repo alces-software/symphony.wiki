@@ -72,12 +72,12 @@ EOF
 
 * Update 
 ```
-yum -y --config=http://repo.alces-software.com/configs/centos/7.0/yum.conf update
+yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf update
 ```
 
 * packages:
 ```
-yum -y --config=http://repo.alces-software.com/configs/centos/7.0/yum.conf install vim yum-utils wget
+yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf install vim yum-utils wget
 ```
 
 * Reboot _(Will remove from network)_
