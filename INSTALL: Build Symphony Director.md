@@ -80,12 +80,12 @@ EOF
 
 * Perform update of currently installed packages from local, internal repository (on DMZ as referenced in hosts file). 
 ```
-yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf update
+yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf update
 ```
 
 * Install some useful packages 
 ```
-yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install vim emacs yum-utils 
+yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf install vim emacs yum-utils 
 ```
 
 * Reboot _(Will remove from network)_
@@ -103,7 +103,7 @@ EOF
 
 * Checkout Alces Symphony Git Repository
 ```
-yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install git
+yum -y --config=http://symphony-repo/configs/centos/7/yum.conf install git
 cd /var/lib
 git clone https://github.com/alces-software/symphony.git
 ```
@@ -117,7 +117,7 @@ git clone https://github.com/alces-software/symphony.git
 
 *Install Repos and Packages Required
 ```
-yum -y --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel install openvpn easy-rsa facter
+yum -y --config http://symphony-repo/configs/centos/7/yum.conf --enablerepo=epel install openvpn easy-rsa facter
 ```
 
 * Prepare SSL
@@ -209,7 +209,7 @@ firewall-cmd --reload
 
 * Install and Enable Syslog
 ```
-yum --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel install rsyslog
+yum --config http://symphony-repo/configs/centos/7/yum.conf --enablerepo=epel install rsyslog
 systemctl enable rsyslog
 firewall-cmd --add-port 514/udp --zone private --permanent
 firewall-cmd --add-port 514/tcp --zone private --permanent
@@ -250,7 +250,7 @@ systemctl restart rsyslog
 
 * Install Puppet
 ```
-yum -y --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=puppet-deps --enablerepo=puppet-base install puppet puppet-server hiera httpd httpd-devel mod_ssl ruby-devel rubygems gcc gcc-c++ libcurl-devel openssl-devel zlib-devel
+yum -y --config http://symphony-repo/configs/centos/7/yum.conf --enablerepo=epel --enablerepo=puppet-deps --enablerepo=puppet-base install puppet puppet-server hiera httpd httpd-devel mod_ssl ruby-devel rubygems gcc gcc-c++ libcurl-devel openssl-devel zlib-devel
 gem install rack passenger
 passenger-install-apache2-module
 #press enter to confirm all defaults during the passenger install, don't make any of the manual edits it asks for
@@ -403,7 +403,7 @@ cd /var/lib/symphony/puppet/environments/symphony/modules/
 
 * Install Cobbler Package
 ```
-yum -y --config http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo=epel --enablerepo=cobbler install cobbler httpd dhcp fence-agents tftp xinetd tftp-server cobbler-web bind bind-utils bind-chroot
+yum -y --config http://symphony-repo/configs/centos/7/yum.conf --enablerepo=epel --enablerepo=cobbler install cobbler httpd dhcp fence-agents tftp xinetd tftp-server cobbler-web bind bind-utils bind-chroot
 ```
 
 * Modify Configuration
