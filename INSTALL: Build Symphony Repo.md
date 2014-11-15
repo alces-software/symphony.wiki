@@ -97,14 +97,14 @@ chown apache:apache /var/lib/pulp/content
 
 * Install Database Server
 ```
-yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo epel --enablerepo pulp install mongodb-server
+yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf --enablerepo epel --enablerepo pulp install mongodb-server
 systemctl enable mongod
 systemctl start mongod
 ```
 
 * Install Message Broker
 ```
-yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo epel --enablerepo pulp install qpid-cpp-server qpid-cpp-server-store augeas
+yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf --enablerepo epel --enablerepo pulp install qpid-cpp-server qpid-cpp-server-store augeas
 ln -snf /etc/qpid/qpidd.conf /etc/qpidd.conf
 augtool -s set /files/etc/qpidd.conf/auth no
 systemctl enable qpidd
@@ -113,7 +113,7 @@ systemctl start qpidd
 
 * Install Pulp
 ```
-yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo epel --enablerepo pulp groupinstall pulp-server-qpid
+yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf --enablerepo epel --enablerepo pulp groupinstall pulp-server-qpid
 ```
 
 * Initialize Pulp Database
@@ -147,7 +147,7 @@ systemctl start pulp_resource_manager
 
 * Install Pulp Admin client
 ```
-yum --config=http://symphony-repo/configs/centos/7.0/yum.conf --enablerepo epel --enablerepo pulp groupinstall pulp-admin
+yum --config=http://repo.alces-software.com/configs/centos/7/yum.conf --enablerepo epel --enablerepo pulp groupinstall pulp-admin
 ```
 
 * Edit Pulp Admin Configuration file `/etc/pulp/admin/admin.conf`
