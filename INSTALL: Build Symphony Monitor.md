@@ -15,13 +15,8 @@ As with the other appliances, run stage 1 completely on all appliances before mo
 Base configuration will need to be performed directly on the host (virsh console is a useful tool for getting a console)
 
 * Setup Hostname
-`echo "symphony-monitor.mgt.symphony.local" > /etc/hostname`
-
-* Configure Temporary Hosts File
 ```
-cat << EOF >> /etc/hosts
-10.101.0.93  symphony-repo.mgt.symphony.local symphony-repo
-EOF
+echo "symphony-monitor.mgt.symphony.local" > /etc/hostname
 ```
 
 * Disable Unused Services
@@ -58,12 +53,12 @@ EOF
 
 * Update 
 ```
-yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf update
+yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf update
 ```
 
 * packages:
 ```
-yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install vim yum-utils 
+yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf install vim yum-utils 
 ```
 
 * Reboot _(Will remove from network)_
