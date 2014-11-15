@@ -147,7 +147,7 @@ systemctl start pulp_resource_manager
 
 * Install Pulp Admin client
 ```
-yum --config=http://repo.alces-software.com/configs/centos/7/yum.conf --enablerepo epel --enablerepo pulp groupinstall pulp-admin
+yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf --enablerepo epel --enablerepo pulp groupinstall pulp-admin
 ```
 
 * Edit Pulp Admin Configuration file `/etc/pulp/admin/admin.conf`
