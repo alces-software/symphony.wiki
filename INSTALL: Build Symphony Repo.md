@@ -91,7 +91,7 @@ yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf install
 
 * Install httpd
 ```
-yum -y --config=http://symphony-repo/configs/centos/7.0/yum.conf install httpd
+yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf install httpd
 chown apache:apache /var/lib/pulp/content
 ```
 
