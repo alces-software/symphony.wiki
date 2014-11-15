@@ -36,15 +36,6 @@ firewall-cmd --add-service ssh --zone private --permanent
 firewall-cmd --reload
 ```
 
-* Configure Temporary Hosts File - this is not the finalised file, it is purely a way of easily referencing other appliances during the install process.
-```
-cat << EOF >> /etc/hosts
-10.101.0.93  symphony-repo.mgt.symphony.local symphony-repo
-EOF
-```
-
-TODO: Discuss options for getting onto network initially rather than manually typing data in.
-
 * Configure Network Interfaces - It is strongly advised to use these settings.
 
 Configure eth0 (Private internal Alces Symphony Network):
