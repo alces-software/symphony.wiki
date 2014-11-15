@@ -24,13 +24,6 @@ systemctl stop NetworkManager
 systemctl disable NetworkManager
 ```
 
-* Configure Temporary Hosts File to access local 
-```
-cat << EOF >> /etc/hosts
-10.101.0.93  symphony-repo.mgt.symphony.local symphony-repo
-EOF
-```
-
 * Enable Firewall
 ```
 systemctl enable firewalld
