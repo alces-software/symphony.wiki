@@ -400,7 +400,7 @@ yum -y --config http://repo.alces-software.com/configs/centos/7/yum.conf --enabl
 * Modify Configuration
 ```
 #Set default password
-PASS=`openssl passwd -1` ; sed -i /etc/cobbler/settings -e "s/^default_password_crypted.*/default_password_crypted: \"$PASS\"/g"
+PASS=`openssl passwd -1` ; sed -i /etc/cobbler/settings -e "s|^default_password_crypted.*|default_password_crypted: \"$PASS\"|g"
 #Set master ip
 IP=`hostname -i`; sed -i /etc/cobbler/settings -e "s/^server:.*/server: $IP/g"
 IP=`hostname -i`; sed -i /etc/cobbler/settings -e "s/^next_server:.*/next_server: $IP/g"
@@ -658,6 +658,12 @@ search mgt.symphony.local. symphony.local.
 nameserver 10.78.254.1
 EOF
 ```
+
+* Sync cobbler to create dns
+```
+cobbler sync
+```
+
 * Restart
 ```
 shutdown -r now
