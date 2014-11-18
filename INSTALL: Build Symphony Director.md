@@ -691,8 +691,8 @@ puppet agent -t --environment=symphony
 
 ```
 yum -y install libgenders-devel bzip2 genders
-curl http://download.alces-software.com/symphony/bootstrap | /bin/bash
+curl -L "https://raw.githubusercontent.com/alces-software/clusterware/master/scripts/bootstrap" | /bin/bash
 su -
-alces facility install stack
+alces facility install stack https://github.com/alces-software/clusterware-stack
 alces sync -c push symphony-repo symphony-monitor
 ```
