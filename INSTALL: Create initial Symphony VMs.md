@@ -32,8 +32,8 @@ TODO: Wrap up adding Networks and Drives post creation in symphony.sh script.
 * Create and add data disk for `symphony-repo` and define
 
 ```
-     qemu-img create -f qcow2 -o preallocation=metadata /opt/vm/symphony-repo-v1.0-pulp.qcow2 80G
-     qemu-img create -f qcow2 -o preallocation=metadata /opt/vm/symphony-repo-v1.0-mongo.qcow2 80G
+     qemu-img create -f qcow2 /opt/vm/symphony-repo-v1.0-pulp.qcow2 80G
+     qemu-img create -f qcow2 /opt/vm/symphony-repo-v1.0-mongo.qcow2 80G
      virsh edit symphony-repo-v1.0
      <disk device="disk" type="file">
       <target bus="virtio" dev="vdb"/>
