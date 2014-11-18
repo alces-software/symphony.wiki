@@ -378,6 +378,8 @@ firewall-cmd --add-port 8140/tcp --zone private --permanent
 ```
 
 * Generate Heira configuration
+
+TODO: /var/lib/symphony/puppet/environments/symphony/modules/symphonyrepo/fetch_templates.sh - needs to reference repo.alces-software.com
 ```
 cd /var/lib/symphony/puppet/environments/symphony/modules/symphonydirector/
 ./gen_config.sh >> ../../hieradata/site.yaml
