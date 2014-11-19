@@ -76,7 +76,7 @@ yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf update
 
 * packages:
 ```
-yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf install vim yum-utils wget
+yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf install vim yum-utils wget rsync
 ```
 
 * Reboot _(Will remove from network)_
