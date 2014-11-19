@@ -372,13 +372,6 @@ systemctl restart httpd
 firewall-cmd --add-port 8140/tcp --zone private --permanent
 ```
 
-* Generate Heira configuration
-
-TODO: /var/lib/symphony/puppet/environments/symphony/modules/symphonyrepo/fetch_templates.sh - needs to reference repo.alces-software.com
-```
-/var/lib/symphony/puppet/bin/prepare_modules.sh
-```
-
 ### Cobbler
 
 * Install Cobbler Package
@@ -663,6 +656,19 @@ shutdown -r now
 * Install Symphony Templates
 ```
 /var/lib/symphony/puppet/bin/install_all.sh
+
+```
+
+* Generate Heira configuration
+
+TODO: /var/lib/symphony/puppet/environments/symphony/modules/symphonyrepo/fetch_templates.sh - needs to reference repo.alces-software.com
+```
+/var/lib/symphony/puppet/bin/prepare_modules.sh
+```
+
+* Restart puppet
+```
+systemctl restart httpd
 ```
 
 * Run puppet symphony env
