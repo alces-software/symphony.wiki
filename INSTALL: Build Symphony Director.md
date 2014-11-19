@@ -676,18 +676,15 @@ systemctl restart httpd
 puppet agent -t --environment=symphony
 ```
 
-## (STAGE 4) Configure
-
-* Create configuration
+* Prepare Cobbler
 ```
 /var/lib/symphony/cobbler/bin/install_all.sh
 
-#CENTOS 7
-/var/lib/symphony/cobbler/bin/install_distro.sh centos7.0
-
 ```
 
-## Symphony Toolset
+## (STAGE 4) Configure
+
+* Symphony Toolset
 
 ```
 yum -y install libgenders-devel bzip2 genders
