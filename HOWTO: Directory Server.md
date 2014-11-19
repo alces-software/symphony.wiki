@@ -25,7 +25,7 @@
 * Add the IPAnode to cobbler:
 ```
 DOMAIN=prv.mycluster.alces-software.com
-cobbler system add --name directory1 --hostname directory1.$DOMAIN --profile CentOS7.0 --name-servers-search $DOMAIN --name-servers=10.78.254.1
+cobbler system add --name directory1 --hostname directory1.$DOMAIN --profile CentOS7 --name-servers-search $DOMAIN --name-servers=10.78.254.1
 cobbler system edit --name directory1 --interface eth1 --dns-name=directory1.mgt.symphony.local --ip-address=10.78.0.1 --mac='52:54:00:c4:a5:a9'
 cobbler system edit --name directory1 --interface eth0 --dns-name=directory1.$DOMAIN --ip-address=10.10.0.1 --netmask=255.255.0.0 --static=true
 cobbler system edit --name directory1 --netboot=1 --in-place --ksmeta="disklayout='default-tiny' disk1='vda' serial='ttyS0,115200n8'"
