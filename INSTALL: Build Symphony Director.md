@@ -372,11 +372,6 @@ systemctl restart httpd
 firewall-cmd --add-port 8140/tcp --zone private --permanent
 ```
 
-* Install Symphony Templates
-```
-/var/lib/symphony/puppet/bin/install_all.sh
-```
-
 * Generate Heira configuration
 
 TODO: /var/lib/symphony/puppet/environments/symphony/modules/symphonyrepo/fetch_templates.sh - needs to reference repo.alces-software.com
@@ -672,6 +667,11 @@ shutdown -r now
 ```
 
 ## (STAGE 3) Puppet run
+
+* Install Symphony Templates
+```
+/var/lib/symphony/puppet/bin/install_all.sh
+```
 
 * Run puppet symphony env
 ```
