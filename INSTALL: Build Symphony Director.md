@@ -377,7 +377,7 @@ firewall-cmd --add-port 8140/tcp --zone private --permanent
 TODO: /var/lib/symphony/puppet/environments/symphony/modules/symphonyrepo/fetch_templates.sh - needs to reference repo.alces-software.com
 ```
 cd /var/lib/symphony/puppet/environments/symphony/modules/symphonydirector/
-./gen_config.sh >> ../../hieradata/site.yaml
+./gen_config.sh > ../../hieradata/site.yaml
 cd /var/lib/symphony/puppet/environments/symphony/modules/symphonyrepo/
 ./gen_config.sh >> ../../hieradata/site.yaml
 ./fetch_templates.sh
