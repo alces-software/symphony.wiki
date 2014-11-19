@@ -185,15 +185,6 @@ pulp-admin login -u admin -p admin
 pulp-admin auth user update --login admin --password 'A1ce$$0ftware'
 ```
 
-* Import Repos
-```bash
-/var/lib/symphony/repo/bin/import_pulp.sh centos7.0
-/var/lib/symphony/repo/bin/import_pulp.sh el7other
-/var/lib/symphony/repo/bin/import_pulp.sh el7symphony
-```
-
-## (STAGE 4) Puppet Run
-
 * Install puppet client
 
 ```
