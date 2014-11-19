@@ -18,8 +18,7 @@ TODO
 ```
 
 * Cobbler distro import
-
-Create the cobbler references for the distro's you would like to use, For example
+  Create the cobbler references for the distro's you would like to use, For example
   * Centos 6 from the Alces Repo server
 ```
 /var/lib/symphony/cobbler/bin/install_distro.sh centos6 alces
