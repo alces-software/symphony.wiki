@@ -172,6 +172,15 @@ EOF
 scp -pr symphony-director:/var/lib/symphony /var/lib/.
 ```
 
+* Prepare yum config files
+```
+/var/lib/symphony/repo/bin/write_configs.sh
+if ! [ -f /var/www/html/configs/ ]; then
+  ln -snf $SYMPHONY_HOME/repo/yumconfigs /var/www/html/configs
+fi
+```
+
+
 * Restart
 ```
 shutdown -r now
