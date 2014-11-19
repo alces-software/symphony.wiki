@@ -13,6 +13,9 @@ Overview:
 * [[Build the REPO node|INSTALL:-Build-Symphony-Repo]]
 * [[Build the MONITOR node|INSTALL:-Build-Symphony-Monitor]]
 
+###Pre-built appliance VMS
+* [[Fetch and install Pre-built Appliances|CONFIGURE:-Install-Appliance]]
+* [[Appliance initial customisation|CONFIGURE:-Configure-Appliance]]
 
 ##General Howtos:
 
