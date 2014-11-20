@@ -12,8 +12,8 @@
 ### Pre-requisites
 
 * Prepare VMs, in this example we use standard vm containers with 2 virtual interfaces (eth0,eth1)
-* Add dns management for your private cluster LAN in cobbler by adding the domain tail to the relevant manage_forward_zones and manage_reverse_zones and then creating the zone templates.
-* Add dns management for any supplementary LANS in cobbler, eg ib.mycluster.local
+* Add dns management for your private cluster LAN in cobbler by adding the domain tail to the relevant manage_forward_zones and manage_reverse_zones in cobblers `/etc/cobbler/settings` file, generate the zone templates and place them in `/etc/cobbler/zone_templates` - you can use the original files in the folder, or there is `/etc/cobbler/zone.template` which you can also use as a template.
+* Add dns management for any supplementary LANS in `/etc/cobbler/settings` eg ib.mycluster.local and place file in zone_templates
 * Prepare the alces-hpc puppet environment
 ```
 mkdir -p /etc/puppet/environments/alceshpc/; cd /etc/puppet/environments/alceshpc/
