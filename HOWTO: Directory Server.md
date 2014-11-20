@@ -35,8 +35,6 @@ cobbler sync
 * Ensure the hostname for machine is resolvable by the external dns, or add an entry to your hosts file, eg:
 
 ```
-echo "`facter ipaddress_eth0`     directory1.prv.stevescluster.alces-software.com" >> /etc/hosts
-
 hostname -f
 # directory1.prv.stevescluster.alces-software.com
 ```
