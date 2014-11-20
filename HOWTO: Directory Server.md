@@ -45,7 +45,7 @@ hostname -f
 ```
 DOMAIN=prv.mycluster.alces-software.com
 REALM=PRV.MYCLUSTER.ALCES-SOFTWARE.COM
-PASSWORD='A1ce$$0ftware'
+PASSWORD='PAssW0rd'
 
 yum -y update
 yum -y install ipa-server bind bind-dyndb-ldap
