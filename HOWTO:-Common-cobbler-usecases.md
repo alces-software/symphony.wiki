@@ -10,7 +10,7 @@ NAME=test1
 IPTAIL=0.10
 MAC='00:00:00:00:00:00'
 cobbler system add --name $NAME --hostname $NAME.$DOMAIN --profile $PROFILE --name-servers-search $DOMAIN --name-servers=10.78.254.1
-cobbler system edit --name $NAME --interface eth1 --dns-name=$NAME.mgt.symphony.local --ip-address=10.78.$IPTAIL --mac='$MAC'
+cobbler system edit --name $NAME --interface eth1 --dns-name=$NAME.mgt.symphony.local --ip-address=10.78.$IPTAIL --mac="$MAC"
 cobbler system edit --name $NAME --interface eth0 --dns-name=$NAME.$DOMAIN --ip-address=10.10.$IPTAIL --netmask=255.255.0.0 --static=true
 ```
 * VM Typical edit
