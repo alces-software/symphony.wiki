@@ -1,0 +1,27 @@
+# Common Cobbler Use-Cases
+
+## System Creation
+
+* Basic Machine with two interfaces
+```
+DOMAIN=prv.mycluster.alces-software.com
+PROFILE=CentOS6
+NAME=test1
+IPTAIL=0.10
+MAC='00:00:00:00:00:00'
+cobbler system add --name $NAME --hostname $NAME.$DOMAIN --profile $PROFILE --name-servers-search $DOMAIN --name-servers=10.78.254.1
+cobbler system edit --name $NAME --interface eth1 --dns-name=$NAME.mgt.symphony.local --ip-address=10.78.$IPTAIL --mac='$MAC'
+cobbler system edit --name $NAME --interface eth0 --dns-name=$NAME.$DOMAIN --ip-address=10.10.$IPTAIL --netmask=255.255.0.0 --static=true
+```
+* VM Typical edit
+```
+NAME=test1
+cobbler system edit --name $NAME --netboot=1 --in-place --ksmeta="disklayout='default-tiny' disk1='vda' serial='ttyS0,115200n8'"
+```
+* Use Local IDM server for DNS management
+```
+NAME=test1
+IDM=10.10.0.1
+DOMAIN=prv.mycluster.alces-software.com
+cobbler system edit --name $NAME --name-servers-search "$DOMAIN mgt.symphony.local" --name-servers=$IDM
+```
