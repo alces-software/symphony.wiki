@@ -20,6 +20,7 @@ Overview:
 ##General Howtos:
 
 * [[Symphony kickstarts & Cobbler|HOWTO:-Customise-the-default-symphony-kickstarts-with-ksmeta]]
+* [[Cobbler Recipes|HOWTO:-Common-cobbler-usecases]]
 * [[Import Redhat channels to pulp|HOWTO:-Pulp-import-Redhat-channels]]
 
 ##Content Howtos
