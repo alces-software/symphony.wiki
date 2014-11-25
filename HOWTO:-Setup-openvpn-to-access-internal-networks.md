@@ -2,7 +2,7 @@
 
 ## Server
 
-*Install Repos and Packages Required
+* Install Repos and Packages Required
 ```
 yum -y --enablerepo=epel install openvpn easy-rsa facter
 ```
@@ -31,7 +31,7 @@ source ./vars
 ./build-dh
 ```
 
-### Configure Public VPN
+* Configure Public VPN
 ```
 VPN_NETWORK=10.90.0.0
 VPN_NETMASK=255.255.255.0
@@ -64,7 +64,7 @@ username-as-common-name
 plugin /usr/lib64/openvpn/plugins/openvpn-plugin-auth-pam.so openvpn-manage
 EOF
 
-cat << EOF > /etc/openvpn/manage.client.conf
+cat << EOF > /etc/openvpn/public.client.conf
 client
 dev tun
 proto tcp
@@ -80,22 +80,28 @@ comp-lzo
 verb 3
 EOF
 
-cat << EOF > /etc/openvpn/manage.users
-admin
+cat << EOF > /etc/openvpn/public.users
+vpn
 EOF
 
 #Only allow specific users
-sed -e "/^account    required     pam_nologin.so$/iauth       required     pam_listfile.so onerr=fail item=group sense=allow file=/etc/openvpn/manage.users" /etc/pam.d/login  > /etc/pam.d/openvpn-manage
+sed -e "/^account    required     pam_nologin.so$/iauth       required     pam_listfile.so onerr=fail item=group sense=allow file=/etc/openvpn/public.users" /etc/pam.d/login  > /etc/pam.d/openvpn-public
 
-systemctl enable openvpn@manage.service
-systemctl start openvpn@manage.service
+systemctl enable openvpn@public.service
+systemctl start openvpn@public.service
 
-#Create management vpn user
-useradd admin
-passwd admin
+#Create vpn user
+useradd vpn
+passwd vpn
+```
 
+* Open Firewall
+```
+#Add tun0 to trusted interfaces EG:
 firewall-cmd --zone trusted --add-interface tun0 --permanent
+#Allow incoming 1194 on external network EG:
 firewall-cmd --add-port 1194/tcp --zone external --permanent
+
 firewall-cmd --reload
 ```
 
