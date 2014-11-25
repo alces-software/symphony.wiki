@@ -22,6 +22,7 @@ Overview:
 * [[Symphony kickstarts & Cobbler|HOWTO:-Customise-the-default-symphony-kickstarts-with-ksmeta]]
 * [[Cobbler Recipes|HOWTO:-Common-cobbler-usecases]]
 * [[Import Redhat channels to pulp|HOWTO:-Pulp-import-Redhat-channels]]
+* [[OpenVPN Internal Networks|HOWTO:-Setup-openvpn-to-access-internal-networks]]
 
 ##Content Howtos
 
