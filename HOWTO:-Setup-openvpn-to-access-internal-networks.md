@@ -61,7 +61,7 @@ log-append  /var/log/openvpn.log
 verb 3
 client-cert-not-required
 username-as-common-name
-plugin /usr/lib64/openvpn/plugins/openvpn-plugin-auth-pam.so openvpn-manage
+plugin /usr/lib64/openvpn/plugins/openvpn-plugin-auth-pam.so openvpn-public
 EOF
 
 cat << EOF > /etc/openvpn/public.client.conf
