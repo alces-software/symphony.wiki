@@ -97,8 +97,24 @@ passwd vpn
 
 * Open Firewall
 ```
+systemctl enable firewalld
+systemctl start firewalld
+
 #Add tun0 to trusted interfaces EG:
 firewall-cmd --zone trusted --add-interface tun0 --permanent
+
+#Trust other internal networks EG:
+firewall-cmd --new-zone private --permanent
+firewall-cmd --set-target ACCEPT --zone private --permanent
+firewall-cmd --zone private --add-interface eth0 --permanent
+firewall-cmd --zone trusted --add-interface eth1 --permanent
+
+#Masquerade for internal network EG:
+firewall-cmd --zone=private --add-masquerade --permanent
+
+#Block external interface
+firewall-cmd --zone external --add-interface eth2 --permanent
+
 #Allow incoming 1194 on external network EG:
 firewall-cmd --add-port 1194/tcp --zone external --permanent
 
