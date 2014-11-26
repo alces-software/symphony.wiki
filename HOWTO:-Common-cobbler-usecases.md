@@ -13,6 +13,13 @@ cobbler system add --name $NAME --hostname $NAME.$DOMAIN --profile $PROFILE --na
 cobbler system edit --name $NAME --interface eth1 --dns-name=$NAME.mgt.symphony.local --ip-address=10.78.$IPTAIL --mac="$MAC"
 cobbler system edit --name $NAME --interface eth0 --dns-name=$NAME.$DOMAIN --ip-address=10.10.$IPTAIL --netmask=255.255.0.0 --static=true
 ```
+* Add External Interface
+```
+NAME=test1
+DOMAIN=dmz.alces-software.com
+IPTAIL=99.10
+cobbler system edit --name $NAME --interface eth2 --dns-name=$NAME.$DOMAIN --ip-address=10.101.$IPTAIL --netmask=255.255.0.0 --static=true
+```
 * VM Typical edit
 ```
 NAME=test1
