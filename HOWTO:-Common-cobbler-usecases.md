@@ -2,7 +2,7 @@
 
 ## System Creation
 
-* Basic Machine with two interfaces
+* Basic Machine with two interfaces (eth0=private eth1=management)
 ```
 DOMAIN=prv.mycluster.alces-software.com
 PROFILE=CentOS6
