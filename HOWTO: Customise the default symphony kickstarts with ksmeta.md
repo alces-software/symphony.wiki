@@ -29,3 +29,7 @@ The default cobbler kickstarts provided with symphony support multiple kickstart
  - By default this will be left blank allowing the system to console to the primary console only
  - Typical Values for 'serial'
     - serial=ttyS0,115200n8 (com1 115200 8n1)
+
+* skip_puppet
+ - Setting this to any value will skip the automatic puppet run on the symphony environment (but will still configure puppet itself)
+
