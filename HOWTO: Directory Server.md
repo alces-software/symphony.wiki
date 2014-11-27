@@ -110,6 +110,17 @@ ipa pwpolicy-mod --maxlife=999
 ipa user-add alces-cluster --first Alces --last Software --random
 ```
 
+## Enrollment
+```
+yum -y -e0 install ipa-client ipa-admintools
+PASSWORD="PAssW0rd"
+if ! ( grep -q 10.10.0.1 /etc/resolv.conf ); then
+  sed "s/^nameserver.*$/nameserver 10.10.0.1/g" /etc/resolv.conf
+fi
+ipa-client-install --no-ntp --mkhomedir --ssh-trust-dns --force-join
+```
+## Auto enrollment
+
 * Add Headnode host to Ipa server
 
 ```
