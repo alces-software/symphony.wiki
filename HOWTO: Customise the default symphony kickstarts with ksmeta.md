@@ -53,3 +53,12 @@ ipa host-mod --password test123
  - ipa_realm= ipa realm
  - ipa_server= ipa server ip (on ipa_domain)
  - ipa_password= ipa host one-time password
+
+* IPMI/BMC
+ - ipmiset=true
+ - ipminetmask=255.255.0.0
+ - ipmigateway=10.78.254.1
+ - Also configure the power options for the cobbler system, eg:
+```
+--power-type=ipmilan --power-address=10.78.1.11 --power-user=admin --power-pass='BiGlynt5' 
+```
