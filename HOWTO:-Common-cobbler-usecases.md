@@ -45,5 +45,5 @@ IPMIUSER=admin
 IPMIPASSWORD=password
 cobbler system edit --name $NAME --power-type=ipmilan --power-address=10.78.$IPTAIL --power-user=$IPMIUSER --power-pass="$IPMIPASSWORD" 
 cobbler system edit --name $NAME --interface bmc --dns-name=$NAME.bmc.mgt.symphony.local --ip-address=10.78.$IPTAIL
-cobbler system edit --name $NAME --in-place --ksmeta "ipmiset=true ipminetmask='255.255.0.0' ipmigateway='10.78.254.1'"
+cobbler system edit --name $NAME --in-place --ksmeta "ipmiset=true ipminetmask='255.255.0.0' ipmigateway='10.78.254.1' ipmilanchannel=1 ipmiuserid=2"
 ```
