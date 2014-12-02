@@ -38,17 +38,17 @@ The default cobbler kickstarts provided with symphony support multiple kickstart
 
 * IPA client enrollment
  - Before setting these ksmeta parameters, be sure to add the host on your ipa master, eg:
-```
+ ```
 kinit admin
 ipa host-add <hostname> --password test123
-```
+ ```
  - If the host has already been created and on each rebuild of the host you will need to scrub ipa's records and reset the one-time password, eg:
-```
+ ```
 kinit admin
 ipa host-disable <hostname>
 ipa host-enable <hostname>
 ipa host-mod --password test123
-```
+ ```
  - ipa_domain=<ipa domain>
  - ipa_realm=<ipa realm>
  - ipa_server=<ipa server ip (on ipa_domain)>
