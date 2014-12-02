@@ -49,7 +49,7 @@ ipa host-disable <hostname>
 ipa host-enable <hostname>
 ipa host-mod --password test123
  ```
- - ipa_domain=<ipa domain>
- - ipa_realm=<ipa realm>
- - ipa_server=<ipa server ip (on ipa_domain)>
- - ipa_password=<ipa host one-time password>
+ - ipa_domain= ipa domain
+ - ipa_realm= ipa realm
+ - ipa_server= ipa server ip (on ipa_domain)
+ - ipa_password= ipa host one-time password
