@@ -33,3 +33,5 @@ The default cobbler kickstarts provided with symphony support multiple kickstart
 * skip_puppet
  - Setting this to any value will skip the automatic puppet run on the symphony environment (but will still configure puppet itself)
 
+* skip_network
+ - Don't make any attempts to configure networking (by default anaconda will always attempt to configure the primary build interface)
