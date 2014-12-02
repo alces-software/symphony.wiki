@@ -25,6 +25,11 @@ cobbler system edit --name $NAME --interface eth2 --dns-name=$NAME.$DOMAIN --ip-
 NAME=test1
 cobbler system edit --name $NAME --netboot=1 --in-place --ksmeta="disklayout='default-tiny' disk1='vda' serial='ttyS0,115200n8'"
 ```
+* Baremetal Typical edit
+```
+NAME=test1
+cobbler system edit --name $NAME --netboot=1 --in-place --ksmeta="disklayout='default' disk1='sda' serial='ttyS1,115200n8'"
+```
 * Use Local IDM server for DNS management
 ```
 NAME=test1
