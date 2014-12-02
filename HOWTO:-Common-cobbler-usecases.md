@@ -32,3 +32,13 @@ IDM=10.10.0.1
 DOMAIN=prv.mycluster.alces-software.com
 cobbler system edit --name $NAME --name-servers-search "$DOMAIN mgt.symphony.local" --name-servers=$IDM
 ```
+** Add IPMI
+```
+NAME=test1
+IPTAIL=0.10
+IPMIUSER=admin
+IPMIPASSWORD=password
+cobbler system edit --name $NAME --power-type=ipmilan --power-address=10.78.$IPTAIL --power-user=$IPMIUSER --power-pass="$IPMIPASSWORD" 
+cobbler system edit --name $NAME --interface bmc --dns-name=$NAME.bmc.mgt.symphony.local --ip-address=10.78.$IPTAIL
+cobbler system edit --name $NAME --in-place --ksmeta "ipmiset=true ipminetmask='255.255.0.0' ipmigateway='10.78.254.1'
+```
