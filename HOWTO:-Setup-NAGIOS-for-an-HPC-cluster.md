@@ -10,7 +10,7 @@ This guide will walk through the basic steps of setting up Nagios on a RHEL6 bas
 
 ## Configuring Nagios
 
-* Check that you can login to the Nagios web GUI - the default username is **nagiosadmin**. You should see a basic configuration already in place, with just the trio machines configured. 
+* Check that you can login to the Nagios web GUI - the default username & password is **nagiosadmin**. You should see a basic configuration already in place, with just the trio machines configured. 
 * Add the machines in your cluster to the `/etc/nagios/objects/cluster.cfg` file; remember to also add any VM instances that you're using, e.g.
      
 >    define host{  
