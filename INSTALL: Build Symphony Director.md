@@ -239,12 +239,12 @@ systemctl restart rsyslog
 
 ### Puppet
 
-* Install Puppet
+* Install Puppet and Passenger - Press enter to confirm all defaults during the passenger install, don't make any manual edits.
+
 ```
 yum -y --config http://repo.alces-software.com/configs/centos/7/yum.conf --enablerepo=epel --enablerepo=puppet-deps --enablerepo=puppet-base install puppet puppet-server hiera httpd httpd-devel mod_ssl ruby-devel rubygems gcc gcc-c++ libcurl-devel openssl-devel zlib-devel
 gem install rack passenger
 passenger-install-apache2-module
-#press enter to confirm all defaults during the passenger install, don't make any of the manual edits it asks for
 ```
 
 * Configure Puppet
