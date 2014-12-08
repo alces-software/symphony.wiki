@@ -381,8 +381,9 @@ yum -y --config http://repo.alces-software.com/configs/centos/7/yum.conf --enabl
 
 * Modify Configuration
 ```
-#Set default password
+#Set default password - password needs to be entered.
 PASS=`openssl passwd -1` ; sed -i /etc/cobbler/settings -e "s|^default_password_crypted.*|default_password_crypted: \"$PASS\"|g"
+
 #Set master ip
 IP=`hostname -i`; sed -i /etc/cobbler/settings -e "s/^server:.*/server: $IP/g"
 IP=`hostname -i`; sed -i /etc/cobbler/settings -e "s/^next_server:.*/next_server: $IP/g"
