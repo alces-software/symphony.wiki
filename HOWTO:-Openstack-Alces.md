@@ -1,7 +1,8 @@
-= Install Alces Reference Openstack (Manual)
+# Install Alces Reference Openstack (Manual)
 
-Openstack for symphony (manual)
+## Openstack for symphony (manual)
 
+```
 Firewall: [controller1]
 systemctl enable firewalld
 systemctl start firewalld
@@ -525,3 +526,4 @@ service openvswitch start
 chkconfig openvswitch on
 service neutron-openvswitch-agent start
 chkconfig neutron-openvswitch-agent on
+```
