@@ -457,7 +457,7 @@ quit
 keystone service-create --name compute \
         --type compute \
         --description "OpenStack Compute Service"
-.
+
 
 systemctl enable openstack-nova-api
 systemctl start openstack-nova-api
