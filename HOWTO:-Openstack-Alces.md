@@ -102,13 +102,13 @@ EOF
 systemctl stop iptables; systemctl start iptables
 
 NGINX [controller1]
-(TODO - SSL)
 yum -y install nginx
 firewall-cmd --add-port 8080/tcp --zone external --permanent
 firewall-cmd --reload
 COPY_WITH_MOD /etc/nginx/nginx.conf
 systemctl enable nginx
 systemctl start nginx
+firewall-cmd --add-service https --zone external --permanent
 
 MySQL [controller1]
 (TODO - SSL)
@@ -464,7 +464,11 @@ quit
 keystone service-create --name compute \
         --type compute \
         --description "OpenStack Compute Service"
-
+keystone endpoint-create \
+  --service compute \
+  --publicurl https://openstack1.alces-software.com:8080/nova/v2/%\(tenant_id\)s \
+  --internalurl http://10.10.2.1:8774/nova/v2/%\(tenant_id\)s \
+  --adminurl http://10.10.2.1:8774/nova/v2/%\(tenant_id\)s
 
 systemctl enable openstack-nova-api
 systemctl start openstack-nova-api
