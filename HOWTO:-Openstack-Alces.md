@@ -324,22 +324,29 @@ FLUSH PRIVILEGES;
 quit
 
 #After neutron1 config
-
+export OS_TENANT_NAME=admin
 neutron net-create public -- --router:external=true \
   --provider:network_type=flat \
   --provider:physical_network=physnet3
-neutron subnet-create --disable-dhcp public 10.200.0.0/16 --allocation-pool start=10.200.100.1,end=10.200.100.254 —gateway=10.200.0.1 --shared=true
-neutron router-create public
-neutron router-gateway-set public public
+neutron subnet-create public 10.200.0.0/16 --disable-dhcp --allocation-pool start=10.200.100.1,end=10.200.100.254 --gateway=10.200.0.1 --dns=10.200.0.1
 
-#HPC network for HPC project
-TENANT=
-neutron net-create hpc -- --router:external=true \
+export OS_TENANT_NAME=primary
+neutron net-create internal
+neutron subnet-create internal 192.168.150.0/24 --enable-dhcp --allocation-pool start=192.168.150.2,end=192.168.150.254 --name internal --dns 10.200.0.1
+neutron router-create internal2external
+neutron router-gateway-set internal2external public
+neutron router-interface-add internal2external internal
+
+export OS_TENANT_NAME=hpc
+neutron net-create hpc -- \
   --provider:network_type=flat \
-  --provider:physical_network=physnet4 --tenant_id=$TENANT
-neutron subnet-create --disable-dhcp hpc 10.10.0.0/16 --allocation-pool start=10.10.100.1,end=10.10.100.254 --gateway 10.10.0.11 --tenant_id=$TENANT
-neutron router-create hpc --tenant_id=$TENANT
-neutron router-gateway-set hpc hpc --tenant_id=$TENANT
+  --provider:physical_network=physnet4
+neutron subnet-create --enable-dhcp hpc 10.10.0.0/16 --allocation-pool start=10.10.100.1,end=10.10.100.254 --gateway 10.10.0.11 --dns=10.10.0.11 --host-route destination=169.254.169.254/32,nexthop=10.10.100.0 --name hpc
+neutron router-create hpc
+neutron port-create --fixed-ip subnet=hpc,ip_address=10.10.100.0 --name hpcrouter hpc
+neutron router-interface-add hpc port=hpcrouter
+
+
 ovs-vsctl add-port br-hpc vi0 -- set Interface vi0 type=internal
 
 
