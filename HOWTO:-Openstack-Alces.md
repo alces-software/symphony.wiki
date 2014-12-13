@@ -569,6 +569,9 @@ keystone endpoint-create \
   --internalurl http://10.10.2.1:8000/v1 \
   --adminurl http://10.10.2.1:8000/v1
 
+keystone role-create --name heat_stack_user
+keystone role-create --name heat_stack_owner
+
 su -s /bin/sh -c "heat-manage db_sync" heat
 
 systemctl enable openstack-heat-api.service openstack-heat-api-cfn.service \
