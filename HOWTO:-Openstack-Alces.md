@@ -537,4 +537,42 @@ service openvswitch start
 chkconfig openvswitch on
 service neutron-openvswitch-agent start
 chkconfig neutron-openvswitch-agent on
+
+
+HEAT [controller]
+
+yum -y install openstack-heat-api openstack-heat-api-cfn openstack-heat-engine \
+  python-heatclient
+
+firewall-cmd --add-port 8000/tcp --zone private --permanent
+firewall-cmd --add-port 8004/tcp --zone private --permanent
+firewall-cmd --reload
+
+mysql -u root -p
+CREATE DATABASE heat;
+GRANT ALL PRIVILEGES ON heat.* TO 'heat'@'localhost' \
+  IDENTIFIED BY 'A1cesS0ftware';
+GRANT ALL PRIVILEGES ON heat.* TO 'heat'@'%' \
+  IDENTIFIED BY 'A1cesS0ftware';
+keystone service-create --name heat --type orchestration \
+  --description "Orchestration"
+keystone service-create --name heat-cfn --type cloudformation \
+  --description "Orchestration"
+keystone endpoint-create \
+  --service heat \
+  --publicurl https://openstack1.alces-software.com:8080/heat/v1/%\(tenant_id\)s \
+  --internalurl http://10.10.2.1:8004/v1/%\(tenant_id\)s \
+  --adminurl http://10.10.2.1:8004/v1/%\(tenant_id\)s
+keystone endpoint-create \
+  --service heat-cfn \
+  --publicurl https://openstack1.alces-software.com:8000/heatcfn/v1 \
+  --internalurl http://10.10.2.1:8000/v1 \
+  --adminurl http://10.10.2.1:8000/v1
+
+su -s /bin/sh -c "heat-manage db_sync" heat
+
+systemctl enable openstack-heat-api.service openstack-heat-api-cfn.service \
+  openstack-heat-engine.service
+systemctl start openstack-heat-api.service openstack-heat-api-cfn.service \
+  openstack-heat-engine.service
 ```
