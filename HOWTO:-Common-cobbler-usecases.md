@@ -42,7 +42,7 @@ cobbler system edit --name $NAME --name-servers-search "$DOMAIN mgt.symphony.loc
 NAME=nova1
 DOMAIN=prv.mycluster.alces-software.com
 REALM="PRV.MYCLUSTER.ALCES-SOFTWARE.COM"
-IDM=10.10.0.1
+IDM=directory1.$DOMAIN
 IPAPASSWORD=moose
 cobbler system edit --name $NAME --in-place --ksmeta="ipa_domain=$DOMAIN ipa_realm=$REALM ipa_server=$IDM ipa_password=$IPAPASSWORD"
 ```
