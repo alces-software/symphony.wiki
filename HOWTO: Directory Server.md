@@ -49,7 +49,7 @@ PASSWORD='PAssW0rd'
 
 yum -y update
 yum -y install ipa-server bind bind-dyndb-ldap
-ipa-server-install -a '$PASSWORD' --hostname directory1.$DOMAIN  -r "$REALM" -p '$PASSWORD' -n "$DOMAIN" --no-ntp  --setup-dns --forwarder='10.78.254.1' --reverse-zone='10.10.in-addr.arpa.' --ssh-trust-dns --unattended
+ipa-server-install -a "$PASSWORD" --hostname directory1.$DOMAIN  -r "$REALM" -p "$PASSWORD" -n "$DOMAIN" --no-ntp  --setup-dns --forwarder='10.78.254.1' --reverse-zone='10.10.in-addr.arpa.' --ssh-trust-dns --unattended
 ```
 
 * Setup Firewall
@@ -127,7 +127,7 @@ ipa-client-install --no-ntp --mkhomedir --ssh-trust-dns --force-join
 DOMAIN=`hostname -d`
 PASSWORD="PAssW0rd"
 ipa host-add headnode1.$DOMAIN --password="$PASSWORD" --ip-address 10.10.0.11
-ipa dnsrecord-add prv.cfdhpc.cluster headnode --cname-hostname headnode1
+ipa dnsrecord-add $DOMAIN headnode --cname-hostname headnode1
 ```
 
 * Sign up client
