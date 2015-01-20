@@ -78,9 +78,9 @@ service qmaster.alces-gridscheduler start
 
 * Install the symphony client tools
 ```
-curl http://download.alces-software.com/symphony/bootstrap | /bin/bash
-su -
-alces facility install stack
+curl -L "https://raw.githubusercontent.com/alces-software/clusterware/master/scripts/bootstrap" | /bin/bash
+bash -l
+alces facility install stack https://github.com/alces-software/clusterware-stack
 ```
 
 * Configure a /etc/genders file
@@ -89,10 +89,10 @@ alces facility install stack
 ```
 DOMAIN=prv.mycluster.alces-software.com
 IBDOMAIN=ib.mycluster.alces-software.com
-PROFILE=CentOS6.5
+PROFILE=CentOS6
 HOSTNAME=node01
 IPMGT=10.78.0.101
-IPBMC=10.78.1.101
+IPBMC=10.11.0.101
 IPPRV=10.10.0.101
 IPIB=10.12.0.101
 
@@ -107,7 +107,7 @@ cobbler system edit --name $HOSTNAME --name-servers=10.10.0.1 --name-servers-sea
 # bmc
 cobbler system edit --name $HOSTNAME --power-type=ipmilan --power-address=$IPBMC --power-user=admin --power-pass='BiGlynt5' 
 cobbler system edit --name $HOSTNAME --interface bmc --dns-name=$HOSTNAME.bmc.mgt.symphony.local --ip-address=$IPBMC
-cobbler system edit --name $HOSTNAME --in-place --ksmeta "ipmiset=true ipminetmask='255.255.0.0' ipmigateway='10.78.254.1'"
+cobbler system edit --name $HOSTNAME --in-place --ksmeta "ipmiset=true ipminetmask='255.255.0.0' ipmigateway='10.11.0.1'"
 
 # infiniband adapter?
 cobbler system edit --name $HOSTNAME --interface ib0 --dns-name=$HOSTNAME.$IBDOMAIN --ip-address=$IPIB --netmask=255.255.0.0 --static=true
