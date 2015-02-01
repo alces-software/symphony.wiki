@@ -17,7 +17,7 @@
 
 * Prepare VMs, in this example we use standard vm containers with 2 virtual interfaces (eth0,eth1)
 
-### IPAnode
+### NIS node
 
 * Add the node to cobbler:
 ```
@@ -28,3 +28,48 @@ cobbler system edit --name directory1 --interface eth0 --dns-name=directory1.$DO
 cobbler system edit --name directory1 --netboot=1 --in-place --ksmeta="disklayout='default-tiny' disk1='vda' serial='ttyS0,115200n8'"
 cobbler sync
 ```
+
+* Install packages
+
+```
+yum install -y ypserv yp-tools
+```
+
+* Use shared home directory for newly created users by default
+```
+sed -e 's/^HOME.*$/HOME=\/users/g' -i  /etc/default/useradd
+mkdir -m 755 /users
+```
+
+* Configure yp
+```
+echo "domain cluster server 127.0.0.1" >> /etc/yp.conf
+nisdomainname cluster
+echo "NISDOMAIN=cluster" >> /etc/sysconfig/network
+PRVNETMASK='255.255.0.0'
+PRVNETWORK='10.10.0.0'
+cat << EOF > /var/yp/securenets
+host 127.0.0.1
+$PRVNETMASK $PRVNETWORK
+EOF
+#Enable shadow passwords
+sed -e 's/^all.*$/all:  passwd group hosts rpc services netid protocols mail shadow \\/g' -e 's/^MERGE_PASSWD.*$/MERGE_PASSWD=false/g' -i /var/yp/Makefile
+echo -e "shadow\t\tshadow.byname" >> /var/yp/nicknames
+systemctl enable ypserv
+systemctl enable yppasswdd
+systemctl start ypserv
+systemctl start yppasswdd
+```
+
+* Firewall
+```
+systemctl enable firewalld
+systemctl start firewalld
+echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth0
+echo 'ZONE=trusted' >> /etc/sysconfig/network-scripts/ifcfg-eth1
+firewall-cmd --new-zone private --permanent
+firewall-cmd --add-interface eth0 --zone trusted --permanent
+firewall-cmd --add-interface eth1 --zone private --permanent
+firewall-cmd --add-service ssh --zone private --permanent
+firewall-cmd --reload
+
