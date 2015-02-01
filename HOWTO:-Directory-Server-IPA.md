@@ -43,9 +43,10 @@ hostname -f
 
 * Install and configure the master services
 ```
-DOMAIN=prv.mycluster.alces-software.com
-REALM=PRV.MYCLUSTER.ALCES-SOFTWARE.COM
-PASSWORD='PAssW0rd'
+DOMAIN=`hostname -d`
+REALM=`hostname -d | sed -e 's/\(.*\)/\U\1/'`
+echo -n "New Password:" 
+read PASSWORD
 
 yum -y update
 yum -y install ipa-server bind bind-dyndb-ldap
