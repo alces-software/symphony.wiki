@@ -1,8 +1,21 @@
 # Configure Appliances
 
+## Initial tweaks to cloned image
+
+* Fix puppet (generate initial ssl certs)
+```
+service httpd stop; service puppetmaster start; sleep 20; service puppetmaster stop; service httpd start
+```
+
+* Regenerate keys + puppet config
+```
+/var/lib/symphony/director/bin/install_keys.sh
+/var/lib/symphony/puppet/bin/prepare_modules.sh
+```
+
 ## Install
 
-* Puppet run (on each appliance)
+* Configure site.yaml then Puppet run (on each appliance)
 ```
 puppet agent -t --environment=symphony
 ```
