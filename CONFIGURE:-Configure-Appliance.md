@@ -29,6 +29,8 @@ SYMPHONY REPO
 ```
 sudo -u apache pulp-manage-db
 service httpd restart
+service pulp_workers restart
+service pulp_resource_manager restart
 /var/lib/symphony/repo/bin/import_pulp.sh sl6
 ```
 
