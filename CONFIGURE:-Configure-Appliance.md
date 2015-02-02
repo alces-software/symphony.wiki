@@ -27,8 +27,9 @@ puppet agent -t --environment=symphony
 
 SYMPHONY REPO
 ```
-TODO
-/var/lib/symphony/repo/bin/import_repos
+sudo -u apache pulp-manage-db
+service httpd restart
+/var/lib/symphony/repo/bin/import_pulp.sh sl6
 ```
 
 ### Cobbler distro import
