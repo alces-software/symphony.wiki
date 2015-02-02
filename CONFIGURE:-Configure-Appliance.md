@@ -16,7 +16,7 @@ service httpd stop; service puppetmaster start; sleep 20; service puppetmaster s
 
 ## Install
 
-* Configure site.yaml then Puppet run (on each appliance)
+* Configure site.yaml then Puppet run (on each appliance - clean certs first)
 ```
 puppet agent -t --environment=symphony
 ```
