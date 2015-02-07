@@ -82,10 +82,8 @@ systemctl enable firewalld
 systemctl start firewalld
 echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth0
 echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth1
-echo 'ZONE=external' >> /etc/sysconfig/network-scripts/ifcfg-eth1
 firewall-cmd --new-zone private --permanent
 firewall-cmd --add-interface eth0 --zone private --permanent
-firewall-cmd --add-interface eth1 --zone private --permanent
 firewall-cmd --add-interface eth1 --zone private --permanent
 firewall-cmd --add-service ssh --zone private --permanent
 firewall-cmd --add-service http --zone private --permanent
