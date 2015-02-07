@@ -50,7 +50,7 @@ read PASSWORD
 
 yum -y update
 yum -y install ipa-server bind bind-dyndb-ldap
-ipa-server-install -a "$PASSWORD" --hostname directory1.$DOMAIN  -r "$REALM" -p "$PASSWORD" -n "$DOMAIN" --no-ntp  --setup-dns --forwarder='10.78.254.1' --reverse-zone='10.10.in-addr.arpa.' --ssh-trust-dns --unattended
+ipa-server-install -a "$PASSWORD" --hostname directory1.$DOMAIN  -r "$REALM" -p "$PASSWORD" -n "$DOMAIN" --no-ntp  --setup-dns --forwarder='10.78.254.1' --reverse-zone='10.110.in-addr.arpa.' --ssh-trust-dns --unattended
 ```
 
 * Setup Firewall
