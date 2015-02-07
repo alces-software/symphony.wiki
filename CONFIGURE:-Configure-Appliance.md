@@ -35,7 +35,13 @@ service pulp_resource_manager restart
 ```
 
 ### Cobbler distro import
-Create the cobbler references for the distro's you would like to use, For example
+
+  * Prepare cobbler templates
+```
+/var/lib/symphony/cobbler/bin/install_all.sh
+```
+
+* Create the cobbler references for the distro's you would like to use, For example
 
 SYMPHONY_DIRECTOR
   * Centos 6 from the Alces Repo server
