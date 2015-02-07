@@ -27,7 +27,7 @@
 DOMAIN=prv.mycluster.alces-software.com
 cobbler system add --name directory1 --hostname directory1.$DOMAIN --profile CentOS7 --name-servers-search $DOMAIN --name-servers=10.78.254.1
 cobbler system edit --name directory1 --interface eth1 --dns-name=directory1.mgt.symphony.local --ip-address=10.78.0.1 --mac='52:54:00:c4:a5:a9'
-cobbler system edit --name directory1 --interface eth0 --dns-name=directory1.$DOMAIN --ip-address=10.10.0.1 --netmask=255.255.0.0 --static=true
+cobbler system edit --name directory1 --interface eth0 --dns-name=directory1.$DOMAIN --ip-address=10.110.0.1 --netmask=255.255.0.0 --static=true
 cobbler system edit --name directory1 --netboot=1 --in-place --ksmeta="disklayout='default-tiny' disk1='vda' serial='ttyS0,115200n8'"
 cobbler sync
 ```
@@ -50,7 +50,7 @@ read PASSWORD
 
 yum -y update
 yum -y install ipa-server bind bind-dyndb-ldap
-ipa-server-install -a "$PASSWORD" --hostname directory1.$DOMAIN  -r "$REALM" -p "$PASSWORD" -n "$DOMAIN" --no-ntp  --setup-dns --forwarder='10.78.254.1' --reverse-zone='10.110.in-addr.arpa.' --ssh-trust-dns --unattended
+ipa-server-install -a "$PASSWORD" --hostname directory1.$DOMAIN  -r "$REALM" -p "$PASSWORD" -n "$DOMAIN" --no-ntp  --setup-dns --forwarder='10.78.254.1' --reverse-zone='110.10.in-addr.arpa.' --ssh-trust-dns --unattended
 ```
 
 * Setup Firewall
@@ -82,8 +82,10 @@ systemctl enable firewalld
 systemctl start firewalld
 echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth0
 echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth1
+echo 'ZONE=external' >> /etc/sysconfig/network-scripts/ifcfg-eth1
 firewall-cmd --new-zone private --permanent
 firewall-cmd --add-interface eth0 --zone private --permanent
+firewall-cmd --add-interface eth1 --zone private --permanent
 firewall-cmd --add-interface eth1 --zone private --permanent
 firewall-cmd --add-service ssh --zone private --permanent
 firewall-cmd --add-service http --zone private --permanent
@@ -115,8 +117,8 @@ ipa user-add alces-cluster --first Alces --last Software --random
 ```
 yum -y -e0 install ipa-client ipa-admintools
 PASSWORD="PAssW0rd"
-if ! ( grep -q 10.10.0.1 /etc/resolv.conf ); then
-  sed "s/^nameserver.*$/nameserver 10.10.0.1/g" /etc/resolv.conf
+if ! ( grep -q 10.110.0.2 /etc/resolv.conf ); then
+  sed "s/^nameserver.*$/nameserver 10.110.0.2/g" /etc/resolv.conf
 fi
 ipa-client-install --no-ntp --mkhomedir --ssh-trust-dns --force-join
 ```
@@ -127,7 +129,7 @@ ipa-client-install --no-ntp --mkhomedir --ssh-trust-dns --force-join
 ```
 DOMAIN=`hostname -d`
 PASSWORD="PAssW0rd"
-ipa host-add headnode1.$DOMAIN --password="$PASSWORD" --ip-address 10.10.0.11
+ipa host-add headnode1.$DOMAIN --password="$PASSWORD" --ip-address 10.110.0.11
 ipa dnsrecord-add $DOMAIN headnode --cname-hostname headnode1
 ```
 
@@ -136,8 +138,8 @@ ipa dnsrecord-add $DOMAIN headnode --cname-hostname headnode1
 ```
 yum -y -e0 install ipa-client ipa-admintools
 PASSWORD="PAssW0rd"
-if ! ( grep -q 10.10.0.1 /etc/resolv.conf ); then
-  sed "s/^nameserver.*$/nameserver 10.10.0.1/g" /etc/resolv.conf
+if ! ( grep -q 10.110.0.2 /etc/resolv.conf ); then
+  sed "s/^nameserver.*$/nameserver 10.10.0.2/g" /etc/resolv.conf
 fi
 ipa-client-install --no-ntp --mkhomedir -w "$PASSWORD" --unattended --ssh-trust-dns
 ```
