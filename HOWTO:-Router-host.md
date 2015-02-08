@@ -109,13 +109,16 @@ firewall-cmd --zone trusted --add-interface tun0 --permanent
 firewall-cmd --new-zone private --permanent
 firewall-cmd --set-target ACCEPT --zone private --permanent
 firewall-cmd --zone private --add-interface eth0 --permanent
-firewall-cmd --zone trusted --add-interface eth1 --permanent
+firewall-cmd --zone private --add-interface eth1 --permanent
+firewall-cmd --zone external --add-interface eth2 --permanent
+firewall-cmd --zone external --add-interface eth3 --permanent
+echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth0
+echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth1
+echo 'ZONE=external' >> /etc/sysconfig/network-scripts/ifcfg-eth2
+echo 'ZONE=external' >> /etc/sysconfig/network-scripts/ifcfg-eth3
 
 #Masquerade for internal network EG:
 firewall-cmd --zone=private --add-masquerade --permanent
-
-#Block external interface
-firewall-cmd --zone external --add-interface eth2 --permanent
 
 #Allow incoming 1194 on external network EG:
 firewall-cmd --add-port 1194/tcp --zone external --permanent
