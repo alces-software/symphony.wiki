@@ -52,6 +52,7 @@ dh /etc/openvpn/easyrsa/keys/dh2048.pem
 server $VPN_NETWORK $VPN_NETMASK
 ifconfig-pool-persist ipp.txt
 push "route $INTERNAL_NETWORK $INTERNAL_NETMASK"
+push "route 10.200.0.0 255.255.0.0"
 duplicate-cn
 keepalive 10 120
 comp-lzo
