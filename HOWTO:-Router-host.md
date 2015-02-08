@@ -1,6 +1,8 @@
-#Howto setup openvpn to access Internal Networks
+# Router setup
 
 ## Server
+
+#OpenVPN
 
 * Install Repos and Packages Required
 ```
