@@ -7,34 +7,17 @@ Firewall: [controller1]
 systemctl enable firewalld
 systemctl start firewalld
 echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth0
-echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth1
-echo 'ZONE=external' >>  /etc/sysconfig/network-scripts/ifcfg-eth2
-echo 'ZONE=external' >>  /etc/sysconfig/network-scripts/ifcfg-eth3
+echo 'ZONE=build' >> /etc/sysconfig/network-scripts/ifcfg-eth1
+echo 'ZONE=dmz' >>  /etc/sysconfig/network-scripts/ifcfg-eth2
 
 firewall-cmd --new-zone private --permanent
+firewall-cmd --new-zone build --permanent
 firewall-cmd --add-interface eth0 --zone private --permanent
-firewall-cmd --add-interface eth1 --zone private --permanent
-firewall-cmd --add-interface eth2 --zone external --permanent
-firewall-cmd --add-interface eth3 --zone external --permanent
+firewall-cmd --add-interface eth1 --zone build --permanent
+firewall-cmd --add-interface eth2 --zone dmz --permanent
 
 firewall-cmd --add-service ssh --zone private --permanent
-systemctl restart firewalld
-
-Firewall: [router1]
-systemctl enable firewalld
-systemctl start firewalld
-echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth0
-echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth1
-echo 'ZONE=external' >>  /etc/sysconfig/network-scripts/ifcfg-eth2
-echo 'ZONE=external' >>  /etc/sysconfig/network-scripts/ifcfg-eth3
-
-firewall-cmd --new-zone private --permanent
-firewall-cmd --add-interface eth0 --zone private --permanent
-firewall-cmd --add-interface eth1 --zone private --permanent
-firewall-cmd --add-interface eth2 --zone external --permanent
-firewall-cmd --add-interface eth3 --zone external --permanent
-
-firewall-cmd --add-service ssh --zone private --permanent
+firewall-cmd --add-service ssh --zone build --permanent
 systemctl restart firewalld
 
 Firewall: [storage1]
@@ -105,23 +88,28 @@ NGINX [controller1]
 yum -y install nginx
 firewall-cmd --add-port 8080/tcp --zone external --permanent
 firewall-cmd --reload
-COPY_WITH_MOD /etc/nginx/nginx.conf
+cp -pav /root/junoconfigs/etc/nginx/nginx.conf /etc/nginx/nginx.conf
+vim /etc/nginx/nginx.conf
+cp -pav /root/junoconfigs/controller/etc/certs /etc/.
 systemctl enable nginx
 systemctl start nginx
-firewall-cmd --add-service https --zone external --permanent
+firewall-cmd --add-service https --zone dmz --permanent
 
 MySQL [controller1]
-(TODO - SSL)
-yum install mariadb-galera-server
+yum install -y mariadb-galera-server
 systemctl start mariadb.service
 systemctl enable mariadb.service
-mysqladmin -u root password 'A1ce$$0ftware'
+mysqladmin -u root password
 firewall-cmd --add-service mysql --zone private --permanent
 firewall-cmd --reload
+mysql -u root -p
+GRANT ALL ON *.* TO 'openstack'@'%' IDENTIFIED BY 'A1cesS0ftware';
+GRANT ALL ON *.* TO 'openstack'@'localhost' IDENTIFIED BY 'A1cesS0ftware';
+FLUSH PRIVILEGES;
+quit
 
 RabbitMQ [controller1]
-(TODO - SSL)
-yum install rabbitmq-server
+yum install -y rabbitmq-server
 systemctl enable rabbitmq-server
 systemctl start rabbitmq-server
 firewall-cmd --add-port 5672/tcp --zone private --permanent
@@ -133,17 +121,13 @@ rabbitmqctl add_user openstackservices 'A1cesS0ftware'
 rabbitmqctl set_permissions openstackservices ".*" ".*" ".*"
 
 KeyStone [controller1]
-TODO - SSL
 #Install packages
 yum install -y openstack-keystone openstack-utils
 #Copy in configs
-COPY_WITH_MODS /etc/keystone/keystone.conf
-#Database setup
+cp -pav /root/junoconfigs/controller/etc/keystone/keystone.conf /etc/keystone/keystone.conf
+vim /etc/keystone/keystone.conf
 mysql -u root -p
 CREATE DATABASE keystone;
-GRANT ALL ON keystone.* TO 'keystone'@'%' IDENTIFIED BY 'A1cesS0ftware';
-GRANT ALL ON keystone.* TO 'keystone'@'localhost' IDENTIFIED BY 'A1cesS0ftware';
-FLUSH PRIVILEGES;
 quit
 #Configure service token
 export SERVICE_TOKEN=$(openssl rand -hex 10)
@@ -164,52 +148,44 @@ systemctl start openstack-keystone.service
 systemctl enable openstack-keystone.service
 #Configure Service endpoint
 export SERVICE_TOKEN=`cat ~/ks_admin_token`
-export SERVICE_ENDPOINT="http://controller1.prv.mycluster.alces-software.com:35357/v2.0"
+export SERVICE_ENDPOINT="http://`hostname -f`:35357/v2.0"
 keystone service-create --name=keystone --type=identity --description="Keystone Identity service"
 keystone endpoint-create \
         --service keystone \
-        --publicurl 'http://10.200.2.1:8080/keystone/v2.0/' \
-        --adminurl 'http://10.10.2.1:35357/v2.0' \
-        --internalurl 'http://10.10.2.1:5000/v2.0'
-#IPA integration
-kinit admin
-ipa group-add openstackusers --desc "Openstack authorized users"
-ipa user-add --first='Openstack' --last='Administrator' --password  stackadmin 
-ipa user-add --first=‘Openstack’ --last='HPCAdministrator’ --password  hpcadmin
-ipa user-add --first=‘Openstack’ --last='User' --password  alcesstack 
-ipa group-add-member openstackusers --users stackadmin
-ipa group-add-member openstackusers --users hpcadmin
-ipa group-add-member openstackusers --users alcesstack
+        --publicurl 'https://openstack1.alces-software.com:8080/keystone/v2.0/' \
+        --adminurl 'http://10.110.5.1:35357/v2.0' \
+        --internalurl 'http://10.110.5.1:5000/v2.0'
+
+keystone tenant-create --name admin --description "Admin Tenant"
+keystone user-create --name stackadmin --pass 'A1cesS0ftware'
 keystone role-create --name admin
 keystone role-create --name _member_
-keystone tenant-create --name admin
 keystone user-role-add --user stackadmin --role admin --tenant admin
-cat << EOF > ~/.keystonerc_stackadmin
+
+
+cat << EOF > ~/keystonerc_stackadmin
 export OS_USERNAME=stackadmin
 export OS_TENANT_NAME=admin
 export OS_PASSWORD='A1ce\$\$oftware'
 export OS_AUTH_URL=http://localhost:35357/v2.0/
-export PS1='[\u@\h \W(keystone_stackadmin)]\$ '
+export PS1="[$OS_USERNAME] $PS1"
 EOF
 keystone tenant-create --name services --description "Services Tenant"
-keystone tenant-create --name primary --description "Primary Tenant”
-keystone tenant-create —name hpc --description "HPC Tenant"
-keystone user-role-add --user hpc --role admin --tenant hpc
-keystone user-role-add --user alcesstack --role admin --tenant primary
+keystone tenant-create --name primary --description "Primary Tenant"
+keystone tenant-create --name hpc --description "HPC Tenant"
+keystone user-create --name hpcadmin --pass 'A1cesS0ftware'
+keystone user-role-add --user hpcadmin --role admin --tenant hpc
+keystone user-create --name alcesstack --pass 'A1cesS0ftware'
+keystone user-role-add --user alcesstack --role _member_ --tenant primary
 keystone user-role-add --user stackadmin --role admin --tenant primary
 
-ipa user-add --first='Openstack' --last='openstackservice' --password  openstackservices
-ipa group-add-member openstackusers --users openstackservices
+keystone user-create --name openstackservices --pass 'A1cesS0ftware'
 keystone user-role-add --user openstackservices --role admin --tenant services
-
-
 
 Glance [controller1]
 #Database
 mysql -u root -p
 CREATE DATABASE glance;
-GRANT ALL ON glance.* TO 'glance'@'%' IDENTIFIED BY 'A1cesS0ftware';
-GRANT ALL ON glance.* TO 'glance'@'localhost' IDENTIFIED BY 'A1cesS0ftware';
 FLUSH PRIVILEGES;
 quit
 keystone service-create --name glance \
@@ -217,20 +193,24 @@ keystone service-create --name glance \
         --description "Glance Image Service"
 keystone endpoint-create \
         --service glance \
-        --publicurl "http://10.200.2.1:8080/glance/" \
-        --adminurl "http://10.10.2.21:9292" \
-        --internalurl "http://10.10.2.21:9292"
+        --publicurl "https://openstack1.alces-software.com:8080/glance/" \
+        --adminurl "http://10.110.5.21:9292" \
+        --internalurl "http://10.110.5.21:9292"
 
 
 Glance [storage1]
 #Packages
 yum install -y openstack-glance
-COPY_WITH_MODS /etc/glance/glance-api.conf
-COPY_WITH_MODS /etc/glance/glance-registry.conf
+cp /root/junoconfigs/storage/etc/glance/glance-api.conf /etc/glance/glance-api.conf
+vim /etc/glance/glance-api.conf
+cp /root/junoconfigs/storage/etc/glance/glance-registry.conf /etc/glance/glance-registry.conf
+vim /etc/glance/glance-registry.conf
+chown root:glance /etc/glance/glance-registry.conf
+chown root:glance /etc/glance/glance-api.conf
 firewall-cmd --add-port 9292/tcp --zone private --permanent
 firewall-cmd --reload
 sudo -u glance glance-manage db_sync
-mkdir /var/lib/glance/images
+mkdir -p /var/lib/glance/images
 chown glance:glance /var/lib/glance/images/
 UUID=`uuidgen`
 cat << EOF > /var/lib/glance/images/store_metadata.json
