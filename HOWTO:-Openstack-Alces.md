@@ -238,9 +238,6 @@ Cinder [controller1]
 #Database
 mysql -u root -p
 CREATE DATABASE cinder;
-GRANT ALL ON cinder.* TO 'cinder'@'%' IDENTIFIED BY 'A1cesS0ftware';
-GRANT ALL ON cinder.* TO 'cinder'@'localhost' IDENTIFIED BY 'A1cesS0ftware';
-FLUSH PRIVILEGES;
 quit
 keystone service-create --name cinder \
         --type volume \
@@ -250,22 +247,32 @@ keystone service-create --name cinderv2 \
         --description "Cinder Volume Service"
 keystone endpoint-create \
         --service cinder \
-        --publicurl "http://10.200.2.1:8080/cinder/v1/\$(tenant_id)s" \
-        --adminurl "http://10.10.2.21:8776/v1/\$(tenant_id)s" \
-        --internalurl "http://10.10.2.21:8776/v1/\$(tenant_id)s"
+        --publicurl "https://openstack1.alces-software.com:8080/cinder/v1/\$(tenant_id)s" \
+        --adminurl "http://10.110.5.21:8776/v1/\$(tenant_id)s" \
+        --internalurl "http://10.110.5.21:8776/v1/\$(tenant_id)s"
 keystone endpoint-create \
         --service cinderv2 \
-        --publicurl "http://10.200.2.1:8080/cinder/v2/\$(tenant_id)s" \
-        --adminurl "http://10.10.2.21:8776/v2/\$(tenant_id)s" \
-        --internalurl "http://10.10.2.21:8776/v2/\$(tenant_id)s"
+        --publicurl "https://openstack1.alces-software.com:8080/cinder/v2/\$(tenant_id)s" \
+        --adminurl "http://10.110.5.21:8776/v2/\$(tenant_id)s" \
+        --internalurl "http://10.110.5.21:8776/v2/\$(tenant_id)s"
+
+
 cinder type-create LVM
 cinder type-key LVM set volume_backend_name=LVM_iSCSI
+
+cinder type-create NFS
+cinder type-key NFS set volume_backend_name=NFS
 
 
 Cinder [storage1]
 #Packages
 yum install -y openstack-cinder targetcli
-COPY_WITH_MOD /etc/cinder/cinder.conf
+cp /root/junoconfigs/storage/etc/cinder/cinder.conf /etc/cinder/cinder.conf
+vim /etc/cinder/cinder.conf
+cat << EOF > /etc/cinder/nfsshares
+10.10.2.21:/cinder
+EOF
+
 firewall-cmd --add-port 3260/tcp --zone private --permanent
 firewall-cmd --add-port 8776/tcp --zone private --permanent
 firewall-cmd --reload
@@ -292,15 +299,12 @@ keystone service-create --name neutron \
          --description "OpenStack Networking Service"
 keystone endpoint-create --service-id services \
          --service neutron \
-         --publicurl "http://10.200.2.1:8080/neutron" \
-         --adminurl "http://10.10.2.11:9696" \
-         --internalurl "http://10.10.2.11:9696"
+         --publicurl "https://openstack.alces-software.com:8080/neutron" \
+         --adminurl "http://10.110.5.11:9696" \
+         --internalurl "http://10.110.5.11:9696"
 #Database
 mysql -u root -p
 CREATE DATABASE neutron_ml2 character set utf8;
-GRANT ALL ON neutron_ml2.* TO 'neutron'@'%' IDENTIFIED BY 'A1cesS0ftware';
-GRANT ALL ON neutron_ml2.* TO 'neutron'@'localhost' IDENTIFIED BY 'A1cesS0ftware';
-FLUSH PRIVILEGES;
 quit
 
 #After neutron1 config
@@ -327,27 +331,38 @@ neutron port-create --fixed-ip subnet=hpc,ip_address=10.10.100.0 --name hpcroute
 neutron router-interface-add hpc port=hpcrouter
 
 
-ovs-vsctl add-port br-hpc vi0 -- set Interface vi0 type=internal
+#ovs-vsctl add-port br-hpc vi0 -- set Interface vi0 type=internal
 
 
 Neutron [ network1 ]
 #Packages
 yum install -y openstack-neutron openstack-neutron-openvswitch openstack-neutron-ml2
-COPY_WITH_MODS=/etc/neutron/neutron.conf
+cp /root/junoconfigs/network/etc/neutron/neutron.conf /etc/neutron/neutron.conf
+vim /etc/neutron/neutron.conf
+
 ln -s /etc/neutron/plugins/ml2/ml2_conf.ini /etc/neutron/plugin.ini
-COPY_WITH_MODS=/etc/neutron/plugins/ml2/ml2_conf.ini
+cp /root/junoconfigs/network/etc/neutron/plugins/ml2/ml2_conf.ini /etc/neutron/plugins/ml2/ml2_conf.ini
+vim /etc/neutron/plugins/ml2/ml2_conf.ini
+
 neutron-db-manage --config-file /usr/share/neutron/neutron-dist.conf    --config-file /etc/neutron/neutron.conf --config-file /etc/neutron/plugin.ini upgrade head
 systemctl enable neutron-server
 systemctl start neutron-server
-COPY_WITH_MODS=/etc/neutron/dhcp_agent.ini
-COPY /etc/neutron/dnsmasq_neutron.conf
+
+cp /root/junoconfigs/network/etc/neutron/dhcp_agent.ini /etc/neutron/dhcp_agent.ini
+vim /etc/neutron/dhcp_agent.ini
+cp /root/junoconfigs/network/etc/neutron/dnsmasq-neutron.conf /etc/neutron/dnsmasq-neutron.conf
+
 systemctl enable neutron-dhcp-agent
 systemctl start neutron-dhcp-agent
-COPY_WITH_MODS=/etc/neutron/metadata_agent.ini
+cp /root/junoconfigs/network/etc/neutron/metadata_agent.ini /etc/neutron/metadata_agent.ini
+vim /etc/neutron/metadata_agent.ini
+
 systemctl start neutron-metadata-agent 
 systemctl enable neutron-metadata-agent
 
-COPY_WITH_MODS=/etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
+cp /root/junoconfigs/network/etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini /etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
+vim /etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
+
 systemctl start openvswitch
 systemctl enable openvswitch
 ovs-vsctl add-br br-int
@@ -366,28 +381,30 @@ DEVICETYPE=ovs
 TYPE=OVSBridge
 ONBOOT=yes
 BOOTPROTO=none
+IPADDR=10.110.5.21
+NETMASK=255.255.0.0
 EOF
 
-cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-ex
-DEVICE=br-ex
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-dmz
+DEVICE=br-dmz
 DEVICETYPE=ovs
 TYPE=OVSBridge
 ONBOOT=yes
-BOOTPROTO=dhcp
+BOOTPROTO=none
 EOF
 
-cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth3
-DEVICE=eth3
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth2
+DEVICE=eth2
 ONBOOT=yes
 DEVICETYPE=ovs
 TYPE=OVSPort
-OVS_BRIDGE=br-ex
+OVS_BRIDGE=br-dmz
 BOOTPROTO=none
 HOTPLUG=no
 EOF
 
-cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth4
-DEVICE=eth4
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth3
+DEVICE=eth3
 ONBOOT=yes
 DEVICETYPE=ovs
 TYPE=OVSPort
@@ -396,17 +413,20 @@ BOOTPROTO=none
 HOTPLUG=no
 EOF
 
-
-ifup br-ex
+ifdown eth0
+ifdown eth3
+ifup eth3
+ifup eth2
+ifup br-dmz
 ifup br-hpc
 ifup br-int
-ifdown eth3
-ifdown eth4
-ifup eth3
-ifup eth4
 
-COPY_WITH_MODS=/etc/neutron/l3_agent.ini
-COPY /etc/neutron/fwaas_driver.ini
+
+cp /root/junoconfigs/network/etc/neutron/l3_agent.ini /etc/neutron/l3_agent.ini
+vim /etc/neutron/l3_agent.ini
+
+cp /root/junoconfigs/network/etc/neutron/fwaas_driver.ini /etc/neutron/fwaas_driver.ini
+vim /etc/neutron/fwaas_driver.ini
 
 systemctl enable neutron-l3-agent
 systemctl start neutron-l3-agent
@@ -426,6 +446,7 @@ firewall-cmd --add-port 6080/tcp --zone private --permanent
 firewall-cmd --add-port 6080/tcp --zone external --permanent
 firewall-cmd --reload
 #Config
+
 COPY_WITH_MODS /etc/nova/nova.conf
 COPY_WITH_MODS /etc/nova/api-paste.ini
 #Services
@@ -436,9 +457,6 @@ systemctl enable openstack-nova-novncproxy
 #Database
 mysql -u root -p
 CREATE DATABASE nova;
-GRANT ALL ON nova.* TO 'nova'@'%' IDENTIFIED BY 'A1cesS0ftware';
-GRANT ALL ON nova.* TO 'nova'@'localhost' IDENTIFIED BY 'A1cesS0ftware';
-FLUSH PRIVILEGES;
 quit
 #keystone
 keystone service-create --name compute \
