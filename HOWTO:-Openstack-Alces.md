@@ -450,6 +450,7 @@ yum install -y openstack-nova-api \
 firewall-cmd --add-port 6080/tcp --zone private --permanent
 firewall-cmd --add-port 6080/tcp --zone dmz --permanent
 firewall-cmd --add-port 8774/tcp --zone private --permanent
+firewall-cmd --add-port 8775/tcp --zone private --permanent
 firewall-cmd --reload
 #Config
 cp /root/junoconfigs/controller/etc/nova/nova.conf /etc/nova/nova.conf
