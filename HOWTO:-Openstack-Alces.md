@@ -448,6 +448,7 @@ yum install -y openstack-nova-api \
    python-cinderclient openstack-nova-cert
 #Firewall
 firewall-cmd --add-port 6080/tcp --zone private --permanent
+firewall-cmd --add-port 6080/tcp --zone dmz --permanent
 firewall-cmd --add-port 8774/tcp --zone private --permanent
 firewall-cmd --reload
 #Config
@@ -489,6 +490,9 @@ systemctl start openstack-nova-scheduler
 systemctl enable openstack-nova-conductor
 systemctl start openstack-nova-conductor
 
+chown apache:apache /etc/certs/apache_*
+chown nova:nova /etc/certs/nova_*
+chown nginx:nginx /etc/certs/nginx_*
 
 nova [nova1]
 
