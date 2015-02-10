@@ -299,7 +299,7 @@ keystone service-create --name neutron \
          --description "OpenStack Networking Service"
 keystone endpoint-create --service-id services \
          --service neutron \
-         --publicurl "https://openstack.alces-software.com:8080/neutron" \
+         --publicurl "https://openstack1.alces-software.com:8080/neutron" \
          --adminurl "http://10.110.5.11:9696" \
          --internalurl "http://10.110.5.11:9696"
 #Database
@@ -324,8 +324,8 @@ neutron router-interface-add internal2external internal
 export OS_TENANT_NAME=hpc
 neutron net-create hpc -- \
   --provider:network_type=flat \
-  --provider:physical_network=physnet4
-neutron subnet-create --enable-dhcp hpc 10.10.0.0/16 --allocation-pool start=10.10.100.1,end=10.10.100.254 --gateway 10.10.0.11 --dns=10.10.0.11 --host-route destination=169.254.169.254/32,nexthop=10.10.100.0 --name hpc
+  --provider:physical_network=physnet1
+neutron subnet-create --enable-dhcp hpc 10.110.0.0/16 --allocation-pool start=10.110.100.1,end=10.110.100.254 --gateway 10.110.0.10 --dns=10.110.0.10 --host-route destination=169.254.169.254/32,nexthop=10.10.100.0 --name hpc
 neutron router-create hpc
 neutron port-create --fixed-ip subnet=hpc,ip_address=10.10.100.0 --name hpcrouter hpc
 neutron router-interface-add hpc port=hpcrouter
@@ -381,8 +381,6 @@ DEVICETYPE=ovs
 TYPE=OVSBridge
 ONBOOT=yes
 BOOTPROTO=none
-IPADDR=10.110.5.21
-NETMASK=255.255.0.0
 EOF
 
 cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-dmz
@@ -421,6 +419,13 @@ ifup br-dmz
 ifup br-hpc
 ifup br-int
 
+cat << EOF >> /etc/sysctl.conf
+net.ipv4.ip_forward=1
+net.ipv4.conf.all.rp_filter=0
+net.ipv4.conf.default.rp_filter=0
+EOF
+
+sysctl -p
 
 cp /root/junoconfigs/network/etc/neutron/l3_agent.ini /etc/neutron/l3_agent.ini
 vim /etc/neutron/l3_agent.ini
@@ -443,12 +448,15 @@ yum install -y openstack-nova-api \
    python-cinderclient openstack-nova-cert
 #Firewall
 firewall-cmd --add-port 6080/tcp --zone private --permanent
-firewall-cmd --add-port 6080/tcp --zone external --permanent
+firewall-cmd --add-port 8774/tcp --zone private --permanent
 firewall-cmd --reload
 #Config
+cp /root/junoconfigs/controller/etc/nova/nova.conf /etc/nova/nova.conf
+vim /etc/nova/nova.conf
 
-COPY_WITH_MODS /etc/nova/nova.conf
-COPY_WITH_MODS /etc/nova/api-paste.ini
+cp /root/junoconfigs/controller/etc/nova/api-paste.ini /etc/nova/api-paste.ini
+vim /etc/nova/api-paste.ini
+
 #Services
 systemctl start openstack-nova-consoleauth
 systemctl enable openstack-nova-consoleauth
@@ -465,8 +473,8 @@ keystone service-create --name compute \
 keystone endpoint-create \
   --service compute \
   --publicurl https://openstack1.alces-software.com:8080/nova/v2/%\(tenant_id\)s \
-  --internalurl http://10.10.2.1:8774/nova/v2/%\(tenant_id\)s \
-  --adminurl http://10.10.2.1:8774/nova/v2/%\(tenant_id\)s
+  --internalurl http://10.110.5.1:8774/nova/v2/%\(tenant_id\)s \
+  --adminurl http://10.110.5.1:8774/nova/v2/%\(tenant_id\)s
 
 systemctl enable openstack-nova-api
 systemctl start openstack-nova-api
@@ -485,24 +493,24 @@ systemctl start openstack-nova-conductor
 nova [nova1]
 
 #Packages
-yum install openstack-nova-compute sysfsutils
+yum -y  install python-novaclient crudini openstack-utils openstack-neutron openvswitch openstack-neutron-openvswitch openstack-neutron-ml2 openstack-nova-compute sysfsutils
 
-COPY_WITH_MODS /etc/nova/nova.conf
-COPY_WITH_MODS /etc/neutron/neutron.conf
-COPY_WITH_MODS=/etc/neutron/plugins/ml2/ml2_conf.ini
-COPY_WITH_MODS=/etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
+cp /root/junoconfigs/nova/etc/nova/nova.conf /etc/nova/nova.conf
+vim /etc/nova/nova.conf
 
+cp /root/junoconfigs/nova/etc/neutron/neutron.conf /etc/neutron/neutron.conf
+vim /etc/neutron/neutron.conf
 
+cp /root/junoconfigs/nova/etc/neutron/plugins/ml2/ml2_conf.ini /etc/neutron/plugins/ml2/ml2_conf.ini
+vim /etc/neutron/plugins/ml2/ml2_conf.ini
 
-yum -y  install python-novaclient crudini openstack-utils openstack-neutron openvswitch openstack-neutron-openvswitch openstack-neutron-ml2 openstack-nova-compute 
+cp /root/junoconfigs/nova/etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini /etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
+vim /etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
 
-scp $NODE:/etc/hosts /etc/hosts
-scp $NODE:/etc/sysconfig/iptables /etc/sysconfig/iptables
-scp $NODE:/etc/nova/nova.conf /etc/nova/nova.conf
-scp $NODE:/etc/sysctl.conf /etc/sysctl.conf
-scp $NODE:/etc/neutron/neutron.conf /etc/neutron/neutron.conf
-scp $NODE:/etc/neutron/plugins/ml2/ml2_conf.ini /etc/neutron/plugins/ml2/ml2_conf.ini
-scp $NODE:/etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini /etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
+cat <<EOF >> /etc/sysctl.conf
+net.ipv4.conf.all.rp_filter=0
+net.ipv4.conf.default.rp_filter=0
+EOF
 
 cat > /etc/sysconfig/network-scripts/ifcfg-br-int << EOF
 DEVICE=br-int
@@ -518,14 +526,53 @@ sysctl -p
 ln -snf /etc/neutron/plugins/ml2/ml2_conf.ini /etc/neutron/plugin.ini
 
 sed -i -e "s/^local_ip=.*/local_ip=$IP/g" /etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
-
 sed -i -e "s/^my_ip=.*/my_ip=$IP/g" /etc/nova/nova.conf
-
 sed -i -e "s/^virt_type=.*/virt_type=kvm/g" /etc/nova/nova.conf
-
 sed -i -e “s/^vncserver_proxyclient_address=.*/vncserver_proxyclient_address=$IP/g” /etc/nova/nova.conf
 
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-hpc
+DEVICE=br-hpc
+DEVICETYPE=ovs
+TYPE=OVSBridge
+ONBOOT=yes
+BOOTPROTO=none
+EOF
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-dmz
+DEVICE=br-dmz
+DEVICETYPE=ovs
+TYPE=OVSBridge
+ONBOOT=yes
+BOOTPROTO=none
+EOF
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-em2.2
+DEVICE=em2.2
+VLAN=yes
+ONBOOT=yes
+DEVICETYPE=ovs
+TYPE=OVSPort
+OVS_BRIDGE=br-hpc
+BOOTPROTO=none
+HOTPLUG=no
+EOF
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-em2.4
+DEVICE=em2.4
+ONBOOT=yes
+VLAN=yes
+DEVICETYPE=ovs
+TYPE=OVSPort
+OVS_BRIDGE=br-dmz
+BOOTPROTO=none
+HOTPLUG=no
+EOF
+
 ifup br-int
+ifup br-hpc
+ifup br-dmz
+ifup em2.4
+ifup em2.2
 
 service openstack-nova-compute start
 service libvirtd start
@@ -535,6 +582,23 @@ service openvswitch start
 chkconfig openvswitch on
 service neutron-openvswitch-agent start
 chkconfig neutron-openvswitch-agent on
+
+HORIZON [controller1]
+
+#packages
+yum -y install openstack-dashboard httpd mod_wsgi memcached python-memcached mod_ssl
+
+cp /root/junoconfigs/controller/etc/openstack-dashboard/local_settings /etc/openstack-dashboard/local_settings
+vim /etc/openstack-dashboard/local_settings
+
+cp /root/junoconfigs/controller/etc/httpd/conf.d/ssl.conf /etc/httpd/conf.d/ssl.conf 
+
+cp /root/junoconfigs/controller/etc/httpd/conf.d/openstack-dashboard.conf /etc/httpd/conf.d/openstack-dashboard.conf 
+
+cp /root/junoconfigs/controller/etc/httpd/conf.d/redirect.conf /etc/httpd/conf.d/redirect.conf
+
+systemctl enable httpd.service memcached.service
+systemctl start httpd.service memcached.service
 
 
 HEAT [controller]
