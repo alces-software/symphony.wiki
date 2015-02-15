@@ -81,11 +81,13 @@ service iptables start
 systemctl enable firewalld
 systemctl start firewalld
 echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth0
-echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth1
+echo 'ZONE=build' >> /etc/sysconfig/network-scripts/ifcfg-eth1
+firewall-cmd --new-zone build --permanent
 firewall-cmd --new-zone private --permanent
 firewall-cmd --add-interface eth0 --zone private --permanent
-firewall-cmd --add-interface eth1 --zone private --permanent
+firewall-cmd --add-interface eth1 --zone build --permanent
 firewall-cmd --add-service ssh --zone private --permanent
+firewall-cmd --add-service ssh --zone build --permanent
 firewall-cmd --add-service http --zone private --permanent
 firewall-cmd --add-service https --zone private --permanent
 firewall-cmd --add-service ldap --zone private --permanent
