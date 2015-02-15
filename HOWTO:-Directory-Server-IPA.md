@@ -119,10 +119,33 @@ ipa config-mod --defaultshell /bin/bash
 ipa config-mod --homedirectory /users
 ipa config-mod --emaildomain=alces-software.com
 ipa group-add ClusterUsers --desc="Generic Cluster Users"
+ipa group-add AdminUsers --desc="Admin Cluster Users"
 ipa config-mod --defaultgroup ClusterUsers
 ipa pwpolicy-mod --maxlife=999
 
 ipa user-add alces-cluster --first Alces --last Software --random
+ipa group-add-member AdminUsers --users alces-cluster
+
+ipa hbacrule-disable allow_all
+ipa hostgroup-add usernodes --desc "All nodes allowing standard user access"
+ipa hostgroup-add adminnodes --desc "All nodes allowing only admin user access"
+
+ipa hostgroup-add-member adminnodes --hosts "headnode1"
+
+ipa hostgroup-add-member usernodes --hosts "login1"
+
+ipa hbacrule-add adminaccess --desc "Allow admin access to admin hosts"
+ipa hbacrule-add useraccess --desc "Allow user access to user hosts"
+ipa hbacrule-add-service adminaccess --hbacsvcs sshd
+ipa hbacrule-add-service useraccess --hbacsvcs sshd
+
+ipa hbacrule-add-user adminaccess --groups AdminUsers
+ipa hbacrule-add-user useraccess --groups ClusterUsers
+
+ipa hbacrule-add-host adminaccess --hostgroups adminnodes
+ipa hbacrule-add-host useraccess --hostgroups usernodes
+
+
 ```
 
 ## Enrollment
