@@ -43,14 +43,14 @@ hostname -f
 
 * Install and configure the master services
 ```
-DOMAIN=`hostname -d`
-REALM=`hostname -d | sed -e 's/\(.*\)/\U\1/'`
+DOMAIN=mycluster.compute.estate
+REALM=`echo $DOMAIN | sed -e 's/\(.*\)/\U\1/'`
 echo -n "New Password:" 
 read PASSWORD
 
 yum -y update
 yum -y install ipa-server bind bind-dyndb-ldap
-ipa-server-install -a "$PASSWORD" --hostname directory1.$DOMAIN  -r "$REALM" -p "$PASSWORD" -n "$DOMAIN" --no-ntp  --setup-dns --forwarder='10.78.254.1' --reverse-zone='110.10.in-addr.arpa.' --ssh-trust-dns --unattended
+ipa-server-install -a "$PASSWORD" --hostname directory1.prv.$DOMAIN  -r "$REALM" -p "$PASSWORD" -n "$DOMAIN" --no-ntp  --setup-dns --forwarder='10.78.254.1' --reverse-zone='10.in-addr.arpa.' --ssh-trust-dns --unattended
 ```
 
 * Setup Firewall
