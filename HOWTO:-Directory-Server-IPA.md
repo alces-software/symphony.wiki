@@ -51,6 +51,22 @@ read PASSWORD
 yum -y update
 yum -y install ipa-server bind bind-dyndb-ldap
 ipa-server-install -a "$PASSWORD" --hostname directory1.prv.$DOMAIN  -r "$REALM" -p "$PASSWORD" -n "$DOMAIN" --no-ntp  --setup-dns --forwarder='10.78.254.1' --reverse-zone='10.in-addr.arpa.' --ssh-trust-dns --unattended
+
+cat << EOF > /etc/httpd/conf.d/redirect.conf
+NameVirtualHost *:80
+<VirtualHost *:80>
+    ServerName directory1.compute.estate
+    Redirect permanent / https://directory1.prv.$DOMAIN/ipa/ui/
+</VirtualHost>
+<VirtualHost *:80>
+    ServerName directory1.prv.compute.estate
+    Redirect permanent / https://directory1.prv.$DOMAIN/ipa/ui/
+</VirtualHost>
+<VirtualHost *:80>
+    ServerName directory.compute.estate
+    Redirect permanent / https://directory1.prv.$DOMAIN/ipa/ui/
+</VirtualHost>
+EOF
 ```
 
 * Setup Firewall
