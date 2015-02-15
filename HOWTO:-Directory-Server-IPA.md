@@ -103,6 +103,10 @@ firewall-cmd --reload
 
 ```
 kinit admin
+ipa dnszone-mod --forwarder=10.78.254.1 10.in-addr.arpa.
+ipa dnszone-mod --forwarder=10.78.254.1 prv.$domain
+ipa dnszone-mod --forwarder=10.78.254.1 $domain
+
 ipa config-mod --defaultshell /bin/bash
 ipa config-mod --homedirectory /users
 ipa config-mod --emaildomain=alces-software.com
