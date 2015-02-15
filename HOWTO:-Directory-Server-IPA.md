@@ -90,6 +90,8 @@ firewall-cmd --add-service ssh --zone private --permanent
 firewall-cmd --add-service ssh --zone build --permanent
 firewall-cmd --add-service http --zone private --permanent
 firewall-cmd --add-service https --zone private --permanent
+firewall-cmd --add-service http --zone build --permanent
+firewall-cmd --add-service https --zone build --permanent
 firewall-cmd --add-service ldap --zone private --permanent
 firewall-cmd --add-service ldaps --zone private --permanent
 firewall-cmd --add-service kerberos --zone private --permanent
