@@ -145,6 +145,10 @@ ipa hbacrule-add-user useraccess --groups ClusterUsers
 ipa hbacrule-add-host adminaccess --hostgroups adminnodes
 ipa hbacrule-add-host useraccess --hostgroups usernodes
 
+ipa sudorule-add --cmdcat=all All
+ipa sudorule-add-user --groups=adminusers All
+ipa sudorule-add-host All --hosts headnode1
+ipa sudorule-add-option All --sudooption '!authenticate'
 
 ```
 
