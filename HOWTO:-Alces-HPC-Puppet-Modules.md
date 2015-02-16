@@ -49,12 +49,14 @@ scp /root/.ssh/id_symphony* headnode1:/root/.ssh/.
 Perform all following commands on the newly install headnode
 
 * Create alces_stack file
+```
 cat << EOF > /etc/alces_stack.yaml
 ---
 :machine: headnodemachine
 :role: slave
 :hostname: `hostname -s`
 EOF
+```
 
 * Run puppet
 
@@ -90,12 +92,14 @@ service qmaster.alces-gridscheduler start
 ### Compute node
 
 * Create alces_stack file
+```
 cat << EOF > /etc/alces_stack.yaml
 ---
 :machine: computemachine
 :role: slave
 :hostname: `hostname -s`
 EOF
+```
 
 * Run puppet
 
@@ -109,12 +113,14 @@ puppet agent -t --environment alceshpc
 ### Loginnode
 
 * Create alces_stack file
+```
 cat << EOF > /etc/alces_stack.yaml
 ---
 :machine: loginmachine
 :role: slave
 :hostname: `hostname -s`
 EOF
+```
 
 * Run puppet
 
