@@ -6,8 +6,9 @@ As with the other appliances, run stage 1 completely on all appliances before mo
 ## Assumptions
 
 * Network
-  - 1 network interface connected to Symphony management network (eth0)
+  - 1 network interface connected to Symphony build network (eth0)
   - 1 network interface connected to external network with internet access (eth1)
+  - 1 network interface connected to cluster management network
 
 ## (STAGE 1) Base configuration
 * Setup Hostname - Note that it is strongly advised to leave the "mgt.symphony.local" domain - this is not the domain that will be used for the specified deployment.
@@ -31,8 +32,9 @@ systemctl start firewalld
 * Configure Firewall Zones
 ```
 firewall-cmd --zone=external --add-masquerade --permanent
-firewall-cmd --new-zone private --permanent
-firewall-cmd --add-service ssh --zone private --permanent
+firewall-cmd --new-zone prv --permanent
+firewall-cmd --new-zone mgt --permanent
+firewall-cmd --add-service ssh --zone prv --permanent
 firewall-cmd --reload
 ```
 
@@ -49,7 +51,7 @@ ONBOOT=yes
 IPADDR=10.78.254.1
 NETMASK=255.255.0.0
 NETWORK=10.78.0.0
-ZONE=private
+ZONE=prv
 NM_CONTROLLED=no
 DNS=10.78.254.1
 EOF
@@ -67,6 +69,19 @@ PEERDNS=no
 ZONE=external
 NM_CONTROLLED=no
 EOF
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth2
+IPV6INIT=no
+BOOTPROTO=none
+DEVICE=eth2
+IPADDR=10.111.0.254
+NETMASK=255.255.0.0
+ONBOOT=yes
+PEERDNS=no
+ZONE=mgt
+NM_CONTROLLED=no
+EOF
+
 ```
 
 * Perform update of currently installed packages from local, internal repository (on DMZ as referenced in hosts file). 
@@ -143,9 +158,10 @@ ca /etc/openvpn/easyrsa/keys/ca.crt
 cert /etc/openvpn/easyrsa/keys/server.crt
 key /etc/openvpn/easyrsa/keys/server.key
 dh /etc/openvpn/easyrsa/keys/dh2048.pem
-server 10.80.0.0 255.255.255.248
+server 10.80.0.0 255.255.255.0
 ifconfig-pool-persist ipp.txt
 push "route 10.78.0.0 255.255.0.0"
+push "route 10.111.0.0 255.255.0.0"
 duplicate-cn
 keepalive 10 120
 comp-lzo
@@ -193,7 +209,10 @@ passwd admin
 
 firewall-cmd --zone trusted --add-interface tun0 --permanent
 firewall-cmd --add-port 1194/tcp --zone external --permanent
+firewall-cmd --add-rich-rule 'rule family="ipv4" source address="10.80.0.0/24" masquerade' --zone mgt --permanent
 firewall-cmd --reload
+
+ln -sn /etc/openvpn/easyrsa/keys/ca.crt /etc/openvpn/.
 ```
 
 ### Syslog Server
@@ -202,8 +221,8 @@ firewall-cmd --reload
 ```
 yum --config http://repo.alces-software.com/configs/centos/7/yum.conf --enablerepo=epel install rsyslog
 systemctl enable rsyslog
-firewall-cmd --add-port 514/udp --zone private --permanent
-firewall-cmd --add-port 514/tcp --zone private --permanent
+firewall-cmd --add-port 514/udp --zone prv --permanent
+firewall-cmd --add-port 514/tcp --zone prv --permanent
 ```
 * Configure Syslog
 
@@ -369,7 +388,7 @@ chown puppet:puppet /usr/share/puppet/rack/puppetmasterd/config.ru
 
 systemctl restart httpd
 #Open firewall
-firewall-cmd --add-port 8140/tcp --zone private --permanent
+firewall-cmd --add-port 8140/tcp --zone prv --permanent
 ```
 
 ### Cobbler
@@ -616,17 +635,17 @@ EOF
 
 * Configure Firewall
 ```
-firewall-cmd --zone private --add-service dhcp --permanent
+firewall-cmd --zone prv --add-service dhcp --permanent
 
-firewall-cmd --zone private --add-service tftp --permanent
+firewall-cmd --zone prv --add-service tftp --permanent
 
-firewall-cmd --zone private --add-service http --permanent
+firewall-cmd --zone prv --add-service http --permanent
 
-firewall-cmd --add-service dns --zone private --permanent
+firewall-cmd --add-service dns --zone prv --permanent
 
-firewall-cmd --add-service smtp --zone private --permanent
+firewall-cmd --add-service smtp --zone prv --permanent
 
-firewall-cmd --add-service ntp --zone private --permanent
+firewall-cmd --add-service ntp --zone prv --permanent
 firewall-cmd --reload
 ```
 
