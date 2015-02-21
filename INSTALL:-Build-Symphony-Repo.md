@@ -32,8 +32,8 @@ systemctl start firewalld
 
 * Configure Firewall Zones
 ```
-firewall-cmd --new-zone private --permanent
-firewall-cmd --add-service ssh --zone private --permanent
+firewall-cmd --new-zone build --permanent
+firewall-cmd --add-service ssh --zone build --permanent
 firewall-cmd --reload
 
 ```
@@ -52,7 +52,7 @@ IPADDR=10.78.254.3
 NETMASK=255.255.0.0
 NETWORK=10.78.0.0
 GATEWAY=10.78.254.1
-ZONE=private
+ZONE=build
 NM_CONTROLLED=no
 EOF
 ```
@@ -122,10 +122,10 @@ sudo -u apache pulp-manage-db
 
 * Configure Firewall Rules
 ```
-firewall-cmd --add-service http --zone private --permanent
-firewall-cmd --add-service https --zone private --permanent
-firewall-cmd --add-service ssh --zone private --permanent
-firewall-cmd --add-port 5672/tcp --zone private --permanent
+firewall-cmd --add-service http --zone build --permanent
+firewall-cmd --add-service https --zone build --permanent
+firewall-cmd --add-service ssh --zone build --permanent
+firewall-cmd --add-port 5672/tcp --zone build --permanent
 firewall-cmd --reload
 ```
 
