@@ -88,21 +88,21 @@ service iptables start
 ```
 systemctl enable firewalld
 systemctl start firewalld
-echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth0
+echo 'ZONE=prv' >> /etc/sysconfig/network-scripts/ifcfg-eth0
 echo 'ZONE=build' >> /etc/sysconfig/network-scripts/ifcfg-eth1
 firewall-cmd --new-zone build --permanent
-firewall-cmd --new-zone private --permanent
-firewall-cmd --add-interface eth0 --zone private --permanent
+firewall-cmd --new-zone prv --permanent
+firewall-cmd --add-interface eth0 --zone prv --permanent
 firewall-cmd --add-interface eth1 --zone build --permanent
-firewall-cmd --add-service ssh --zone private --permanent
+firewall-cmd --add-service ssh --zone prv --permanent
 firewall-cmd --add-service ssh --zone build --permanent
-firewall-cmd --add-service http --zone private --permanent
-firewall-cmd --add-service https --zone private --permanent
-firewall-cmd --add-service ldap --zone private --permanent
-firewall-cmd --add-service ldaps --zone private --permanent
-firewall-cmd --add-service kerberos --zone private --permanent
-firewall-cmd --add-service kpasswd --zone private --permanent
-firewall-cmd --add-service dns --zone private --permanent
+firewall-cmd --add-service http --zone prv --permanent
+firewall-cmd --add-service https --zone prv --permanent
+firewall-cmd --add-service ldap --zone prv --permanent
+firewall-cmd --add-service ldaps --zone prv --permanent
+firewall-cmd --add-service kerberos --zone prv --permanent
+firewall-cmd --add-service kpasswd --zone prv --permanent
+firewall-cmd --add-service dns --zone prv --permanent
 firewall-cmd --reload
 ```
 
