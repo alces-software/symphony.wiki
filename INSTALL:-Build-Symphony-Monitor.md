@@ -6,8 +6,8 @@ As with the other appliances, run stage 1 completely on all appliances before mo
 ## Assumptions
 
 * Network
-  - 1 network interface connected to symphony management network (eth0)
-  - 1 network 
+  - 1 network interface connected to symphony build network (eth0)
+  - 1 network interface connected to cluster mangement (eth1) (to monitor bmc / cluster hardware)
 
 
 ## (STAGE 1) Base Configuration
@@ -29,12 +29,13 @@ systemctl disable NetworkManager
 ```
 systemctl enable firewalld
 systemctl start firewalld
-firewall-cmd --new-zone private --permanent
-firewall-cmd --add-service ssh --zone private --permanent
+firewall-cmd --new-zone build --permanent
+firewall-cmd --new-zone mgt --permanent
+firewall-cmd --add-service ssh --zone build --permanent
 firewall-cmd --reload
 ```
 
-* eth0 = primary network
+* eth0 = build network
 ```
 cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth0
 IPV6INIT=no
@@ -45,7 +46,21 @@ IPADDR=10.78.254.4
 NETMASK=255.255.0.0
 NETWORK=10.78.0.0
 GATEWAY=10.78.254.1
-ZONE=private
+ZONE=build
+NM_CONTROLLED=no
+EOF
+```
+
+*eth1 cluster management network
+```
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth1
+IPV6INIT=no
+BOOTPROTO=none
+DEVICE=eth1
+ONBOOT=yes
+IPADDR=10.111.254.4
+NETMASK=255.255.0.0
+ZONE=mgt
 NM_CONTROLLED=no
 EOF
 ```
@@ -85,9 +100,9 @@ scp -pr symphony-director:/var/lib/symphony /var/lib/.
 * Firewall
 
 ```
-firewall-cmd --add-port 8659/tcp --zone private --permanent
-firewall-cmd --add-port 8649/udp --zone private --permanent
-firewall-cmd --add-service http --zone private --permanent
+firewall-cmd --add-port 8659/tcp --zone build --permanent
+firewall-cmd --add-port 8649/udp --zone build --permanent
+firewall-cmd --add-service http --zone build --permanent
 firewall-cmd --reload
 ```
 
