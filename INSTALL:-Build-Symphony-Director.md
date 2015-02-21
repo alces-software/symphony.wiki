@@ -8,7 +8,8 @@ As with the other appliances, run stage 1 completely on all appliances before mo
 * Network
   - 1 network interface connected to Symphony build network (eth0)
   - 1 network interface connected to external network with internet access (eth1)
-  - 1 network interface connected to cluster management network
+  - 1 network interface connected to cluster private network (eth2)
+  - 1 network interface connected to cluster management network (eth3)
 
 ## (STAGE 1) Base configuration
 * Setup Hostname - Note that it is strongly advised to leave the "mgt.symphony.local" domain - this is not the domain that will be used for the specified deployment.
@@ -32,9 +33,10 @@ systemctl start firewalld
 * Configure Firewall Zones
 ```
 firewall-cmd --zone=external --add-masquerade --permanent
+firewall-cmd --new-zone build --permanent
 firewall-cmd --new-zone prv --permanent
 firewall-cmd --new-zone mgt --permanent
-firewall-cmd --add-service ssh --zone prv --permanent
+firewall-cmd --add-service ssh --zone build --permanent
 firewall-cmd --reload
 ```
 
@@ -51,7 +53,7 @@ ONBOOT=yes
 IPADDR=10.78.254.1
 NETMASK=255.255.0.0
 NETWORK=10.78.0.0
-ZONE=prv
+ZONE=build
 NM_CONTROLLED=no
 DNS=10.78.254.1
 EOF
@@ -74,6 +76,18 @@ cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth2
 IPV6INIT=no
 BOOTPROTO=none
 DEVICE=eth2
+IPADDR=10.110.0.254
+NETMASK=255.255.0.0
+ONBOOT=yes
+PEERDNS=no
+ZONE=prv
+NM_CONTROLLED=no
+EOF
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth3
+IPV6INIT=no
+BOOTPROTO=none
+DEVICE=eth3
 IPADDR=10.111.0.254
 NETMASK=255.255.0.0
 ONBOOT=yes
@@ -223,8 +237,8 @@ ln -sn /etc/openvpn/easyrsa/keys/ca.crt /etc/openvpn/.
 ```
 yum --config http://repo.alces-software.com/configs/centos/7/yum.conf --enablerepo=epel install rsyslog
 systemctl enable rsyslog
-firewall-cmd --add-port 514/udp --zone prv --permanent
-firewall-cmd --add-port 514/tcp --zone prv --permanent
+firewall-cmd --add-port 514/udp --zone build --permanent
+firewall-cmd --add-port 514/tcp --zone build --permanent
 ```
 * Configure Syslog
 
@@ -390,7 +404,7 @@ chown puppet:puppet /usr/share/puppet/rack/puppetmasterd/config.ru
 
 systemctl restart httpd
 #Open firewall
-firewall-cmd --add-port 8140/tcp --zone prv --permanent
+firewall-cmd --add-port 8140/tcp --zone build --permanent
 ```
 
 ### Cobbler
@@ -637,17 +651,17 @@ EOF
 
 * Configure Firewall
 ```
-firewall-cmd --zone prv --add-service dhcp --permanent
+firewall-cmd --zone build --add-service dhcp --permanent
 
-firewall-cmd --zone prv --add-service tftp --permanent
+firewall-cmd --zone build --add-service tftp --permanent
 
-firewall-cmd --zone prv --add-service http --permanent
+firewall-cmd --zone build --add-service http --permanent
 
-firewall-cmd --add-service dns --zone prv --permanent
+firewall-cmd --add-service dns --zone build --permanent
 
-firewall-cmd --add-service smtp --zone prv --permanent
+firewall-cmd --add-service smtp --zone build --permanent
 
-firewall-cmd --add-service ntp --zone prv --permanent
+firewall-cmd --add-service ntp --zone build --permanent
 firewall-cmd --reload
 ```
 
