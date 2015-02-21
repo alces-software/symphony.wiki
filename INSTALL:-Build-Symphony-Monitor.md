@@ -7,7 +7,7 @@ As with the other appliances, run stage 1 completely on all appliances before mo
 
 * Network
   - 1 network interface connected to symphony management network (eth0)
-  - 3 internal disks (1 for system, 1 for pulp repos, 1 for mongodb)
+  - 1 network 
 
 
 ## (STAGE 1) Base Configuration
