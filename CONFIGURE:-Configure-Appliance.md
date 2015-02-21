@@ -41,6 +41,10 @@ service pulp_resource_manager restart
 /var/lib/symphony/cobbler/bin/install_all.sh
 ```
 
+* Set the default new build root password
+```
+PASS=`openssl passwd -1` ; sed -i /etc/cobbler/settings -e "s|^default_password_crypted.*|default_password_crypted: \"$PASS\"|g"
+```
 * Create the cobbler references for the distro's you would like to use, For example
 
 SYMPHONY_DIRECTOR
