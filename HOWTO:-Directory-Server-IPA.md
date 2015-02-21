@@ -110,6 +110,7 @@ firewall-cmd --reload
 * Configure IdM
 
 ```
+domain=mycluster.compute.estate
 kinit admin
 ipa dnszone-mod --forwarder=10.78.254.1 10.in-addr.arpa.
 ipa dnszone-mod --forwarder=10.78.254.1 prv.$domain
