@@ -30,6 +30,7 @@ $IPSTGALIAS     $STGALIAS.$DOMAIN $STGALIAS
 EOF
 
 #Configure firewalls
+firewall-cmd --new-zone build --permanent
 firewall-cmd --new-zone prv --permanent
 firewall-cmd --new-zone mgt --permanent
 firewall-cmd --new-zone ib --permanent
@@ -40,6 +41,7 @@ firewall-cmd --add-service ssh --zone prv --permanent
 firewall-cmd --add-service ssh --zone mgt --permanent
 firewall-cmd --add-service ssh --zone ext --permanent
 firewall-cmd --add-service ssh --zone dmz --permanent
+firewall-cmd --add-service ssh --zone build --permanent
 
 PRV=prv
 MGT=mgt
@@ -53,6 +55,7 @@ firewall-cmd --add-interface $MGT --zone mgt --permanent
 firewall-cmd --add-interface $IB --zone ib --permanent
 firewall-cmd --add-interface $EXT --zone ext --permanent
 firewall-cmd --add-interface $DMZ --zone dmz --permanent
+firewall-cmd --add-interface $BUILD --zone build --permanent
 
 firewall-cmd --set-target 'ACCEPT' --zone ib --permanent
 
