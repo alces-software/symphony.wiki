@@ -232,25 +232,26 @@ firewall-cmd --add-port 49152-49215/tcp --zone prv
 
 * Add Virtual Domains
 ```
-pcs resource create symphony-director VirtualDomain config=/opt/ha/vmconfigs/symphony-director-v1.0.3-csf.xml migration_transport="ssh" hypervisor=qemu:///system
+CLUSTER=mycluster
+pcs resource create symphony-director VirtualDomain config=/opt/ha/vmconfigs/symphony-director-v1.0.3-$CLUSTER.xml migration_transport="ssh" hypervisor=qemu:///system
 pcs resource meta symphony-director allow-migrate=true
-pcs constraint colocation add symphony-director with vmFS-clone
-pcs constraint order start vmFS-clone then symphony-director
+pcs constraint colocation add symphony-director with haFS-clone
+pcs constraint order start haFS-clone then symphony-director
 
-pcs resource create symphony-repo VirtualDomain config=/opt/ha/vmconfigs/symphony-repo-v1.0.3-csf.xml migration_transport="ssh" hypervisor=qemu:///system
+pcs resource create symphony-repo VirtualDomain config=/opt/ha/vmconfigs/symphony-repo-v1.0.3-$CLUSTER.xml migration_transport="ssh" hypervisor=qemu:///system
 pcs resource meta symphony-repo allow-migrate=true
-pcs constraint colocation add symphony-repo with vmFS-clone
-pcs constraint order start vmFS-clone then symphony-repo
+pcs constraint colocation add symphony-repo with haFS-clone
+pcs constraint order start haFS-clone then symphony-repo
 
-pcs resource create symphony-monitor VirtualDomain config=/opt/ha/vmconfigs/symphony-monitor-v1.0.3-csf.xml migration_transport="ssh" hypervisor=qemu:///system
+pcs resource create symphony-monitor VirtualDomain config=/opt/ha/vmconfigs/symphony-monitor-v1.0.3-$CLUSTER.xml migration_transport="ssh" hypervisor=qemu:///system
 pcs resource meta symphony-monitor allow-migrate=true
-pcs constraint colocation add symphony-monitor with vmFS-clone
-pcs constraint order start vmFS-clone then symphony-monitor
+pcs constraint colocation add symphony-monitor with haFS-clone
+pcs constraint order start haFS-clone then symphony-monitor
 
-pcs resource create directory1 VirtualDomain config=/opt/ha/vmconfigs/directory1.csf.xml migration_transport="ssh" hypervisor=qemu:///system
+pcs resource create directory1 VirtualDomain config=/opt/ha/vmconfigs/directory1.$CLUSTER.xml migration_transport="ssh" hypervisor=qemu:///system
 pcs resource meta directory1 allow-migrate=true
-pcs constraint colocation add directory1 with vmFS-clone
-pcs constraint order start vmFS-clone then directory1
+pcs constraint colocation add directory1 with haFS-clone
+pcs constraint order start haFS-clone then directory1
 
 ```
 
