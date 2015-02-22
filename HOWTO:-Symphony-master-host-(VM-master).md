@@ -8,3 +8,4 @@
      - build
      - dmz
      - ext
+* Configure shared disk array
