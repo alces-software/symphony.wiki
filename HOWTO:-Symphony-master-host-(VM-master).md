@@ -1,5 +1,7 @@
 #Howto setup a symphony master host (VM master with HA)
 
+## Stage1
+
 * Setup bonding
 * Setup bridges
   - one bridge for each cluster network:
@@ -72,3 +74,16 @@ firewall-cmd --add-service=high-availability --zone mgt --permanent
 firewall-cmd --reload
 
 ```
+
+* Set hacluster password (secure admin)
+```
+passwd hacluster
+```
+
+* Start pcsd
+```
+systemctl start pcsd.service
+systemctl enable pcsd.service
+```
+
+## STAGE 2 (after stage 1 is completed on all member nodes)
