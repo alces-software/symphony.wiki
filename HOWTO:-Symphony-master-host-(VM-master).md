@@ -46,6 +46,7 @@ MGT=mgt
 IB=ib0
 EXT=ext
 DMZ=dmz
+BUILD=build
 
 firewall-cmd --add-interface $PRV --zone prv --permanent
 firewall-cmd --add-interface $MGT --zone mgt --permanent
