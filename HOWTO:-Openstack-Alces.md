@@ -88,7 +88,7 @@ NGINX [controller1]
 yum -y install nginx
 firewall-cmd --add-port 8080/tcp --zone external --permanent
 firewall-cmd --reload
-cp -pav /root/junoconfigs/etc/nginx/nginx.conf /etc/nginx/nginx.conf
+/opt/admin/alces/junoconfigs/bin/install.sh controller/etc/nginx/nginx.conf /etc/nginx/nginx.conf
 vim /etc/nginx/nginx.conf
 cp -pav /root/junoconfigs/controller/etc/certs /etc/.
 systemctl enable nginx
@@ -124,7 +124,7 @@ KeyStone [controller1]
 #Install packages
 yum install -y openstack-keystone openstack-utils
 #Copy in configs
-cp -pav /root/junoconfigs/controller/etc/keystone/keystone.conf /etc/keystone/keystone.conf
+/opt/admin/alces/junoconfigs/bin/install.sh controller/etc/keystone/keystone.conf /etc/keystone/keystone.conf
 vim /etc/keystone/keystone.conf
 mysql -u root -p
 CREATE DATABASE keystone;
@@ -201,10 +201,8 @@ keystone endpoint-create \
 Glance [storage1]
 #Packages
 yum install -y openstack-glance
-cp /root/junoconfigs/storage/etc/glance/glance-api.conf /etc/glance/glance-api.conf
-vim /etc/glance/glance-api.conf
-cp /root/junoconfigs/storage/etc/glance/glance-registry.conf /etc/glance/glance-registry.conf
-vim /etc/glance/glance-registry.conf
+/opt/admin/alces/junoconfigs/bin/install.sh storage/etc/glance/glance-api.conf /etc/glance/glance-api.conf
+/opt/admin/alces/junoconfigs/bin/install.sh storage/etc/glance/glance-registry.conf /etc/glance/glance-registry.conf
 chown root:glance /etc/glance/glance-registry.conf
 chown root:glance /etc/glance/glance-api.conf
 firewall-cmd --add-port 9292/tcp --zone prv --permanent
@@ -267,8 +265,7 @@ cinder type-key NFS set volume_backend_name=NFS
 Cinder [storage1]
 #Packages
 yum install -y openstack-cinder targetcli
-cp /root/junoconfigs/storage/etc/cinder/cinder.conf /etc/cinder/cinder.conf
-vim /etc/cinder/cinder.conf
+/opt/admin/alces/junoconfigs/bin/install.sh storage/etc/cinder/cinder.conf /etc/cinder/cinder.conf
 cat << EOF > /etc/cinder/nfsshares
 10.10.2.21:/cinder
 EOF
@@ -337,31 +334,27 @@ neutron router-interface-add hpc port=hpcrouter
 Neutron [ network1 ]
 #Packages
 yum install -y openstack-neutron openstack-neutron-openvswitch openstack-neutron-ml2
-cp /root/junoconfigs/network/etc/neutron/neutron.conf /etc/neutron/neutron.conf
-vim /etc/neutron/neutron.conf
+/opt/admin/alces/junoconfigs/bin/install.sh neutron/neutron.conf /etc/neutron/neutron.conf
 
 ln -s /etc/neutron/plugins/ml2/ml2_conf.ini /etc/neutron/plugin.ini
-cp /root/junoconfigs/network/etc/neutron/plugins/ml2/ml2_conf.ini /etc/neutron/plugins/ml2/ml2_conf.ini
-vim /etc/neutron/plugins/ml2/ml2_conf.ini
+/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/plugins/ml2/ml2_conf.ini /etc/neutron/plugins/ml2/ml2_conf.ini
 
 neutron-db-manage --config-file /usr/share/neutron/neutron-dist.conf    --config-file /etc/neutron/neutron.conf --config-file /etc/neutron/plugin.ini upgrade head
 systemctl enable neutron-server
 systemctl start neutron-server
 
-cp /root/junoconfigs/network/etc/neutron/dhcp_agent.ini /etc/neutron/dhcp_agent.ini
-vim /etc/neutron/dhcp_agent.ini
-cp /root/junoconfigs/network/etc/neutron/dnsmasq-neutron.conf /etc/neutron/dnsmasq-neutron.conf
+/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/dhcp_agent.ini /etc/neutron/dhcp_agent.ini
+/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/dnsmasq-neutron.conf /etc/neutron/dnsmasq-neutron.conf
 
 systemctl enable neutron-dhcp-agent
 systemctl start neutron-dhcp-agent
-cp /root/junoconfigs/network/etc/neutron/metadata_agent.ini /etc/neutron/metadata_agent.ini
-vim /etc/neutron/metadata_agent.ini
+/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/metadata_agent.ini /etc/neutron/metadata_agent.ini
+
 
 systemctl start neutron-metadata-agent 
 systemctl enable neutron-metadata-agent
 
-cp /root/junoconfigs/network/etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini /etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
-vim /etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
+/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini /etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
 
 systemctl start openvswitch
 systemctl enable openvswitch
@@ -427,11 +420,9 @@ EOF
 
 sysctl -p
 
-cp /root/junoconfigs/network/etc/neutron/l3_agent.ini /etc/neutron/l3_agent.ini
-vim /etc/neutron/l3_agent.ini
+/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/l3_agent.ini /etc/neutron/l3_agent.ini
 
-cp /root/junoconfigs/network/etc/neutron/fwaas_driver.ini /etc/neutron/fwaas_driver.ini
-vim /etc/neutron/fwaas_driver.ini
+/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/fwaas_driver.ini /etc/neutron/fwaas_driver.ini
 
 systemctl enable neutron-l3-agent
 systemctl start neutron-l3-agent
@@ -453,11 +444,9 @@ firewall-cmd --add-port 8774/tcp --zone prv --permanent
 firewall-cmd --add-port 8775/tcp --zone prv --permanent
 firewall-cmd --reload
 #Config
-cp /root/junoconfigs/controller/etc/nova/nova.conf /etc/nova/nova.conf
-vim /etc/nova/nova.conf
+/opt/admin/alces/junoconfigs/bin/install.sh controller/etc/nova/nova.conf /etc/nova/nova.conf
+/opt/admin/alces/junoconfigs/bin/install.sh controller/etc/nova/api-paste.ini /etc/nova/api-paste.ini
 
-cp /root/junoconfigs/controller/etc/nova/api-paste.ini /etc/nova/api-paste.ini
-vim /etc/nova/api-paste.ini
 
 #Services
 systemctl start openstack-nova-consoleauth
@@ -500,17 +489,13 @@ nova [nova1]
 #Packages
 yum -y  install python-novaclient crudini openstack-utils openstack-neutron openvswitch openstack-neutron-openvswitch openstack-neutron-ml2 openstack-nova-compute sysfsutils
 
-cp /root/junoconfigs/nova/etc/nova/nova.conf /etc/nova/nova.conf
-vim /etc/nova/nova.conf
+/opt/admin/alces/junoconfigs/bin/install.sh nova/etc/nova/nova.conf /etc/nova/nova.conf
 
-cp /root/junoconfigs/nova/etc/neutron/neutron.conf /etc/neutron/neutron.conf
-vim /etc/neutron/neutron.conf
+/opt/admin/alces/junoconfigs/bin/install.sh nova/etc/neutron/neutron.conf /etc/neutron/neutron.conf
 
-cp /root/junoconfigs/nova/etc/neutron/plugins/ml2/ml2_conf.ini /etc/neutron/plugins/ml2/ml2_conf.ini
-vim /etc/neutron/plugins/ml2/ml2_conf.ini
+/opt/admin/alces/junoconfigs/bin/install.sh nova/etc/neutron/plugins/ml2/ml2_conf.ini /etc/neutron/plugins/ml2/ml2_conf.ini
 
-cp /root/junoconfigs/nova/etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini /etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
-vim /etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
+/opt/admin/alces/junoconfigs/bin/install.sh nova/etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini /etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
 
 cat <<EOF >> /etc/sysctl.conf
 net.ipv4.conf.all.rp_filter=0
@@ -593,14 +578,13 @@ HORIZON [controller1]
 #packages
 yum -y install openstack-dashboard httpd mod_wsgi memcached python-memcached mod_ssl
 
-cp /root/junoconfigs/controller/etc/openstack-dashboard/local_settings /etc/openstack-dashboard/local_settings
-vim /etc/openstack-dashboard/local_settings
+/opt/admin/alces/junoconfigs/bin/install.sh controller/etc/openstack-dashboard/local_settings /etc/openstack-dashboard/local_settings
 
-cp /root/junoconfigs/controller/etc/httpd/conf.d/ssl.conf /etc/httpd/conf.d/ssl.conf 
+/opt/admin/alces/junoconfigs/bin/install.sh controller/etc/httpd/conf.d/ssl.conf /etc/httpd/conf.d/ssl.conf 
 
-cp /root/junoconfigs/controller/etc/httpd/conf.d/openstack-dashboard.conf /etc/httpd/conf.d/openstack-dashboard.conf 
+/opt/admin/alces/junoconfigs/bin/install.sh controller/etc/httpd/conf.d/openstack-dashboard.conf /etc/httpd/conf.d/openstack-dashboard.conf 
 
-cp /root/junoconfigs/controller/etc/httpd/conf.d/redirect.conf /etc/httpd/conf.d/redirect.conf
+/opt/admin/alces/junoconfigs/bin/install.sh controller/etc/httpd/conf.d/redirect.conf /etc/httpd/conf.d/redirect.conf
 
 systemctl enable httpd.service memcached.service
 systemctl start httpd.service memcached.service
