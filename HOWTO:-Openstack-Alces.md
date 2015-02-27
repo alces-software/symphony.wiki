@@ -6,29 +6,29 @@
 Firewall: [controller1]
 systemctl enable firewalld
 systemctl start firewalld
-echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth0
+echo 'ZONE=prv' >> /etc/sysconfig/network-scripts/ifcfg-eth0
 echo 'ZONE=build' >> /etc/sysconfig/network-scripts/ifcfg-eth1
 echo 'ZONE=dmz' >>  /etc/sysconfig/network-scripts/ifcfg-eth2
 
-firewall-cmd --new-zone private --permanent
+firewall-cmd --new-zone prv --permanent
 firewall-cmd --new-zone build --permanent
-firewall-cmd --add-interface eth0 --zone private --permanent
+firewall-cmd --add-interface eth0 --zone prv --permanent
 firewall-cmd --add-interface eth1 --zone build --permanent
 firewall-cmd --add-interface eth2 --zone dmz --permanent
 
-firewall-cmd --add-service ssh --zone private --permanent
+firewall-cmd --add-service ssh --zone prv --permanent
 firewall-cmd --add-service ssh --zone build --permanent
 systemctl restart firewalld
 
 Firewall: [storage1]
 systemctl enable firewalld
 systemctl start firewalld
-echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth0
-echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth1
-firewall-cmd --new-zone private --permanent
-firewall-cmd --add-interface eth0 --zone private --permanent
-firewall-cmd --add-interface eth1 --zone private --permanent
-firewall-cmd --add-service ssh --zone private --permanent
+echo 'ZONE=prv' >> /etc/sysconfig/network-scripts/ifcfg-eth0
+echo 'ZONE=prv' >> /etc/sysconfig/network-scripts/ifcfg-eth1
+firewall-cmd --new-zone prv --permanent
+firewall-cmd --add-interface eth0 --zone prv --permanent
+firewall-cmd --add-interface eth1 --zone prv --permanent
+firewall-cmd --add-service ssh --zone prv --permanent
 systemctl restart firewalld
 
 Firewall: [network1]
@@ -100,7 +100,7 @@ yum install -y mariadb-galera-server
 systemctl start mariadb.service
 systemctl enable mariadb.service
 mysqladmin -u root password
-firewall-cmd --add-service mysql --zone private --permanent
+firewall-cmd --add-service mysql --zone prv --permanent
 firewall-cmd --reload
 mysql -u root -p
 GRANT ALL ON *.* TO 'openstack'@'%' IDENTIFIED BY 'A1cesS0ftware';
@@ -112,7 +112,7 @@ RabbitMQ [controller1]
 yum install -y rabbitmq-server
 systemctl enable rabbitmq-server
 systemctl start rabbitmq-server
-firewall-cmd --add-port 5672/tcp --zone private --permanent
+firewall-cmd --add-port 5672/tcp --zone prv --permanent
 firewall-cmd --reload
 rabbitmqctl change_password guest 'A1cesS0ftware'
 
@@ -138,8 +138,8 @@ echo "* * * * * keystone /usr/bin/keystone-manage token_flush" >> /etc/crontab
 keystone-manage pki_setup --keystone-user keystone --keystone-group keystone
 chown -R keystone:keystone /var/log/keystone /etc/keystone/ssl/
 #Allow firewall
-firewall-cmd --add-port 5000/tcp --zone private --permanent
-firewall-cmd --add-port 35357/tcp --zone private --permanent
+firewall-cmd --add-port 5000/tcp --zone prv --permanent
+firewall-cmd --add-port 35357/tcp --zone prv --permanent
 firewall-cmd --reload
 #Populate DB
 su keystone -s /bin/sh -c "keystone-manage db_sync"
@@ -207,7 +207,7 @@ cp /root/junoconfigs/storage/etc/glance/glance-registry.conf /etc/glance/glance-
 vim /etc/glance/glance-registry.conf
 chown root:glance /etc/glance/glance-registry.conf
 chown root:glance /etc/glance/glance-api.conf
-firewall-cmd --add-port 9292/tcp --zone private --permanent
+firewall-cmd --add-port 9292/tcp --zone prv --permanent
 firewall-cmd --reload
 sudo -u glance glance-manage db_sync
 mkdir -p /var/lib/glance/images
@@ -225,7 +225,7 @@ EOF
 
 systemctl enable nfs-server
 systemctl start nfs-server
-firewall-cmd --add-service nfs --zone private
+firewall-cmd --add-service nfs --zone prv
 firewall-cmd --reload
 
 systemctl enable openstack-glance-registry
@@ -273,8 +273,8 @@ cat << EOF > /etc/cinder/nfsshares
 10.10.2.21:/cinder
 EOF
 
-firewall-cmd --add-port 3260/tcp --zone private --permanent
-firewall-cmd --add-port 8776/tcp --zone private --permanent
+firewall-cmd --add-port 3260/tcp --zone prv --permanent
+firewall-cmd --add-port 8776/tcp --zone prv --permanent
 firewall-cmd --reload
 sudo -u cinder cinder-manage db sync
 
@@ -447,10 +447,10 @@ yum install -y openstack-nova-api \
    openstack-nova-conductor openstack-nova-scheduler \
    python-cinderclient openstack-nova-cert
 #Firewall
-firewall-cmd --add-port 6080/tcp --zone private --permanent
+firewall-cmd --add-port 6080/tcp --zone prv --permanent
 firewall-cmd --add-port 6080/tcp --zone dmz --permanent
-firewall-cmd --add-port 8774/tcp --zone private --permanent
-firewall-cmd --add-port 8775/tcp --zone private --permanent
+firewall-cmd --add-port 8774/tcp --zone prv --permanent
+firewall-cmd --add-port 8775/tcp --zone prv --permanent
 firewall-cmd --reload
 #Config
 cp /root/junoconfigs/controller/etc/nova/nova.conf /etc/nova/nova.conf
@@ -611,8 +611,8 @@ HEAT [controller]
 yum -y install openstack-heat-api openstack-heat-api-cfn openstack-heat-engine \
   python-heatclient
 
-firewall-cmd --add-port 8000/tcp --zone private --permanent
-firewall-cmd --add-port 8004/tcp --zone private --permanent
+firewall-cmd --add-port 8000/tcp --zone prv --permanent
+firewall-cmd --add-port 8004/tcp --zone prv --permanent
 firewall-cmd --reload
 
 mysql -u root -p
