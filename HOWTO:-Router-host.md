@@ -110,6 +110,8 @@ systemctl enable firewalld
 systemctl start firewalld
 firewall-cmd --new-zone prv --permanent
 firewall-cmd --new-zone vpn --permanent
+firewall-cmd --set-target 'ACCEPT' --zone vpn --permanent
+
 firewall-cmd --new-zone build --permanent
 firewall-cmd --new-zone dmz --permanent
 firewall-cmd --add-service ssh --zone prv --permanent
