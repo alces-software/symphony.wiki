@@ -4,17 +4,22 @@
 
 ```
 Firewall: [controller1]
+
+PRV=eth0
+BUILD=eth1
+DMZ=eth2
+
 systemctl enable firewalld
 systemctl start firewalld
-echo 'ZONE=prv' >> /etc/sysconfig/network-scripts/ifcfg-eth0
-echo 'ZONE=build' >> /etc/sysconfig/network-scripts/ifcfg-eth1
-echo 'ZONE=dmz' >>  /etc/sysconfig/network-scripts/ifcfg-eth2
+echo 'ZONE=prv' >> /etc/sysconfig/network-scripts/ifcfg-$PRV
+echo 'ZONE=build' >> /etc/sysconfig/network-scripts/ifcfg-$BUILD
+echo 'ZONE=dmz' >>  /etc/sysconfig/network-scripts/ifcfg-$DMZ
 
 firewall-cmd --new-zone prv --permanent
 firewall-cmd --new-zone build --permanent
-firewall-cmd --add-interface eth0 --zone prv --permanent
-firewall-cmd --add-interface eth1 --zone build --permanent
-firewall-cmd --add-interface eth2 --zone dmz --permanent
+firewall-cmd --add-interface $PRV --zone prv --permanent
+firewall-cmd --add-interface $BUILD --zone build --permanent
+firewall-cmd --add-interface $DMZ --zone dmz --permanent
 
 firewall-cmd --add-service ssh --zone prv --permanent
 firewall-cmd --add-service ssh --zone build --permanent
@@ -23,15 +28,20 @@ systemctl restart firewalld
 Firewall: [storage1]
 systemctl enable firewalld
 systemctl start firewalld
-echo 'ZONE=prv' >> /etc/sysconfig/network-scripts/ifcfg-eth0
-echo 'ZONE=prv' >> /etc/sysconfig/network-scripts/ifcfg-eth1
+echo 'ZONE=prv' >> /etc/sysconfig/network-scripts/ifcfg-$PRV
+echo 'ZONE=prv' >> /etc/sysconfig/network-scripts/ifcfg-$BUILD
 firewall-cmd --new-zone prv --permanent
-firewall-cmd --add-interface eth0 --zone prv --permanent
-firewall-cmd --add-interface eth1 --zone prv --permanent
+firewall-cmd --new-zone build --permanent
+firewall-cmd --add-interface $PRV --zone prv --permanent
+firewall-cmd --add-interface $BUILD --zone prv --permanent
 firewall-cmd --add-service ssh --zone prv --permanent
+firewall-cmd --add-service ssh --zone build --permanent
 systemctl restart firewalld
 
 Firewall: [network1]
+PRV=eth0
+BUILD=eth1
+DMZ=eth2
 systemctl disable firewalld.service
 yum install -y iptables-services iptables-utils
 systemctl stop firewalld.service
@@ -45,10 +55,11 @@ cat << EOF > /etc/sysconfig/iptables
 -A INPUT -p icmp -j ACCEPT
 -A INPUT -i lo -j ACCEPT
 #vxlan
--A INPUT -p udp -m udp --dport 8472 -j ACCEPT
--A INPUT -p udp -m multiport --dports 4789 -j ACCEPT
+-A INPUT -p udp -i $PRV -m udp --dport 8472 -j ACCEPT
+-A INPUT -p udp -i $PRV -m multiport --dports 4789 -j ACCEPT
 #SSH
--A INPUT -m state --state NEW -m tcp -p tcp --dport 22 -j ACCEPT
+-A INPUT -m state --state NEW -m tcp -p tcp -i $PRV --dport 22 -j ACCEPT
+-A INPUT -m state --state NEW -m tcp -p tcp -i $BUILD --dport 22 -j ACCEPT
 #Neutron API
 -A INPUT -p tcp -m multiport --dports 9696 -j ACCEPT
 -A INPUT -j REJECT --reject-with icmp-host-prohibited
@@ -58,6 +69,8 @@ EOF
 systemctl stop iptables; systemctl start iptables
 
 Firewall: [nova*]
+PRV=eth0
+BUILD=eth1
 systemctl disable firewalld.service
 yum install -y iptables-services iptables-utils
 systemctl stop firewalld.service
@@ -71,13 +84,13 @@ cat << EOF > /etc/sysconfig/iptables
 -A INPUT -p icmp -j ACCEPT
 -A INPUT -i lo -j ACCEPT
 #vxlan
--A INPUT -p udp -m udp --dport 8472 -j ACCEPT
--A INPUT -p udp -m multiport --dports 4789 -j ACCEPT
+-A INPUT -p udp -m udp --dport 8472 -i $PRV -j ACCEPT
+-A INPUT -p udp -m multiport --dports 4789 -i $PRV -j ACCEPT
 #SSH
--A INPUT -m state --state NEW -m tcp -p tcp --dport 22 -j ACCEPT
+-A INPUT -m state --state NEW -m tcp -p tcp -i $PRV --dport 22 -j ACCEPT
+-A INPUT -m state --state NEW -m tcp -p tcp -i $BUILD --dport 22 -j ACCEPT
 #Nova VNC
--A INPUT -p tcp -m multiport --dports 5000:5999 -j ACCEPT
-
+-A INPUT -p tcp -m multiport --dports 5000:5999 -i $PRV -j ACCEPT
 -A INPUT -j REJECT --reject-with icmp-host-prohibited
 -A FORWARD -j REJECT --reject-with icmp-host-prohibited
 COMMIT
