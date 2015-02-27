@@ -39,7 +39,7 @@ VPN_NETWORK=10.90.0.0
 VPN_NETMASK=255.255.255.0
 INTERNAL_NETWORK=10.10.0.0
 INTERNAL_NETMASK=255.255.0.0
-EXTERNAL_IP='<PUBLIC DNS/IP OF HOST>'
+EXTERNAL_IP=router.`hostname -d | sed -e 's/prv.//g'`
 
 cat << EOF > /etc/openvpn/public.conf
 port 1194
@@ -100,26 +100,32 @@ passwd vpn
 
 * Open Firewall
 ```
+PRV=eth0
+BUILD=eth1
+DMZ=eth2
+EXT=eth3
+VPN=tun0
+
 systemctl enable firewalld
 systemctl start firewalld
-
-#Add tun0 to trusted interfaces EG:
-firewall-cmd --zone trusted --add-interface tun0 --permanent
-
-#Trust other internal networks EG:
-firewall-cmd --new-zone private --permanent
-firewall-cmd --set-target ACCEPT --zone private --permanent
-firewall-cmd --zone private --add-interface eth0 --permanent
-firewall-cmd --zone private --add-interface eth1 --permanent
-firewall-cmd --zone external --add-interface eth2 --permanent
-firewall-cmd --zone external --add-interface eth3 --permanent
-echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth0
-echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth1
-echo 'ZONE=external' >> /etc/sysconfig/network-scripts/ifcfg-eth2
-echo 'ZONE=external' >> /etc/sysconfig/network-scripts/ifcfg-eth3
+firewall-cmd --new-zone prv --permanent
+firewall-cmd --new-zone vpn --permanent
+firewall-cmd --new-zone build --permanent
+firewall-cmd --new-zone dmz --permanent
+firewall-cmd --add-service ssh --zone prv --permanent
+firewall-cmd --add-service ssh --zone build --permanent
+firewall-cmd --zone prv --add-interface $PRV --permanent
+firewall-cmd --zone build --add-interface $BUILD --permanent
+firewall-cmd --zone dmz --add-interface $DMZ --permanent
+firewall-cmd --zone external --add-interface $EXT --permanent
+echo 'ZONE=prv' >> /etc/sysconfig/network-scripts/ifcfg-$PRV
+echo 'ZONE=build' >> /etc/sysconfig/network-scripts/ifcfg-$BUILD
+echo 'ZONE=dmz' >> /etc/sysconfig/network-scripts/ifcfg-$DMZ
+echo 'ZONE=external' >> /etc/sysconfig/network-scripts/ifcfg-$EXT
 
 #Masquerade for internal network EG:
-firewall-cmd --zone=private --add-masquerade --permanent
+firewall-cmd --add-rich-rule 'rule family="ipv4" source address="10.110.0.0/16" masquerade' --zone prv --permanent
+firewall-cmd --add-rich-rule 'rule family="ipv4" source address="10.90.0.0/24" masquerade' --zone dmz --permanent
 
 #Allow incoming 1194 on external network EG:
 firewall-cmd --add-port 1194/tcp --zone external --permanent
