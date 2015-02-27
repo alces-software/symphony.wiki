@@ -228,6 +228,8 @@ virsh pool-autostart local
 ```
 firewall-cmd --add-port 49152-49215/tcp --zone prv --permanent
 firewall-cmd --add-port 49152-49215/tcp --zone prv
+sed -i -e 's/^#listen_tcp.*$/listen_tcp=1/g' /etc/libvirt/libvirtd.conf
+service libvirtd restart
 ```
 
 * Add Virtual Domains
