@@ -263,7 +263,7 @@ cat << EOF > /var/lib/glance/images/store_metadata.json
 "mountpoint": "/var/lib/glance/images"
 }
 EOF
-cat << EOF > /etc/exports
+cat << EOF >> /etc/exports
 /var/lib/glance/images 10.110.0.0/255.255.0.0(rw,no_root_squash,no_subtree_check,async)
 EOF
 
@@ -319,7 +319,7 @@ $STORAGE_PRVIP:/cinder
 EOF
 mkdir /cinder
 chown cinder:cinder /cinder
-cat << EOF > /etc/exports
+cat << EOF >> /etc/exports
 /cinder 10.110.0.0/255.255.0.0(rw,no_root_squash,no_subtree_check,async)
 EOF
 exportfs -av
