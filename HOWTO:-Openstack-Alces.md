@@ -196,7 +196,7 @@ systemctl enable openstack-keystone.service
 keystone service-create --name=keystone --type=identity --description="Keystone Identity service"
 keystone endpoint-create \
         --service keystone \
-        --publicurl "https://$FQDN" \
+        --publicurl "https://$FQDN:8080/keystone/v2.0" \
         --adminurl "http://$CONTROLLER_PRVIP:35357/v2.0" \
         --internalurl "http://$CONTROLLER_PRVIP:5000/v2.0"
 
