@@ -292,14 +292,14 @@ keystone service-create --name cinderv2 \
         --description "Cinder Volume Service"
 keystone endpoint-create \
         --service cinder \
-        --publicurl "https://$FQDN:8080/cinder/v1/\$(tenant_id)s" \
-        --adminurl "http://$STORAGE_PRVIP:8776/v1/\$(tenant_id)s" \
-        --internalurl "http://$STORAGE_PRVIP:8776/v1/\$(tenant_id)s"
+        --publicurl "https://$FQDN:8080/cinder/v1/%(tenant_id)s" \
+        --adminurl "http://$STORAGE_PRVIP:8776/v1/%(tenant_id)s" \
+        --internalurl "http://$STORAGE_PRVIP:8776/v1/%(tenant_id)s"
 keystone endpoint-create \
         --service cinderv2 \
-        --publicurl "https://$FQDN:8080/cinder/v2/\$(tenant_id)s" \
-        --adminurl "http://$STGPRV_IP:8776/v2/\$(tenant_id)s" \
-        --internalurl "http://$STGPRVIP:8776/v2/\$(tenant_id)s"
+        --publicurl "https://$FQDN:8080/cinder/v2/%(tenant_id)s" \
+        --adminurl "http://$STORAGE_PRVIP:8776/v2/%(tenant_id)s" \
+        --internalurl "http://$STORAGE_PRVIP:8776/v2/%(tenant_id)s"
 
 
 NB AFTER CINDER STORAGE SETUP
