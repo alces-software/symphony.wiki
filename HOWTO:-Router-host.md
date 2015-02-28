@@ -135,3 +135,14 @@ firewall-cmd --add-port 1194/tcp --zone external --permanent
 firewall-cmd --reload
 ```
 
+#Install Openstack clients
+```
+yum install -y python-cinderclient python-keystoneclient python-novaclient python-neutronclient python-glanceclient
+```
+
+#Enable dns
+```
+systemctl enable dnsmasq
+firewall-cmd --add-service dns --zone dmz --permanent
+firewall-cmd --reload
+```
