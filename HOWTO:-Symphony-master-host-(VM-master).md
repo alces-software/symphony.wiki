@@ -192,8 +192,10 @@ pcs constraint order start clvmd-clone then haVG-clone
 ```
 mkfs.ext4 -L users /dev/sharedVG/users
 pcs resource create usersFS Filesystem device="/dev/sharedVG/users" directory="/users" fstype="ext4" "options=defaults" op monitor interval=30s on-fail=fence --group='storage'
+pcs resource create appsFS Filesystem device="/dev/sharedVG/apps" directory="/opt/apps" fstype="ext4" "options=defaults" op monitor interval=30s on-fail=fence --group='storage'
 pcs resource create NFS Nfsserver nfs_ip='$IPSTGALIAS' nfsd_args="32" --group='storage'
 pcs resource create exportUsers exportfs options="rw,no_root_squash,no_subtree_check,sync" clientspec="10.110.0.0/255.255.0.0" directory="/users" fsid="10" unlock_on_stop="true" wait_for_leasetime_on_stop="true" --group='storage'
+pcs resource create exportApps exportfs options="rw,no_root_squash,no_subtree_check,sync" clientspec="10.110.0.0/255.255.0.0" directory="/opt/apps" fsid="11" unlock_on_stop="true" wait_for_leasetime_on_stop="true" --group='storage'
 pcs resource create storageIP IPaddr ip=$IPSTGALIAS cidr_netmask=24 --group storage
 pcs resource create NFSnotify nfsnotify source_host='$IPSTGALIAS' --group 'storage'
 pcs constraint location storage prefers $MASTER2.$DOMAIN
@@ -256,5 +258,4 @@ pcs constraint colocation add directory1 with haFS-clone
 pcs constraint order start haFS-clone then directory1
 
 ```
-
 
