@@ -60,3 +60,11 @@ SYMPHONY_DIRECTOR
 ```
 /var/lib/symphony/cobbler/bin/install_distro.sh sl6 local
 ```
+
+SYMPHONY_MONITOR
+
+nagios password:
+```
+htpasswd /etc/nagios/passwd nagiosadmin
+htpasswd /etc/nagios/passwd admin
+```
