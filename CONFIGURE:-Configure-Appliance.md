@@ -68,3 +68,8 @@ nagios password:
 htpasswd /etc/nagios/passwd nagiosadmin
 htpasswd /etc/nagios/passwd admin
 ```
+
+cobbler password:
+```
+htdigest /etc/cobbler/users.digest 'Cobbler' admin
+```
