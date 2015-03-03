@@ -121,6 +121,7 @@ puppet agent -t --environment=symphony
 * Set Password
 ```
 htpasswd /etc/nagios/passwd nagiosadmin
+htpasswd /etc/nagios/passwd admin
 ```
 
 * Restart
