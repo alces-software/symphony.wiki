@@ -2,40 +2,67 @@
 
 IDM - no support for wildcard domains so no bucket.monitor1.x.x
 
-SYMPHONY-DIRECTOR:
-scp /root/.ssh/id_symphony monitor1:/root/.ssh/.
-scp /root/.ssh/config monitor1:/root/.ssh/.
+# ssh key login
+* Create a cephmaster root key on a monitor and copy to all members of the ceph cluster:
+```
+ssh-keygen
+ssh-copy-id <all ceph members>
 
+scp .ssh/id_rsa* <all ceph monitors>:/root/.ssh/.
+```
 
 All Ceph:
+```
 useradd ceph -M -N -u 505
 echo "ceph ALL = (root) NOPASSWD:ALL" > /etc/sudoers.d/ceph
-sudo chmod 0440 /etc/sudoers.d/ceph
+chmod 0440 /etc/sudoers.d/ceph
 sed -i -e "s/^Defaults *requiretty$/#Defaults    requiretty/g" /etc/sudoers
+
+PRV_INT=em1.2
+BUILD_INT=em1
+DMZ_INT=
 
 systemctl enable firewalld
 systemctl start firewalld
-echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth0
-echo 'ZONE=private' >> /etc/sysconfig/network-scripts/ifcfg-eth1
+echo 'ZONE=prv' >> /etc/sysconfig/network-scripts/ifcfg-$PRV_INT
+echo 'ZONE=build' >> /etc/sysconfig/network-scripts/ifcfg-$BUILD_INT
+if ! [ -z "$DMZ_INT" ]; then
+  echo 'ZONE=dmz' >>  /etc/sysconfig/network-scripts/ifcfg-$DMZ_INT
+  firewall-cmd --add-interface $DMZ_INT --zone dmz --permanent
+fi
+firewall-cmd --new-zone prv --permanent
+firewall-cmd --new-zone build --permanent
+firewall-cmd --add-interface $PRV_INT --zone prv --permanent
+firewall-cmd --add-interface $BUILD_INT --zone build --permanent
+firewall-cmd --add-service ssh --zone prv --permanent
+firewall-cmd --add-service ssh --zone build --permanent
+firewall-cmd --reload
 
-firewall-cmd --new-zone private --permanent
-firewall-cmd --add-interface eth0 --zone private --permanent
-firewall-cmd --add-interface eth1 --zone private --permanent
-firewall-cmd --add-service ssh --zone private --permanent
-systemctl restart firewalld
+```
 
 MONITOR[1-x]:
+(required for now (march15))# echo 'check_obsoletes=1' >> /etc/yum/pluginconf.d/priorities.conf
+yum -y install snappy leveldb gdisk python-argparse gperftools-libs ceph
+
+GW[1-x]:
 yum -y install snappy leveldb gdisk python-argparse gperftools-libs ceph
 yum -y install httpd mod_fastcgi
-COPY_WITH_MODS /etc/httpd/conf/httpd.conf
+COPY_WITH_MODS /etc/httpd/conf/httpd.conf (ServerName)
 systemctl restart httpd
+
+
+
+
+
 yum -y install ceph-radosgw ceph radosgw-agent
 yum -y install qemu-kvm qemu-kvm-tools qemu-img qemu-guest-agent qemu-guest-agent-win32 libvirt
 yum -y install ceph-deploy
 
-firewall-cmd --zone=private --add-port=6789/tcp --permanent
-firewall-cmd --reload
 
+
+
+firewall-cmd --zone=prv --add-port=6789/tcp --permanent
+firewall-cmd --reload
 FSID=`uuidgen`
 
 COPY_WITH_MODS /etc/ceph/ceph.conf
@@ -54,10 +81,8 @@ scp /etc/ceph/ceph.* block1:/etc/ceph/.
 
 BLOCK[1-x]:
 yum -y install snappy leveldb gdisk python-argparse gperftools-libs ceph
-yum -y install qemu-kvm qemu-kvm-tools qemu-img qemu-guest-agent qemu-guest-agent-win32 libvirt
-yum -y install ceph-deploy
 
-firewall-cmd --zone=private --add-port=6800-7100/tcp --permanent
+firewall-cmd --zone=prv --add-port=6800-7100/tcp --permanent
 firewall-cmd --reload
 
 #partition data drive
