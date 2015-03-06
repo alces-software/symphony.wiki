@@ -374,12 +374,18 @@ export OS_TENANT_NAME=hpc
 neutron net-create hpc -- \
   --provider:network_type=flat \
   --provider:physical_network=physnet1
-neutron subnet-create --enable-dhcp hpc 10.110.0.0/16 --allocation-pool start=10.110.100.1,end=10.110.100.254 --gateway 10.110.0.10 --dns=10.110.0.10 --host-route destination=169.254.169.254/32,nexthop=10.110.100.0 --name hpc
+neutron subnet-create --enable-dhcp hpc 10.110.0.0/16 --allocation-pool start=10.110.100.1,end=10.110.100.254 --gateway 10.110.254.1 --dns=10.110.0.1 --host-route destination=169.254.169.254/32,nexthop=10.110.100.0 --name hpc
 neutron router-create hpc
 neutron port-create --fixed-ip subnet=hpc,ip_address=10.110.100.0 --name hpcrouter hpc
 neutron router-interface-add hpc port=hpcrouter
-
-
+export OS_TENANT_NAME=hpc
+neutron net-create build -- \
+  --provider:network_type=flat \
+  --provider:physical_network=physnet3
+neutron subnet-create --enable-dhcp hpc 10.78.0.0/16 --allocation-pool start=10.78.100.1,end=10.78.100.254 --name build
+neutron router-create build
+neutron port-create --fixed-ip subnet=build,ip_address=10.78.100.0 --name buildrouter build
+neutron router-interface-add build port=buildrouter
 #ovs-vsctl add-port br-hpc vi0 -- set Interface vi0 type=internal
 
 
