@@ -389,6 +389,8 @@ Neutron [ network1 ]
 DMZBR=em4.4
 #Which interface to use as our HPC/PRV bridge?
 PRVBR=em4.2
+#Which interface to use as our HPC/BUILD bridge?
+BUILDBR=em4
 
 #Packages
 yum install -y openstack-neutron openstack-neutron-openvswitch openstack-neutron-ml2
@@ -434,6 +436,14 @@ ONBOOT=yes
 BOOTPROTO=none
 EOF
 
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-build
+DEVICE=br-build
+DEVICETYPE=ovs
+TYPE=OVSBridge
+ONBOOT=yes
+BOOTPROTO=none
+EOF
+
 cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-dmz
 DEVICE=br-dmz
 DEVICETYPE=ovs
@@ -464,13 +474,27 @@ HOTPLUG=no
 VLAN=yes
 EOF
 
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-$BUILDBR
+DEVICE=$BUILDBR
+ONBOOT=yes
+DEVICETYPE=ovs
+TYPE=OVSPort
+OVS_BRIDGE=br-build
+BOOTPROTO=none
+HOTPLUG=no
+VLAN=yes
+EOF
+
+ifdown $BUILDBR
 ifdown $PRVBR
 ifdown $DMZBR
+ifup $BUILDBR
 ifup $PRVBR
 ifup $DMZBR
 ifup br-dmz
 ifup br-hpc
 ifup br-int
+ifup br-build
 
 cat << EOF >> /etc/sysctl.conf
 net.ipv4.ip_forward=1
@@ -550,6 +574,8 @@ nova [nova1]
 DMZBR=em2.4
 #Which interface to use as our HPC/PRV bridge?
 PRVBR=em2.2
+#Which interface to use as our HPC/BUILD bridge?
+PRVBR=em2.2
 
 #Packages
 yum -y  install python-novaclient crudini openstack-utils openstack-neutron openvswitch openstack-neutron-openvswitch openstack-neutron-ml2 openstack-nova-compute sysfsutils
@@ -596,6 +622,14 @@ ONBOOT=yes
 BOOTPROTO=none
 EOF
 
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-build
+DEVICE=br-build
+DEVICETYPE=ovs
+TYPE=OVSBridge
+ONBOOT=yes
+BOOTPROTO=none
+EOF
+
 cat << EOF > /etc/sysconfig/network-scripts/ifcfg-$PRVBR
 DEVICE=$PRVBR
 VLAN=yes
@@ -618,11 +652,24 @@ BOOTPROTO=none
 HOTPLUG=no
 EOF
 
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-$BUILDBR
+DEVICE=$BUILDBR
+ONBOOT=yes
+VLAN=yes
+DEVICETYPE=ovs
+TYPE=OVSPort
+OVS_BRIDGE=br-build
+BOOTPROTO=none
+HOTPLUG=no
+EOF
+
 ifup br-int
 ifup br-hpc
 ifup br-dmz
+ifup br-build
 ifup $PRVBR
 ifup $DMZBR
+ifup $BUILDBR
 
 service openstack-nova-compute start
 service libvirtd start
