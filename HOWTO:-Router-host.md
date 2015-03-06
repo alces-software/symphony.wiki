@@ -146,3 +146,9 @@ systemctl enable dnsmasq
 firewall-cmd --add-service dns --zone dmz --permanent
 firewall-cmd --reload
 ```
+
+# Install detector endpoint
+
+```
+curl -L https://raw.githubusercontent.com/alces-software/symphony-detector-endpoint/master/scripts/install | /bin/bash
+```
