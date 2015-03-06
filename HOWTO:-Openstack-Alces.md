@@ -382,7 +382,7 @@ export OS_TENANT_NAME=hpc
 neutron net-create build -- \
   --provider:network_type=flat \
   --provider:physical_network=physnet3
-neutron subnet-create --enable-dhcp hpc 10.78.0.0/16 --allocation-pool start=10.78.100.1,end=10.78.100.254 --name build
+neutron subnet-create --enable-dhcp build 10.78.0.0/16 --allocation-pool start=10.78.100.1,end=10.78.100.254 --name build
 neutron router-create build
 neutron port-create --fixed-ip subnet=build,ip_address=10.78.100.0 --name buildrouter build
 neutron router-interface-add build port=buildrouter
