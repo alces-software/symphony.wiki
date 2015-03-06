@@ -732,6 +732,16 @@ alces sync -c push symphony-repo symphony-monitor
 
 * Symphony detector endpoint
 
-```
+  ```
 curl -L https://raw.githubusercontent.com/alces-software/symphony-detector-endpoint/master/scripts/install | /bin/bash
-```
+  ```
+
+* Symphony management dashboard
+
+  * Install the package:
+
+    ```
+curl -L https://raw.githubusercontent.com/alces-software/symphony-management-dashboard/master/scripts/install | /bin/bash
+    ```
+
+  * Modify `/opt/symphony-management-dashboard/htdocs/index.html` to replace "your cluster" with the name of the cluster.
