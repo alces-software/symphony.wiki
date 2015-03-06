@@ -729,3 +729,9 @@ su -
 alces facility install stack https://github.com/alces-software/clusterware-stack
 alces sync -c push symphony-repo symphony-monitor
 ```
+
+* Symphony detector endpoint
+
+```
+curl -L https://raw.githubusercontent.com/alces-software/symphony-detector-endpoint/master/scripts/install | /bin/bash
+```
