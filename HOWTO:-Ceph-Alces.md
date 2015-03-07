@@ -78,11 +78,13 @@ yum -y install ceph-radosgw ceph radosgw-agent
 firewall-cmd --zone=prv --add-port=6800-7100/tcp --permanent
 firewall-cmd --reload
 
-DEVICE=/dev/vdb
+#pre formatted fstab mountpoint, mounting fs up correctly
+EXISTING_MP=/mnt/osd1
 OSDUUID=`uuidgen`
 OSDID=`ceph osd create $OSDUUID`
 mkdir /var/lib/ceph/osd/ceph-$OSDID
-echo "/dev/$DEVICE /var/lib/ceph/osd/ceph-$OSDID" >> /etc/fstab
+umount $EXISTING_MP
+sed -i -e "s|$EXISTING_MP|/var/lib/ceph/osd/ceph-$OSDID|g" /etc/fstab
 mount /var/lib/ceph/osd/ceph-$OSDID
 ceph-osd -i $OSDID --mkfs --mkkey --osd-uuid $OSDUUID
 ceph auth add osd.$OSDID osd 'allow *' mon 'allow profile osd' -i /var/lib/ceph/osd/ceph-$OSDID/keyring
