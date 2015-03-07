@@ -29,11 +29,14 @@ echo 'ZONE=build' >> /etc/sysconfig/network-scripts/ifcfg-$BUILD_INT
 if ! [ -z "$DMZ_INT" ]; then
   echo 'ZONE=dmz' >>  /etc/sysconfig/network-scripts/ifcfg-$DMZ_INT
   firewall-cmd --add-interface $DMZ_INT --zone dmz --permanent
+  firewall-cmd --add-interface $DMZ_INT --zone dmz
 fi
 firewall-cmd --new-zone prv --permanent
 firewall-cmd --new-zone build --permanent
 firewall-cmd --add-interface $PRV_INT --zone prv --permanent
 firewall-cmd --add-interface $BUILD_INT --zone build --permanent
+firewall-cmd --add-interface $PRV_INT --zone prv
+firewall-cmd --add-interface $BUILD_INT --zone build
 firewall-cmd --add-service ssh --zone prv --permanent
 firewall-cmd --add-service ssh --zone build --permanent
 firewall-cmd --reload
