@@ -11,7 +11,7 @@ ssh-copy-id <all ceph members>
 scp .ssh/id_rsa* <all ceph monitors>:/root/.ssh/.
 ```
 
-All Ceph:
+##All Ceph:
 ```
 useradd ceph -M -N -u 505
 echo "ceph ALL = (root) NOPASSWD:ALL" > /etc/sudoers.d/ceph
@@ -38,29 +38,13 @@ firewall-cmd --add-service ssh --zone prv --permanent
 firewall-cmd --add-service ssh --zone build --permanent
 firewall-cmd --reload
 
-```
-
-MONITOR[1-x]:
 (required for now (march15))# echo 'check_obsoletes=1' >> /etc/yum/pluginconf.d/priorities.conf
 yum -y install snappy leveldb gdisk python-argparse gperftools-libs ceph
 
-GW[1-x]:
-yum -y install snappy leveldb gdisk python-argparse gperftools-libs ceph
-yum -y install httpd mod_fastcgi
-COPY_WITH_MODS /etc/httpd/conf/httpd.conf (ServerName)
-systemctl restart httpd
+```
 
-
-
-
-
-yum -y install ceph-radosgw ceph radosgw-agent
-yum -y install qemu-kvm qemu-kvm-tools qemu-img qemu-guest-agent qemu-guest-agent-win32 libvirt
-yum -y install ceph-deploy
-
-
-
-
+##MONITOR[1-x]:
+```
 firewall-cmd --zone=prv --add-port=6789/tcp --permanent
 firewall-cmd --reload
 FSID=`uuidgen`
@@ -78,22 +62,28 @@ touch /var/lib/ceph/mon/ceph-monitor1/sysvinit
 chkconfig ceph on
 #Copy config to each block client
 scp /etc/ceph/ceph.* block1:/etc/ceph/.
+```
 
-BLOCK[1-x]:
-yum -y install snappy leveldb gdisk python-argparse gperftools-libs ceph
+##GW[1-x]:
+```
+yum -y install httpd mod_fastcgi
+COPY_WITH_MODS /etc/httpd/conf/httpd.conf (ServerName)
+systemctl restart httpd
+yum -y install ceph-radosgw ceph radosgw-agent
 
+```
+
+##BLOCK[1-x]:
+```
 firewall-cmd --zone=prv --add-port=6800-7100/tcp --permanent
 firewall-cmd --reload
 
-#partition data drive
-parted -a optimal /dev/vdb mklabel gpt
-parted -a optimal /dev/vdb mkpart primary 0% 100%
-mkfs -t ext4 /dev/vdb1
-
+DEVICE=/dev/vdb
 OSDUUID=`uuidgen`
 OSDID=`ceph osd create $OSDUUID`
 mkdir /var/lib/ceph/osd/ceph-$OSDID
-mount -o user_xattr /dev/vdb1 /var/lib/ceph/osd/ceph-$OSDID
+echo "/dev/$DEVICE /var/lib/ceph/osd/ceph-$OSDID" >> /etc/fstab
+mount /var/lib/ceph/osd/ceph-$OSDID
 ceph-osd -i $OSDID --mkfs --mkkey --osd-uuid $OSDUUID
 ceph auth add osd.$OSDID osd 'allow *' mon 'allow profile osd' -i /var/lib/ceph/osd/ceph-$OSDID/keyring
 ceph osd crush add-bucket `hostname -s` host
