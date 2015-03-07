@@ -18,8 +18,8 @@ echo "ceph ALL = (root) NOPASSWD:ALL" > /etc/sudoers.d/ceph
 chmod 0440 /etc/sudoers.d/ceph
 sed -i -e "s/^Defaults *requiretty$/#Defaults    requiretty/g" /etc/sudoers
 
-PRV_INT=em1.2
-BUILD_INT=em1
+PRV_INT=bond0.2
+BUILD_INT=bond0
 DMZ_INT=
 
 systemctl enable firewalld
