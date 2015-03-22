@@ -79,7 +79,8 @@ firewall-cmd --reload
 ```
 yum -y install ypbind
 NISDOMAIN='cluster'
-echo "domain $NISDOMAIN server 127.0.0.1" >> /etc/yp.conf
+NISMASTER='10.110.0.11'
+echo "domain $NISDOMAIN server $NISMASTER" >> /etc/yp.conf
 nisdomainname $NISDOMAIN
 echo "NISDOMAIN=$NISDOMAIN" >> /etc/sysconfig/network
 sed -i -e 's/^passwd:.*/passwd:     files nis/g' \
