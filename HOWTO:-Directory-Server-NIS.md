@@ -73,6 +73,7 @@ firewall-cmd --add-interface eth0 --zone trusted --permanent
 firewall-cmd --add-interface eth1 --zone private --permanent
 firewall-cmd --add-service ssh --zone private --permanent
 firewall-cmd --reload
+```
 
 * Client
 ```
