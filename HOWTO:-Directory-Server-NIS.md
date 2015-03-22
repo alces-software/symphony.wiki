@@ -89,3 +89,44 @@ sed -i -e 's/^passwd:.*/passwd:     files nis/g' \
 chkconfig ypbind on
 service ypbind start
 ```
+
+## Enabling a secondary NIS slave
+```
+on master:
+create /var/yp/ypservers file naming slaves (one per line)
+edit /var/yp/Makefile
+ - set NOPUSH=false
+ - change the maps to be built to the minimum set you need;
+    e.g. change the line that says
+
+all: passwd group hosts rpc services netid protocols mail shadow netgroup
+
+to say
+
+all:  passwd group hosts shadow
+
+ - start ypxfrd and yppasswdd services, and chkconfig them on
+ - restart ypserv
+ - cd /var/yp; make
+
+on slave:
+ - install ypbind ypserv yp-tools
+ - set nis domain name "nisdomainname mydomain"
+ - configure NIS domain on reboot; add "NISDOMAIN=mydomain" to /etc/sysconfig/network
+ - Add to /etc/yp.conf
+domain <nisdomainname> server localhost
+ - run /usr/lib64/yp/ypinit -s <NIS master hostname>
+ - look for errors; fix if necessary
+ - restart ypserv and ypbind processes in that order
+ - test
+   - ypwhich should return localhost
+   - ypcat passwd should return contents of master NIS service
+
+
+on clients:
+ - edit the /etc/yp.conf file
+ - add one line at the top for the NIS master, and one line underneath for each nis slave, e.g.
+
+   domain mydomain server 10.10.0.11
+   domain mydomain server 10.10.0.12
+```
