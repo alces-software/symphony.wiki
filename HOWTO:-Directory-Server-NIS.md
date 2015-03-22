@@ -43,9 +43,10 @@ mkdir -m 755 /users
 
 * Configure yp
 ```
-echo "domain cluster server 127.0.0.1" >> /etc/yp.conf
-nisdomainname cluster
-echo "NISDOMAIN=cluster" >> /etc/sysconfig/network
+NISDOMAIN='cluster'
+echo "domain $NISDOMAIN server 127.0.0.1" >> /etc/yp.conf
+nisdomainname $NISDOMAIN
+echo "NISDOMAIN=$NISDOMAIN" >> /etc/sysconfig/network
 PRVNETMASK='255.255.0.0'
 PRVNETWORK='10.10.0.0'
 cat << EOF > /var/yp/securenets
@@ -73,3 +74,16 @@ firewall-cmd --add-interface eth1 --zone private --permanent
 firewall-cmd --add-service ssh --zone private --permanent
 firewall-cmd --reload
 
+* Client
+```
+yum -y install ypbind
+NISDOMAIN='cluster'
+echo "domain $NISDOMAIN server 127.0.0.1" >> /etc/yp.conf
+nisdomainname $NISDOMAIN
+echo "NISDOMAIN=$NISDOMAIN" >> /etc/sysconfig/network
+sed -i -e 's/^passwd:.*/passwd:     files nis/g' \
+-e 's/^shadow:.*/shadow:     files nis/g' \
+-e 's/^group.*/group:      files nis/g' /etc/nsswitch.conf
+chkconfig ypbind on
+service ypbind start
+```
