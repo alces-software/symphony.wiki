@@ -139,6 +139,10 @@ quit
 RabbitMQ [controller1]
 yum install -y rabbitmq-server
 echo "rabbitmq        -       nofile  102400" >> /etc/security/limits.conf
+cat << EOF > /etc/rabbitmq/rabbitmq-env.conf
+ulimit -S -n 102400
+EOF
+chown rabbitmq:rabbitmq /etc/rabbitmq/rabbitmq-env.conf
 systemctl enable rabbitmq-server
 systemctl start rabbitmq-server
 firewall-cmd --add-port 5672/tcp --zone prv --permanent
