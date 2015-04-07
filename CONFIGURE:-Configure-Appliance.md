@@ -10,8 +10,11 @@ service httpd stop; service puppetmaster start; sleep 20; service puppetmaster s
 * Regenerate keys + puppet config
 ```
 /var/lib/symphony/director/bin/install_keys.sh
+```
+
+```
 /var/lib/symphony/puppet/bin/prepare_modules.sh
-/var/lib/symphony/director/bin/reset_openvpn_keys.sh
+sh /var/lib/symphony/director/bin/reset_openvpn_keys.sh
 ```
 
 ## Install
