@@ -115,7 +115,7 @@ kinit admin
 ipa dnszone-mod --forwarder=10.78.254.1 10.in-addr.arpa.
 ipa dnszone-mod --forwarder=10.78.254.1 prv.$domain
 ipa dnszone-mod --forwarder=10.78.254.1 $domain
-
+ipa dnszone-mod prv.$domain --forward-policy=first
 ipa config-mod --defaultshell /bin/bash
 ipa config-mod --homedirectory /users
 ipa group-add ClusterUsers --desc="Generic Cluster Users"
