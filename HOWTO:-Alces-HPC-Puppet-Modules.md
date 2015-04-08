@@ -31,6 +31,7 @@ curl https://raw.githubusercontent.com/ste78/puppet-alcesbase/symphony/autoclone
 * Add a headnode to cobbler:
 
 * Create <hostname.yaml> hiera override file on symphony-director:
+```
 cat << EOF > /etc/puppet/environments/symphony/hieradata/headnode1.yaml
 symphonyrepo::yum::enable_symphonyrepos:
  - epel
@@ -38,7 +39,7 @@ symphonyrepo::yum::enable_symphonyrepos:
  - alceshpc-base
  - alceshpc-extras
 EOF
-
+```
 * Copy symphony keys and config to the new headnode
 ```
 scp /root/.ssh/config headnode1:/root/.ssh/.
