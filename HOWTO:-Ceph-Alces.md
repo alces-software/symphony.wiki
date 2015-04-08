@@ -113,4 +113,36 @@ if ( mount | grep -q /var/lib/ceph/osd/ceph-$OSDID ); then
 fi
 done
 chkconfig ceph on
+```
 
+##Recovering from lost OSDs
+
+If an OSD fails because of a disk failure, then Ceph should automatically re-replicate data if it can to work around the missing devices. If you don't have enough capacity to generate new replicas (i.e. you already had a over-capacity warning flagged before a single OSD failed), then the filesystem may pause and wait for the OSDs to come back. 
+
+To replace a missing OSD, do the following (using osd.32 in the example below):
+
+* Disable the OSD in Ceph, if it hasn't already been disabled due to its failure (run this command on any Ceph server):
+```
+ceph osd out osd.32
+```
+
+* Clean up the Ceph OSD server. This includes stopping the Ceph OSD daemon if it's still running, replacing the disk, rebooting the server, recreating the underlying XFS filesystem and mounting it back up, including any journals you were using. Make sure the Ceph OSD daemon for the disk to be replaced is NOT running. 
+
+* Disable and permanently remove the OSD from Ceph (run these commands on any Ceph server):
+```
+ceph osd crush remove osd.32
+ceph auth del osd.32
+ceph osd rm 32
+```
+
+* Create the new OSD; run these commands on the Ceph OSD server itself as root:
+```
+ceph osd create
+ceph-osd -i 32 --mkfs --mkkey
+ceph auth add osd.32 osd 'allow *' mon 'allow profile osd' -i /var/lib/ceph/osd/ceph-32/keyring
+ceph osd crush add osd.32 1.0 host=`hostname -s`
+touch /var/lib/ceph/osd/ceph-32/sysvinit
+/etc/init.d/ceph start osd.32
+```
+
+* Use ```ceph -s``` on any Ceph server to view recovery I/O. Use ```ceph osd tree``` to check that the new OSD is part of the filesystem again and marked as up. 
