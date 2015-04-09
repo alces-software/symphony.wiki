@@ -30,6 +30,7 @@ puppet agent -t --environment=symphony
 
 SYMPHONY REPO
 ```
+service mongod restart
 sudo -u apache pulp-manage-db
 service httpd restart
 service pulp_workers restart
