@@ -112,10 +112,22 @@ firewall-cmd --reload
 ```
 domain=mycluster.compute.estate
 kinit admin
-ipa dnszone-mod --forwarder=10.78.254.1 10.in-addr.arpa.
-ipa dnszone-mod --forwarder=10.78.254.1 prv.$domain
-ipa dnszone-mod --forwarder=10.78.254.1 $domain
-ipa dnszone-mod prv.$domain --forward-policy=first
+#pre 7.1
+#ipa dnszone-mod --forwarder=10.78.254.1 10.in-addr.arpa.
+#ipa dnszone-mod --forwarder=10.78.254.1 prv.$domain
+#ipa dnszone-mod --forwarder=10.78.254.1 $domain
+#ipa dnszone-mod prv.$domain --forward-policy=first
+
+ipa dnszone-add prv.$domain --name-server directory1.prv.$domain.
+ipa dnsforwardzone-add mgt.$domain. --forwarder 10.78.254.1 --forward-policy=only
+ipa dnsforwardzone-add ib.$domain. --forwarder 10.78.254.1 --forward-policy=only
+ipa dnsrecord-add $domain. ib --ns-rec=symphony-director
+ipa dnsrecord-add $domain. mgt --ns-rec=symphony-director
+ipa dnsrecord-add $domain. prv --ns-rec=directory1.$domain.
+ipa dnsrecord-add $domain symphony-director --a-ip-address=10.78.254.1
+
+
+
 ipa config-mod --defaultshell /bin/bash
 ipa config-mod --homedirectory /users
 ipa group-add ClusterUsers --desc="Generic Cluster Users"
