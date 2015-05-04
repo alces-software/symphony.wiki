@@ -113,6 +113,17 @@ firewall-cmd --reload
 puppet agent -t --environment=symphony
 ```
 
+## (STAGE 4) Configure
+
+* Symphony Toolset
+
+```
+yum -y install libgenders-devel bzip2 genders libyaml-devel gcc zlib 
+curl -L "https://raw.githubusercontent.com/alces-software/clusterware/master/scripts/bootstrap" | /bin/bash
+su -
+alces facility install stack https://github.com/alces-software/clusterware-stack
+
+```
 * Restart
 ```
 shutdown -r now
