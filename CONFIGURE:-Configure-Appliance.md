@@ -65,7 +65,7 @@ SYMPHONY_DIRECTOR
 /var/lib/symphony/cobbler/bin/install_distro.sh sl6 local
 ```
 
-  * Modify /opt/symphony-management-dashboard/htdocs/index.html to replace "your cluster" with the name of the cluster.
+  * Modify /opt/symphony-management-dashboard/htdocs/index.html to replace "unconfigured" with the name of the cluster.
 
 SYMPHONY_MONITOR
 
