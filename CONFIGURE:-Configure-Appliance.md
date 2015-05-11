@@ -4,7 +4,7 @@
 
 * Fix puppet (generate initial ssl certs)
 ```
-service httpd stop; service puppetmaster start; sleep 20; service puppetmaster stop; service httpd start
+service httpd stop; rm -rf /var/lib/puppet/ssl/*; service puppetmaster start; sleep 20; service puppetmaster stop; service httpd start
 ```
 
 * Regenerate keys + puppet config
