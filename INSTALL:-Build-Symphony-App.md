@@ -124,6 +124,19 @@ su -
 alces facility install stack https://github.com/alces-software/clusterware-stack
 
 ```
+
+* NFS
+
+```
+yum -y install nfs
+systemctl enable nfs-server
+service nfs start
+cat << EOF > /etc/exports
+/opt/clusterware/ 10.78.0.0/16(ro,no_root_squash,no_subtree_check,sync)
+EOF
+firewall-cmd --add-service nfs --zone build --permanent
+```
+
 * Restart
 ```
 shutdown -r now
