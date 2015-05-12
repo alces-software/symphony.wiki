@@ -17,6 +17,38 @@
 ### Pre-requisites
 
 * Prepare VMs, in this example we use standard vm containers with 2 virtual interfaces (eth0,eth1)
+```
+name=$1
+if [ -z $name ]; then
+  echo "Please specify tail" >&2
+  exit 1
+fi
+
+if [ -f /opt/vm/directory1.$name.qcow2 ]; then
+  echo "$name already exists" >&2
+  exit 1
+fi
+
+qemu-img create -f qcow2 /opt/vm/directory1.$name.qcow2 32G
+
+virsh pool-refresh local
+
+
+virt-install --connect qemu:///system \
+    --virt-type kvm \
+    --pxe \
+    --network bridge=build.sfn2 \
+    --network bridge=build.sfn \
+    --os-variant rhel6 \
+    --name directory1.$name \
+    --disk vol=local/directory1.$name.qcow2,format=qcow2 \
+    --ram 4096 \
+    --vcpus=2 \
+    --check-cpu \
+    --hvm \
+    --graphics=vnc,keymap=en-gb \
+    --accelerate
+```
 * Add dns management for your private cluster LAN in cobbler by adding the domain tail to the relevant manage_forward_zones and manage_reverse_zones and then creating the zone templates.
 * Enable symphony epel repository in hiera for target node
 
