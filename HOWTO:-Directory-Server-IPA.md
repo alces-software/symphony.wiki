@@ -153,10 +153,12 @@ kinit admin
 ipa dnszone-add prv.$domain --name-server directory1.prv.$domain.
 ipa dnsforwardzone-add mgt.$domain. --forwarder 10.78.254.1 --forward-policy=only
 ipa dnsforwardzone-add ib.$domain. --forwarder 10.78.254.1 --forward-policy=only
+ipa dnsrecord-add $domain. prv --ns-rec=directory1.prv.$domain.
+ipa dnsrecord-add $domain symphony-director --a-ip-address=10.78.254.1
 ipa dnsrecord-add $domain. ib --ns-rec=symphony-director
 ipa dnsrecord-add $domain. mgt --ns-rec=symphony-director
-ipa dnsrecord-add $domain. prv --ns-rec=directory1.$domain.
-ipa dnsrecord-add $domain symphony-director --a-ip-address=10.78.254.1
+
+
 
 
 
