@@ -130,3 +130,28 @@ on clients:
    domain mydomain server 10.10.0.11
    domain mydomain server 10.10.0.12
 ```
+
+
+# Cobbler setup
+
+```
+#Install NIS if available
+if ! [ -z "$nis_master" ] && ! [ -z "$nis_domain" ]; then
+  yum -e 0 -y --config http://symphony-repo.mgt.symphony.local/configs/$tree/yum.conf --enablerepo epel install ypbind
+  echo "domain $nis_domain server $nis_master" >> /etc/yp.conf
+  if ! [ -z "$nis_slave" ]; then
+    echo "domain $nis_domain server $nis_slave" >> /etc/yp.conf
+  fi
+  nisdomainname $nis_domain
+  echo "NISDOMAIN=$nis_domain" >> /etc/sysconfig/network
+  sed -i -e 's/^passwd:.*/passwd:     files nis/g' \
+    -e 's/^shadow:.*/shadow:     files nis/g' \
+    -e 's/^group.*/group:      files nis/g' /etc/nsswitch.conf
+  chkconfig ypbind on
+fi
+
+cobbler system edit --name $n --in-place --ksmeta="nis_domain=<name>"
+cobbler system edit --name $n --in-place --ksmeta="nis_master=<ip1>"
+cobbler system edit --name $n --in-place --ksmeta="nis_slave=<ip2>"
+
+```
