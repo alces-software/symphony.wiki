@@ -257,5 +257,16 @@ pcs resource meta directory1 allow-migrate=true
 pcs constraint colocation add directory1 with haFS-clone
 pcs constraint order start haFS-clone then directory1
 
+pcs resource create symphony-app VirtualDomain config=/opt/ha/vmconfigs/symphony-app-v1.0.3-$CLUSTER.xml migration_transport="ssh" hypervisor=qemu:///system
+pcs resource meta symphony-app allow-migrate=true
+pcs constraint colocation add symphony-app with haFS-clone
+pcs constraint order start haFS-clone then symphony-app
+
+MACHINE=headnode1
+pcs resource create $MACHINE VirtualDomain config=/opt/ha/vmconfigs/$MACHINE.$CLUSTER.xml migration_transport="ssh" hypervisor=qemu:///system
+pcs resource meta $MACHINE allow-migrate=true
+pcs constraint colocation add $MACHINE with haFS-clone
+pcs constraint order start haFS-clone then $MACHINE
+
 ```
 
