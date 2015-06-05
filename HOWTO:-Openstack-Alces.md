@@ -154,6 +154,9 @@ rabbitmqctl add_user openstackservices '<PASSWORD>'
 rabbitmqctl set_permissions openstackservices ".*" ".*" ".*"
 
 KeyStone [controller1]
+openssl rand -hex 10
+add the new serive token to /opt/admin/alces/junoconfigs/bin/vars
+
 #Install packages
 yum install -y openstack-keystone openstack-utils
 #Copy in configs
