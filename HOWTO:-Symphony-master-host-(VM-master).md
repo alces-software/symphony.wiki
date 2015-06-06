@@ -129,8 +129,8 @@ pcs cluster setup --start --name $CLUSTER $MASTER1.$DOMAIN  $MASTER2.$DOMAIN
 
 * Create the stonith devices
 ```
-pcs stonith create ipmi_master1 fence_ipmilan params ipaddr="$IPMASTER1BMC" login="admin" passwd="$BMCPASSWORD" power_wait="10" lanplus="1" method="cycle" pcmk_host_list="$MASTER1.$DOMAIN" pcmk_host_check="static-list"
-pcs stonith create ipmi_master2 fence_ipmilan params ipaddr="$IPMASTER2BMC" login="admin" passwd="$BMCPASSWORD" power_wait="10" lanplus="1" method="cycle" pcmk_host_list="$MASTER2.$DOMAIN" pcmk_host_check="static-list"
+pcs stonith create ipmi_master1 fence_ipmilan params ipaddr="$IPMASTER1BMC" login="admin" passwd="$BMCPASSWORD" power_wait="10" lanplus="1" method="cycle" pcmk_host_list="$MASTER1.$DOMAIN" cipher=1 pcmk_host_check="static-list"
+pcs stonith create ipmi_master2 fence_ipmilan params ipaddr="$IPMASTER2BMC" login="admin" passwd="$BMCPASSWORD" power_wait="10" lanplus="1" method="cycle" pcmk_host_list="$MASTER2.$DOMAIN"  cipher=1 pcmk_host_check="static-list"
 
 pcs constraint location ipmi_master1 prefers $MASTER2.$DOMAIN
 pcs constraint location ipmi_master2 prefers $MASTER1.$DOMAIN
