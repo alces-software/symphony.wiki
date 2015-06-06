@@ -37,8 +37,6 @@ source ./vars
 ```
 VPN_NETWORK=10.90.0.0
 VPN_NETMASK=255.255.255.0
-INTERNAL_NETWORK=10.10.0.0
-INTERNAL_NETMASK=255.255.0.0
 EXTERNAL_IP=router.`hostname -d | sed -e 's/prv.//g'`
 
 cat << EOF > /etc/openvpn/public.conf
@@ -51,7 +49,6 @@ key /etc/openvpn/easyrsa/keys/server.key
 dh /etc/openvpn/easyrsa/keys/dh2048.pem
 server $VPN_NETWORK $VPN_NETMASK
 ifconfig-pool-persist ipp.txt
-push "route $INTERNAL_NETWORK $INTERNAL_NETMASK"
 push "route 10.200.0.0 255.255.0.0"
 duplicate-cn
 keepalive 10 120
