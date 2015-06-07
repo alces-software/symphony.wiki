@@ -721,6 +721,9 @@ yum -y install openstack-dashboard httpd mod_wsgi memcached python-memcached mod
 systemctl enable httpd.service memcached.service
 systemctl start httpd.service memcached.service
 
+firewall-cmd --add-service http --zone dmz --permanent
+firewall-cmd --reload
+
 HEAT [controller]
 
 yum -y install openstack-heat-api openstack-heat-api-cfn openstack-heat-engine \
