@@ -291,6 +291,8 @@ yum -y install python-cinderclient
 
 #Database
 echo "CREATE DATABASE cinder" | mysql -u root -p
+#Re-source vars
+. /opt/admin/alces/junoconfigs/bin/vars
 
 keystone service-create --name cinder \
         --type volume \
@@ -353,6 +355,8 @@ Neutron [ controller1 ]
 #Packages
 yum -y install python-neutronclient
 #Auth
+#Re-source vars
+. /opt/admin/alces/junoconfigs/bin/vars
 keystone service-create --name neutron \
          --type network \
          --description "OpenStack Networking Service"
@@ -400,11 +404,11 @@ neutron router-interface-add build port=buildrouter
 Neutron [ network1 ]
 
 #Which interface to use as our DMZ bridge?
-DMZBR=em4.4
+DMZBR=eth5
 #Which interface to use as our HPC/PRV bridge?
-PRVBR=em4.2
+PRVBR=eth3
 #Which interface to use as our HPC/BUILD bridge?
-BUILDBR=em4
+BUILDBR=eth4
 
 #Packages
 yum install -y openstack-neutron openstack-neutron-openvswitch openstack-neutron-ml2
@@ -578,6 +582,7 @@ systemctl start openstack-nova-scheduler
 systemctl enable openstack-nova-conductor
 systemctl start openstack-nova-conductor
 
+yum -y install httpd
 chown apache:apache /etc/certs/apache_*
 chown nova:nova /etc/certs/nova_*
 chown nginx:nginx /etc/certs/nginx_*
@@ -710,7 +715,8 @@ yum -y install openstack-dashboard httpd mod_wsgi memcached python-memcached mod
 
 /opt/admin/alces/junoconfigs/bin/install.sh controller/etc/httpd/conf.d/openstack-dashboard.conf /etc/httpd/conf.d/openstack-dashboard.conf 
 
-/opt/admin/alces/junoconfigs/bin/install.sh controller/etc/httpd/conf.d/redirect.conf /etc/httpd/conf.d/redirect.conf
+#/opt/admin/alces/junoconfigs/bin/install.sh controller/etc/httpd/conf.d/redirect.conf /etc/httpd/conf.d/redirect.conf
+/opt/admin/alces/junoconfigs/bin/install.sh controller/etc/httpd/conf.d/redirect-to-https.conf /etc/httpd/conf.d/redirect.conf
 
 systemctl enable httpd.service memcached.service
 systemctl start httpd.service memcached.service
