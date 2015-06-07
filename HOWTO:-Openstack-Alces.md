@@ -267,7 +267,7 @@ chown glance:glance /var/lib/glance/images/
 . /opt/admin/alces/junoconfigs/bin/vars
 cat << EOF > /var/lib/glance/images/store_metadata.json
 {
-"id": $GLANCEUUID,
+"id": "$GLANCEUUID",
 "mountpoint": "/var/lib/glance/images"
 }
 EOF
