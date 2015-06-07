@@ -712,22 +712,8 @@ yum -y install openstack-dashboard httpd mod_wsgi memcached python-memcached mod
 
 /opt/admin/alces/junoconfigs/bin/install.sh controller/etc/httpd/conf.d/redirect.conf /etc/httpd/conf.d/redirect.conf
 
-cat << EOF > /usr/lib/python2.7/site-packages/keystone/identity/backends/custom.py
 systemctl enable httpd.service memcached.service
 systemctl start httpd.service memcached.service
-
-from __future__ import absolute_import
-import pam
-from . import sql
-class Identity(sql.Identity):
-  def _check_password(self, password, user_ref):
-    username = user_ref.get('name')
-    #try builtin first
-    if (super(Identity, self)._check_password(password, user_ref)):
-      return True
-      return pam.authenticate(username, password)
-
-EOF
 
 HEAT [controller]
 
