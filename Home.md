@@ -8,11 +8,12 @@ Overview:
 ###Pre-requisite:
 * [[Prepare base os image|INSTALL:-Create-initial-Symphony-VMs]]
 
-###Install
+###Install (From scratch)
 * [[Build the DIRECTOR node|INSTALL:-Build-Symphony-Director]]
 * [[Build the REPO node|INSTALL:-Build-Symphony-Repo]]
 * [[Build the MONITOR node|INSTALL:-Build-Symphony-Monitor]]
 * [[Build the APP node|INSTALL:-Build-Symphony-APP]]
+* [[Build the DIRECTORY node|INSTALL:-Build-Symphony-Directory]]
 
 ###Pre-built appliance VMS
 * [[Fetch and install Pre-built Appliances|CONFIGURE:-Install-Appliance]]
