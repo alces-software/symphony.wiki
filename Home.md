@@ -12,6 +12,7 @@ Overview:
 * [[Build the DIRECTOR node|INSTALL:-Build-Symphony-Director]]
 * [[Build the REPO node|INSTALL:-Build-Symphony-Repo]]
 * [[Build the MONITOR node|INSTALL:-Build-Symphony-Monitor]]
+* [[Build the APP node|INSTALL:-Build-Symphony-APP]]
 
 ###Pre-built appliance VMS
 * [[Fetch and install Pre-built Appliances|CONFIGURE:-Install-Appliance]]
