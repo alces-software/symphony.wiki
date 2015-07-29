@@ -1,5 +1,6 @@
-### Configure Symphony App
-This guide will walk through the process of the initial configuration after a base install of CentOS 7.0 provided by the scripts and guide from the Configure VM Host wiki page.
+### Configure Symphony Directory
+
+This guide will walk through the process of the initial configuration after a base install of CentOS 7 provided by the scripts and guide from the Configure VM Host wiki page.
 
 As with the other appliances, run stage 1 completely on all appliances before moving to stage2
 
@@ -16,7 +17,7 @@ Base configuration will need to be performed directly on the host (virsh console
 
 * Setup Hostname
 ```
-echo "symphony-app.mgt.symphony.local" > /etc/hostname
+echo "symphony-directory.mgt.symphony.local" > /etc/hostname
 ```
 
 * Disable Unused Services
@@ -42,7 +43,7 @@ IPV6INIT=no
 BOOTPROTO=none
 DEVICE=eth0
 ONBOOT=yes
-IPADDR=10.78.254.5
+IPADDR=10.78.254.2
 NETMASK=255.255.0.0
 NETWORK=10.78.0.0
 GATEWAY=10.78.254.1
@@ -58,7 +59,7 @@ IPV6INIT=no
 BOOTPROTO=none
 DEVICE=eth1
 ONBOOT=yes
-IPADDR=10.110.254.5
+IPADDR=10.110.254.2
 NETMASK=255.255.0.0
 ZONE=prv
 NM_CONTROLLED=no
@@ -115,27 +116,6 @@ puppet agent -t --environment=symphony
 
 ## (STAGE 4) Configure
 
-* Symphony Toolset
-
-```
-yum -y install libgenders-devel bzip2 genders libyaml-devel gcc zlib 
-curl -L "https://raw.githubusercontent.com/alces-software/clusterware/master/scripts/bootstrap" | /bin/bash
-su -
-alces facility install stack https://github.com/alces-software/clusterware-stack
-
-```
-
-* NFS
-
-```
-yum -y install nfs
-systemctl enable nfs-server
-service nfs start
-cat << EOF > /etc/exports
-/opt/clusterware/ 10.78.0.0/16(ro,no_root_squash,no_subtree_check,sync)
-EOF
-firewall-cmd --add-service nfs --zone build --permanent
-```
 
 * Restart
 ```
