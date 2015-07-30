@@ -619,6 +619,7 @@ cat << EOF > /etc/cobbler/zone_templates/mgt.symphony.local
 
 symphony-director        IN A    10.78.254.1
 @       IN MX   10  symphony-director
+symphony-directory1 IN A 10.78.254.2
 symphony-repo   IN A    10.78.254.3
 symphony-monitor IN A    10.78.254.4
 symphony-app    IN A    10.78.254.5
@@ -641,6 +642,7 @@ cat << EOF > /etc/cobbler/zone_templates/10.78
                         IN      NS      \$cobbler_server.
 
 254.1   IN PTR   symphony-director.mgt.symphony.local.;
+254.2   IN PTR   symphony-directory.mgt.symphony.local.;
 254.3   IN PTR   symphony-repo.mgt.symphony.local.;
 254.4   IN PTR   symphony-monitor.mgt.symphony.local;
 254.5   IN PTR   symphony-app.mgt.symphony.local;
