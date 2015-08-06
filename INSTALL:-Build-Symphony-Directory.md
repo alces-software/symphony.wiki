@@ -116,6 +116,12 @@ puppet agent -t --environment=symphony
 
 ## (STAGE 4) Configure
 
+* Install IPA
+```
+yum -y update
+yum -y install ipa-server bind bind-dyndb-ldap
+```
+
 
 * Restart
 ```
