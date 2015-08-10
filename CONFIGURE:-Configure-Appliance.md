@@ -24,6 +24,12 @@ sh /var/lib/symphony/director/bin/reset_openvpn_keys.sh
 puppet agent -t --environment=symphony
 ```
 
+* Configure /var/lib/symphony/etc/symphony.cfg on symphony-director and symphony-directory and run
+```
+/var/lib/symphony/etc/director/bin/customize.sh
+/var/lib/symphony/etc/directory/bin/customize.sh
+```
+
 ## Configure
 
 ### Localize any repos [optional]
