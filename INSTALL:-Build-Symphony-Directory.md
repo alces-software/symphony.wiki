@@ -98,12 +98,6 @@ EOF
 scp -pr symphony-director:/var/lib/symphony /var/lib/.
 ```
 
-* Firewall
-
-```
-firewall-cmd --reload
-```
-
 ## (STAGE 3) Puppet Run
 
 * Install puppet client
@@ -116,16 +110,13 @@ puppet agent -t --environment=symphony
 
 ## (STAGE 4) Configure
 
-* Install IPA
+* Install Ipa
 ```
-yum -y update
 yum -y install ipa-server bind bind-dyndb-ldap
 ```
 
-* Open firewall
+* Firewall
 ```
-firewall-cmd --add-service ssh --zone prv --permanent
-firewall-cmd --add-service ssh --zone build --permanent
 firewall-cmd --add-service http --zone prv --permanent
 firewall-cmd --add-service https --zone prv --permanent
 firewall-cmd --add-service ldap --zone prv --permanent
@@ -133,13 +124,6 @@ firewall-cmd --add-service ldaps --zone prv --permanent
 firewall-cmd --add-service kerberos --zone prv --permanent
 firewall-cmd --add-service kpasswd --zone prv --permanent
 firewall-cmd --add-service dns --zone prv --permanent
-firewall-cmd --add-service http --zone build --permanent
-firewall-cmd --add-service https --zone build --permanent
-firewall-cmd --add-service ldap --zone build --permanent
-firewall-cmd --add-service ldaps --zone build --permanent
-firewall-cmd --add-service kerberos --zone build --permanent
-firewall-cmd --add-service kpasswd --zone build --permanent
-firewall-cmd --add-service dns --zone build --permanent
 firewall-cmd --reload
 ```
 
