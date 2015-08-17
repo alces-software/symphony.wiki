@@ -133,8 +133,11 @@ systemctl enable nfs-server
 service nfs start
 cat << EOF > /etc/exports
 /opt/clusterware/ 10.78.0.0/16(ro,no_root_squash,no_subtree_check,sync)
+/opt/gridware/ 10.78.0.0/16(rw,no_root_squash,no_subtree_check,sync)
+
 EOF
-firewall-cmd --add-service nfs --zone build --permanent
+#firewall-cmd --add-service nfs --zone build --permanent
+firewall-cmd --set-target 'ACCEPT' --zone build --permanent
 ```
 
 * Restart
