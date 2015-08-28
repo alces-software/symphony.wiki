@@ -623,7 +623,7 @@ symphony-directory1 IN A 10.78.254.2
 symphony-repo   IN A    10.78.254.3
 symphony-monitor IN A    10.78.254.4
 symphony-app    IN A    10.78.254.5
-symphony-controler IN A 10.78.254.10
+symphony-controller IN A 10.78.254.10
 symphony-gateway IN A   10.78.254.11
 symphony-storage IN A   10.78.254.12
 
