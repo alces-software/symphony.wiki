@@ -623,6 +623,9 @@ symphony-directory1 IN A 10.78.254.2
 symphony-repo   IN A    10.78.254.3
 symphony-monitor IN A    10.78.254.4
 symphony-app    IN A    10.78.254.5
+symphony-controler IN A 10.78.254.10
+symphony-gateway IN A   10.78.254.11
+symphony-storage IN A   10.78.254.12
 
 \$cname_record
 
@@ -646,6 +649,9 @@ cat << EOF > /etc/cobbler/zone_templates/10.78
 254.3   IN PTR   symphony-repo.mgt.symphony.local.;
 254.4   IN PTR   symphony-monitor.mgt.symphony.local;
 254.5   IN PTR   symphony-app.mgt.symphony.local;
+254.10  IN PTR   symphony-controller.mgt.symphony.local;
+254.11  IN PTR   symphony-gateway.mgt.symphony.local;
+254.12  IN PTR   symphony-storage.mgt.symphony.local;
 
 \$cname_record
 
