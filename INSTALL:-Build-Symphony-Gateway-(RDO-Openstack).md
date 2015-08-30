@@ -29,14 +29,30 @@ systemctl disable NetworkManager
 
 * Enable Firewall
 ```
-systemctl enable firewalld
-systemctl start firewalld
-firewall-cmd --new-zone build --permanent
-firewall-cmd --new-zone pub --permanent
-firewall-cmd --new-zone prv --permanent
-firewall-cmd --new-zone ext --permanent
-firewall-cmd --add-service ssh --zone build --permanent
-firewall-cmd --reload
+systemctl disable firewalld.service
+yum install -y iptables-services iptables-utils
+systemctl stop firewalld.service
+systemctl enable iptables
+cat << EOF > /etc/sysconfig/iptables
+*filter
+:INPUT ACCEPT [0:0]
+:FORWARD ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+-A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+-A INPUT -p icmp -j ACCEPT
+-A INPUT -i lo -j ACCEPT
+#vxlan
+-A INPUT -p udp -i eth0 -m udp --dport 8472 -j ACCEPT
+-A INPUT -p udp -i eth0 -m multiport --dports 4789 -j ACCEPT
+#SSH
+-A INPUT -m state --state NEW -m tcp -p tcp -i eth0 --dport 22 -j ACCEPT
+#Neutron API
+-A INPUT -i eth0 -p tcp -m multiport --dports 9696 -j ACCEPT
+-A INPUT -j REJECT --reject-with icmp-host-prohibited
+-A FORWARD -j REJECT --reject-with icmp-host-prohibited
+COMMIT
+EOF
+systemctl stop iptables; systemctl start iptables
 ```
 
 * eth0 = build network
