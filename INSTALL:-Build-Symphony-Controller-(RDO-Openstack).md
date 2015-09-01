@@ -116,6 +116,30 @@ puppet agent -t --environment=symphony
 
 ## (STAGE 4) Configure
 
+* NGINX
+```
+yum -y install nginx
+
+/opt/admin/alces/junoconfigs/bin/install.sh controller/etc/nginx/nginx.conf /etc/nginx/nginx.conf
+mkdir /etc/certs
+cp -pav <cert>.crt.pem /etc/certs/nova_crt.pem
+cp -pav <key>.key.pem /etc/certs/nova_key.pem
+cp -pav <ca>.crt.pem /etc/certs/ca_crt
+cp /etc/certs/nova_crt.pem /etc/certs/apache_crt.pem
+cp /etc/certs/nova_crt.pem /etc/certs/nginx_crt.pem
+cat /etc/certs/ca_crt >> /etc/certs/apache_crt.pem
+cat /etc/certs/ca_crt >> /etc/certs/nginx_crt.pem
+cp -pav /etc/certs/nova_key.pem /etc/certs/apache_key.pem
+cp -pav /etc/certs/nova_key.pem /etc/certs/nginx_key.pem
+chown nginx:nginx /etc/certs/nginx*
+chmod 600 /etc/certs/*
+
+systemctl enable nginx
+systemctl start nginx
+firewall-cmd --add-port 8080/tcp --zone dmz --permanent
+firewall-cmd --add-service https --zone dmz --permanent
+firewall-cmd --reload
+```
 
 * Restart
 ```
