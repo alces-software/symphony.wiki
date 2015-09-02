@@ -3,6 +3,10 @@
 
 A set of discrete virtual machine appliances to run and monitor research compute environments.
 
+1. **[Architecture](https://github.com/alces-software/symphony/wiki#architecture)**
+2. **[Appliance installation](https://github.com/alces-software/symphony/wiki#appliance-installation)**
+3. **[Administrator guides](https://github.com/alces-software/symphony/wiki#administrator-guides)**
+
 ##Architecture
 [[images/Alces-Symphony.png]]
 
