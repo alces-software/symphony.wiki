@@ -1,4 +1,4 @@
-[[images/symphony-fulllogo.jpg]
+[[images/symphony-fulllogo.jpg]]
 #Alces Symphony
 
 A set of discrete virtual machine appliances to run and monitor research compute environments.
