@@ -1,4 +1,4 @@
-[[images/symphony-fulllogo.jpg]]
+![Alces](http://i.imgur.com/29ZCCNx.jpg)
 #Alces Symphony
 
 A set of discrete virtual machine appliances to run and monitor research compute environments.
@@ -32,23 +32,12 @@ Home to the cluster application repository using both Alces Clusterware and Grid
  | [[Build the APP node|INSTALL:-Build-Symphony-APP]] | 
  | [[Build the DIRECTORY node|INSTALL:-Build-Symphony-Directory]] | 
 
-##General Howtos:
+##Administrator guides:
 
-* [[Symphony kickstarts & Cobbler|HOWTO:-Customise-the-default-symphony-kickstarts-with-ksmeta]]
-* [[Cobbler Recipes|HOWTO:-Common-cobbler-usecases]]
-* [[Import Redhat channels to pulp|HOWTO:-Pulp-import-Redhat-channels]]
-* [[OpenVPN Internal Networks|HOWTO:-Setup-openvpn-to-access-internal-networks]]
-
-##Content Howtos
-
-###Alces HPC Stack
-* [[Install and run Alces HPC Stack modules|HOWTO:-Alces-HPC-Puppet-Modules]]
-* [[Install and run puppet-labs OpenStack modules|HOWTO:-Openstack-puppetlabs]]
-* [[Configure symphony monitor Nagios for an HPC cluster|HOWTO:-Setup-NAGIOS-for-an-HPC-cluster]]
-
-###User management
-* [[IPA Directory server|HOWTO:-Directory-Server]]
-
-###Incoming (scratch)
-* [[Install and configure Alces Reference Openstack|HOWTO:-Openstack-Alces]]
-* [[Install and configure Alces Reference Ceph|HOWTO:-Ceph-Alces]]
+General How-to's | Content How-to's | Incoming
+--- | --- | ---
+[[Symphony kickstarts & Cobbler|HOWTO:-Customise-the-default-symphony-kickstarts-with-ksmeta]] | [[Install and run Alces HPC Stack modules|HOWTO:-Alces-HPC-Puppet-Modules]] | [[Install and configure Alces Reference Openstack|HOWTO:-Openstack-Alces]]
+[[Cobbler Recipes|HOWTO:-Common-cobbler-usecases]] | [[Install and run puppet-labs OpenStack modules|HOWTO:-Openstack-puppetlabs]] | [[Install and configure Alces Reference Ceph|HOWTO:-Ceph-Alces]]
+[[Import Redhat channels to pulp|HOWTO:-Pulp-import-Redhat-channels]] | [[Configure symphony monitor Nagios for an HPC cluster|HOWTO:-Setup-NAGIOS-for-an-HPC-cluster]] | 
+[[OpenVPN Internal Networks|HOWTO:-Setup-openvpn-to-access-internal-networks]] |  | 
+[[IPA Directory server|HOWTO:-Directory-Server]] |  | 
