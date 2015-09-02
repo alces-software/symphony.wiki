@@ -46,9 +46,9 @@ Read more about each of the key components in the *symphony-app* appliance:
 
 * [Alces Clusterware](https://github.com/alces-software/clusterware)
 
-**Sypmhony architecture
+##Symphony architecture
 
-***Network Architecture Reference
+###Network Architecture Reference
 
 [[images/Alces-Symphony-Network.Reference.png]]
 
