@@ -1,6 +1,4 @@
 [[images/Alces-Symphony-nobg.png]]
-#Alces Symphony
-
 A set of discrete virtual machine appliances to run and monitor research compute environments.
 
 1. **[Architecture](https://github.com/alces-software/symphony/wiki#architecture)**
@@ -47,6 +45,14 @@ Home to the cluster application repository using both Alces Clusterware and Grid
 Read more about each of the key components in the *symphony-app* appliance:
 
 * [Alces Clusterware](https://github.com/alces-software/clusterware)
+
+**Sypmhony architecture
+
+***Network Architecture Reference
+
+[[images/Alces-Symphony-Network.Reference.png]]
+
+[[images/Alces-Symphony-Network.Architecture.png]]
 
 ##Appliance installation:
 
