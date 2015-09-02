@@ -4,7 +4,7 @@
 A set of discrete virtual machine appliances to run and monitor research compute environments.
 
 ##Architecture
-![Architecture](http://i.imgur.com/rWmjBHg.png)
+[[images/Alces-Symphony.png]]
 
 ###Symphony-director (software deployment)
 Based on open-source tools Cobbler and Puppet, the deployment appliance is configured to provision each compute node in the environment. Recently adopted by RedHat as the core of their RDO distribution, Cobbler allows comprehensive kickstart and DHCP server management, and is capable of deploying a wide range of Linux distributions. 
