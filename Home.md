@@ -46,13 +46,17 @@ Read more about each of the key components in the *symphony-app* appliance:
 
 * [Alces Clusterware](https://github.com/alces-software/clusterware)
 
-##Symphony architecture
+###Symphony architecture
 
-###Network Architecture Reference
+####Network Reference Architecture
 
 [[images/Alces-Symphony-Network.Reference.png]]
 
 [[images/Alces-Symphony-Network.Architecture.png]]
+
+####Symphony/OpenStack Reference Architecture
+
+[[images/Alces-Alces-Symphony-OpenStack.Architecture.png]]
 
 ##Appliance installation:
 
