@@ -56,7 +56,7 @@ Read more about each of the key components in the *symphony-app* appliance:
 
 ####Symphony/OpenStack Reference Architecture
 
-[[images/Alces-Alces-Symphony-OpenStack.Architecture.png]]
+[[images/Alces-Symphony-OpenStack.Architecture.png]]
 
 ##Appliance installation:
 
