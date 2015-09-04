@@ -95,8 +95,6 @@ growpart:
 #####Image customisation
 Once the appropriate configuration tasks have been completed - any customisations to the image can be performed including package and application installations or data transfers and storage of datasets for later use by fellow researchers. 
 
-```
-
 ######Clusterware application installation
 
 Alces provide free use of the Clusterware set of Linux tools for installation of applications using our [Gridware](https://github.com/alces-software/packager-base] project, hosting hundreds of Linux _module_ files ready for use. To get started using the Alces Clusterware tools and install an application, run the following: 
