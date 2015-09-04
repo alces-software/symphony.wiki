@@ -225,7 +225,8 @@ If no RC file is available, please contact your system administrator for assista
 Using the `scp` function, we have uploaded our previously created image to our home directory, located at `/users/<username>/centos7.1.qcow2`
 
 To upload the image to the Glance image registry, run the following: 
-```glance image-create \
+```
+glance image-create \
 --name centos7.1 \
 --file /users/<username>/centos7.1.qcow2 \
 --container-format bare \
