@@ -1,9 +1,9 @@
 #OpenStack Environment Access
 
 1. [VPN Access](https://github.com/alces-software/symphony/wiki/HOWTO:-OpenStack-Environment-Access#vpn-access)
-..* [Mac OS X VPN setup](https://github.com/alces-software/symphony/wiki/HOWTO:-OpenStack-Environment-Access#mac-os-x-vpn-setup)
-..* [Windows 7/8/10 VPN setup](https://github.com/alces-software/symphony/wiki/HOWTO:-OpenStack-Environment-Access#windows-7810-vpn-setup)
-..* [Linux VPN setup](https://github.com/alces-software/symphony/wiki/HOWTO:-OpenStack-Environment-Access#linux)
+⋅⋅* [Mac OS X VPN setup](https://github.com/alces-software/symphony/wiki/HOWTO:-OpenStack-Environment-Access#mac-os-x-vpn-setup)
+⋅⋅* [Windows 7/8/10 VPN setup](https://github.com/alces-software/symphony/wiki/HOWTO:-OpenStack-Environment-Access#windows-7810-vpn-setup)
+⋅⋅* [Linux VPN setup](https://github.com/alces-software/symphony/wiki/HOWTO:-OpenStack-Environment-Access#linux)
 2. [OpenStack access](https://github.com/alces-software/symphony/wiki/HOWTO:-OpenStack-Environment-Access#openstack-access)
 
 To gain full access to the OpenStack environment, several configuration steps are required for the local workstation used to access the environment including: 
@@ -60,4 +60,10 @@ Either upload the OpenStack RC file to your environments login/router node, or a
 To begin using the OpenStack command line tools, source the newly created OpenStack RC file and enter your credentials when requested: 
 ```
 . OpenStackRC.sh
+```
+
+## OpenStack Keypair
+To enable SSH access into instances, a keypair will need to be created and stored in the OpenStack Nova database, to create a new keypair and save a copy for use with instances - run the following from the cluster login/router node:
+```
+nova keypair-add <keyname> > /path/to/store/keyname.pem
 ```
