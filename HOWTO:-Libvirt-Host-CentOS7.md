@@ -53,8 +53,11 @@ nova boot VM-NAME \
 The following packages are required to begin building the OpenStack image:
 ***
 `$ sudo yum update -y`
+
 `$ sudo yum groupinstall -y 'Virtualization Tools'`
+
 `$ sudo yum install -y libguestfs libguestfs-tools virt-manager libvirt`
+
 `$ shutdown -r now # restart VM to start using libvirt`
 ***
 
