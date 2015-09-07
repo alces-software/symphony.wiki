@@ -4,6 +4,7 @@ A set of discrete virtual machine appliances to run and monitor research compute
 1. **[Architecture](https://github.com/alces-software/symphony/wiki#architecture)**
 2. **[Appliance installation](https://github.com/alces-software/symphony/wiki#appliance-installation)**
 3. **[Administrator guides](https://github.com/alces-software/symphony/wiki#administrator-guides)**
+4. **[User guides](https://github.com/alces-software/symphony/wiki#user-guides)**
 
 ##Architecture
 [[images/Alces-Symphony.png]]
@@ -77,3 +78,11 @@ General How-to's | Content How-to's | Incoming
 [[Import Redhat channels to pulp|HOWTO:-Pulp-import-Redhat-channels]] | [[Configure symphony monitor Nagios for an HPC cluster|HOWTO:-Setup-NAGIOS-for-an-HPC-cluster]] | 
 [[OpenVPN Internal Networks|HOWTO:-Setup-openvpn-to-access-internal-networks]] |  | 
 [[IPA Directory server|HOWTO:-Directory-Server]] |  | 
+
+##User guides:
+
+General How-to's | Content How-to's 
+--- | ---
+[[OpenStack Environment Access|HOWTO:-OpenStack-Environment-Access]] | [[Build OpenStack Ready Images|HOWTO:-Build-OpenStack-Ready-Images]]
+[[OpenStack User Networking Setup|HOWTO:-OpenStack-User-Networking-Setup]] | 
+
