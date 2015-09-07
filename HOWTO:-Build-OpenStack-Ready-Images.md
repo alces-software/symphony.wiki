@@ -294,14 +294,46 @@ nova boot VM-NAME \
 --security-groups SECGROUP1,SECGROUP2 # security groups required
 ```
 
+To create an instance via the Nova command-line tools, we must provide several options in order to appropriately configure our instance for use with our user-defined networks and keypairs: 
+
+Option | Purpose
+:---: | ---
+`--flavor` | Nova flavor to use e.g. 10GB disk + 1 VCPU + 4GB RAM, view available flavors with `nova flavor-list`
+`--image` | Glance image to boot from, use `ID` or `Name` field - view available images with `glance image-list`
+`--key-name` | Nova keypair to insert, by default associates with default cloud config user defined in images `/etc/cloud/cloud.cfg` file. View available keypairs with `nova keypair-list`
+`--nic net-id` | Which user network to use, view available networks with `neutron net-list`, provide `ID` field
+`--security-groups` | Which security groups to enable on the instance. View available security groups with `neutron security-group-list`
+
 Check the instances status with either `nova show <instance name>` or alternatively, add the `--progress` option to the `nova boot` command. 
+
+###Creating an instance via Horizon
+To begin creating an instance using our previously created Glance image - navigate to the `Compute -> Instances` tab within Horizon, then click the `Launch Instance` button. 
+Several options are available, to create an instance using our previously created Glance image - use the following recommended options together with any preferred customizations: 
+
+Option | Recommended Setting 
+:---: | ---
+`Details -> Availability Zone` | `regionOne`
+`Details -> Instance Name` | User preference - sets hostname of instance
+`Details -> Flavor` | Select Nova flavor, view details of Nova flavors in the right-side column
+`Details -> Instance Count` | Number of instances to spawn, default setting `1`
+`Details -> Instance Boot Source` | `Boot from image -> Select previously created Glance image`
+`Access & Security -> Key Pair` | Select Nova keypair to insert to instance 
+`Access & Security -> Security Groups` | Select Neutron Security Groups to use, to access via SSH ensure a security group with incoming port 22 (SSH) enabled
+`Networking -> Selected Networks` | Select which networks to use
+`Post-Creation -> Customization Script Source` | Leave blank, or provide cloud-init content to customise image
+`Advanced Options -> Disk Partition` | `Automatic` 
 
 Once the instance has started booting, [assign a Floating IP address](https://github.com/alces-software/symphony/wiki/HOWTO:-OpenStack-User-Networking-Setup#assign-floating-ip) 
 
+###Accessing instance
+####Access via CLI
 With a Floating IP now assigned to the instance, logging in requires using the default image username created when building the image in libvirt, together with the keypair file created using Keystone, e.g.: 
 ```
 ssh -i /path/to/keypair.pem username@FLOATING_IP
 ```
+
+####Access via Horizon
+Access to the instance can be gained through the Console tab of the instance page using the username and password created in the OpenStack image creation step. 
 
 Once logged into the instance, we can verify our previous application installation e.g.
 ```
