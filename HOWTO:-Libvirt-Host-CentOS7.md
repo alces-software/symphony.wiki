@@ -56,9 +56,9 @@ The following packages are required to begin building the OpenStack image:
 
 `$ sudo yum groupinstall -y 'Virtualization Tools'`
 
-`$ sudo yum install -y libguestfs libguestfs-tools virt-manager libvirt`
+`$ sudo yum install -y libguestfs-tools virt-manager virt-viewer libvirt`
 
-`$ shutdown -r now # restart VM to start using libvirt`
+`$ sudo systemctl restart libvirtd`
 ***
 
 ####Cloud-init
@@ -81,10 +81,7 @@ packages:
  - qemu-kvm
  - virt-viewer
 
-power_state:
- delay: "+120"
- mode: reboot
- message: Rebooting
- timeout: 120`
+runcmd:
+ - [ sudo, systemctl, restart, libvirtd ]
 ```
 ***
