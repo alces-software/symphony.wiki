@@ -95,5 +95,5 @@ Attach a floating IP address to an existing OpenStack compute instance
 Fetch the unique ID of your OpenStack compute instance
 `$ nova list | grep <instancename> | awk '{ print $2 }'`
 
-
-
+###Floating IP: Horizon
+To assign a Floating IP via Horizon, navigate to the `Compute -> Instances` tab, then using the dropdown menu for your chosen compute instance - click `Assign Floating IP`. Choose the IP you wish to assign and complete.
