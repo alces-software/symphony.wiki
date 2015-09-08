@@ -25,6 +25,8 @@ virt-install --connect=qemu:///system \
         --location=http://mirror.i3d.net/pub/centos/6/os/x86_64/ 
 ```
 
+[[images/centos6-virt-viewer.png]]
+
 The installation process will begin and provide the user with a virt-viewer window providing the graphical installation method. Follow the installation procedure in the virt-viewer window, our default recommended settings are: 
 
 | Option | Recommended setting |
@@ -60,6 +62,8 @@ CentOS-6.X images require a change to the `/boot/grub/menu.lst` file to enable c
 ```
 console=tty0 console=ttyS0,115200n8
 ```
+
+[[images/centos6-console-configuration.png]]
 
 ######Enable growpart
 During the libvirt installation process, we created a QCOW2 disk file with 10GB allocated. To enable automatic resizing of the root partition when using OpenStack Nova *flavors* with a lower or higher ephemeral disk size, we need to adjust the `/etc/cloud/cloud.cfg` configuration file. Append the following to the `/etc/cloud/cloud.cfg` to use the `cloud-init growpart` utility:
