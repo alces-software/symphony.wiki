@@ -5,7 +5,7 @@
   * GUI access
   * CLI access
   * OpenStack Keypair
-2. [OpenStack User Networking Setup](https://github.com/alces-software/symphony/wiki/HOWTO%3A-OpenStack-Environment-Access)
+2. [OpenStack User Networking Setup](https://github.com/alces-software/symphony/wiki/HOWTO%3A-OpenStack-User-Networking-Setup)
   * Neutron network
   * Neutron router
   * Neutron security groups
@@ -45,7 +45,7 @@ If no access is available to public or private Cloud services - images can be bu
 [How to create a Fedora 22 build machine](https://github.com/alces-software/symphony/wiki/HOWTO:-Libvirt-Host-Fedora22)
 
 ###Ubuntu-14 virtual build machine
-[How to create a Ubuntu 14 build machine](https://github.com/alces-software/symphony/wiki/HOWTO:-Libvirt-Host-Ubuntu14
+[How to create a Ubuntu 14 build machine](https://github.com/alces-software/symphony/wiki/HOWTO:-Libvirt-Host-Ubuntu14)
 
 ##Preparing Cloud ready images using libvirt
 We have included a number of demonstration OpenStack ready images together with application installs using the libvirt host, including: 
@@ -54,17 +54,19 @@ We have included a number of demonstration OpenStack ready images together with 
 2. [CentOS7 OpenStack image](https://github.com/alces-software/symphony/wiki/HOWTO:-OpenStack-Ready-Image-CentOS7)
 
 ##Image prepartion
-Once the above tasks have been performed for your chosen OS distribution, the image will need to be prepared for upload to the private Cloud of choice. From the build machine, prepare the image with the following steps: 
+Once all preperation tasks have been performed for your chosen OS distribution, the image will need to be prepared for upload to the private Cloud of choice. From the build machine, prepare the image with the following steps: 
 
 ###Sysprep
 To clean the image and prepare ready for use as a Cloud image, run the `virt-sysprep` tool:
-
+***
 `$ virt-sysprep -d IMAGE_NAME # e.g. centos7.1`
+***
 
 ###Sparsify
 Reduce the QCOW2 disk file by zeroing any unused disk space, dramatically reducing the image size:
-
+***
 `$ virt-sparsify --compress --format qcow2 /path/to/existing/image.qcow2 /path/to/final/image.qcow2`
+***
 
 ###Post preparation
 The image will need to be moved to an appropriate location for upload to the OpenStack Glance image registry. 
