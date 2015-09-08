@@ -56,7 +56,7 @@ The following packages are required to begin building the OpenStack image:
 
 `$ sudo yum groupinstall -y 'Virtualization Tools'`
 
-`$ sudo yum install -y libguestfs-tools virt-manager virt-viewer libvirt`
+`$ sudo yum install -y libguestfs-tools virt-install virt-manager virt-viewer libvirt`
 
 `$ sudo systemctl restart libvirtd`
 ***
