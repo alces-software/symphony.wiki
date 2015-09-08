@@ -33,15 +33,19 @@ Navigate to and select `Project -> Network -> Networks -> "Create Network"` to b
 To create a simple network and subnet using the Neutron command-line tools, execute the following with any customisations required: 
 ***
 Create the netwith with specified name
+
 `$ neutron net-create `alces-net`
 
 Note down the `id` field once the Neutron network has been created, and set a varilable for later use
+
 `$ NETWORK=<uniqueID>`
 
 Create a subnet and attach it to the network
+
 `$ neutron subnet-create $NETWORK 10.10.0.0/16 --name alces-subnet`
 
 Note down the `id` field once the Neutron subnet has been created, and set a variable for later use
+
 `$ SUBNET=<uniqueID>`
 ***
 
@@ -66,7 +70,8 @@ We will now create a router, and attach it to the subnet of the public network, 
 `$ neutron router-create alces-router`
 
 Note down the `id` field once the Neutron router has been created, and set a varilable for later use
-`$ ROUTER=<uniqueID>
+
+`$ ROUTER=<uniqueID>`
 
 `$ neutron router-gateway-set $ROUTER public`
 
@@ -87,13 +92,17 @@ Using our previously created router with the link to the `public` network - we a
 
 ***
 View available floating IP addresses and the network they belong to. Note down the `Id` field of the floating IP you wish to allocate.
+
 `$ nova floating-ip-list`
 
 Attach a floating IP address to an existing OpenStack compute instance
+
 `$ nova add-floating-ip <floating-ip-ID> <nova-instance-ID>`
 
 Fetch the unique ID of your OpenStack compute instance
+
 `$ nova list | grep <instancename> | awk '{ print $2 }'`
+***
 
 ###Floating IP: Horizon
 To assign a Floating IP via Horizon, navigate to the `Compute -> Instances` tab, then using the dropdown menu for your chosen compute instance - click `Assign Floating IP`. Choose the IP you wish to assign and complete.
