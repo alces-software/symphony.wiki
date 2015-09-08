@@ -1,0 +1,69 @@
+#OpenStack Environment Access
+
+1. [VPN Access](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Environment-Access#vpn-access)
+  * [Mac OS X VPN setup](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Environment-Access#mac-os-x-vpn-setup)
+  * [Windows 7/8/10 VPN setup](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Environment-Access#windows-7810-vpn-setup)
+  * [Linux VPN setup](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Environment-Access#linux)
+2. [OpenStack access](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Environment-Access#openstack-access)
+
+To gain full access to the OpenStack environment, several configuration steps are required for the local workstation used to access the environment including: 
+
+* VPN access
+* Set up OpenStack authentication
+
+##VPN Access
+To begin using the OpenStack environment, appropriate VPN access is required. By default, the VPN configuration files are located on the cluster login/router node in the `/users/docs/vpn` directory - alternatively, please contact your system administrator for assistance with obtaining the configuration files. 
+
+The `/users/docs/vpn` directory will contain two files: 
+```
+<clustername>_dmz.ovpn  router1_<clustername>_ca.crt
+```
+
+###Mac OS X VPN setup
+####Tunnelblick
+Our recommended VPN client of choice for Mac OS X workstations is the TunnelBlick application. TunnelBlick can be downloaded at: 
+```
+https://tunnelblick.net
+```
+
+__Useful information__
+* A TunnelBlick configuration file can be created from the two files previously obtained by placing them in a folder together, then adding the TunnelBlick extension using command line: 
+```
+mv /path/to/vpn/configs/ /path/to/vpn/configs.tblk
+```
+
+###Windows 7/8/10 VPN setup
+####OpenVPN 
+Our recommended VPN client of choice for Windows 7/8/10 workstations is the OpenVPN application. OpenVPN can be downloaded at: 
+```
+https://community.openvpn.net
+```
+
+__Useful information__
+* Remember to configure for `Run as administrator`
+
+###Linux
+####OpenVPN/NetworkManager
+Our recommended VPN client of choice for most Linux workstations is the OpenVPN package which includes both desktop clients and command-line tools.
+
+##OpenStack access
+To authenticate using Keystone and begin using the OpenStack command line tools, the OpenStack RC file will need to be downloaded and sourced. 
+The OpenStack RC file for the current project can be downloaded using the Horizon GUI. 
+
+To locate and download the OpenStack RC file using Horizon, navigate to:
+```
+Compute -> Access and Security -> API Access -> "Download OpenStack RC File"
+```
+
+Either upload the OpenStack RC file to your environments login/router node, or add the contents of the file to a new file. 
+
+To begin using the OpenStack command line tools, source the newly created OpenStack RC file and enter your credentials when requested: 
+```
+. OpenStackRC.sh
+```
+
+## OpenStack Keypair
+To enable SSH access into instances, a keypair will need to be created and stored in the OpenStack Nova database, to create a new keypair and save a copy for use with instances - run the following from the cluster login/router node:
+```
+nova keypair-add <keyname> > /path/to/store/keyname.pem
+```

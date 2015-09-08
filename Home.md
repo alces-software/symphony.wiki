@@ -83,6 +83,6 @@ General How-to's | Content How-to's | Incoming
 
 General How-to's | Content How-to's 
 --- | ---
-[[OpenStack Environment Access|HOWTO:-OpenStack-Environment-Access]] | [[Build OpenStack Ready Images|HOWTO:-Build-OpenStack-Ready-Images]]
-[[OpenStack User Networking Setup|HOWTO:-OpenStack-User-Networking-Setup]] | 
+[[OpenStack Environment Access|TUTORIAL:-OpenStack-Environment-Access]] | [[Build OpenStack Ready Images|TUTORIAL:-Build-OpenStack-Ready-Images]]
+[[OpenStack User Networking Setup|TUTORIAL:-OpenStack-User-Networking-Setup]] | 
 
