@@ -1,4 +1,18 @@
+#Prerequisites
+
+1. [OpenStack Environment Access](https://github.com/alces-software/symphony/wiki/HOWTO%3A-OpenStack-Environment-Access)
+  * VPN access
+  * GUI access
+  * CLI access
+  * OpenStack Keypair
+2. [OpenStack User Networking Setup](https://github.com/alces-software/symphony/wiki/HOWTO%3A-OpenStack-Environment-Access)
+  * Neutron network
+  * Neutron router
+  * Neutron security groups
+  * Floating IP allocation
+ 
 #Building OpenStack Ready Images
+
 OpenStack stores virtual machine images into the *Glance* image store, with a number of disk and container formats available including: 
 
 | Disk formats | Container formats |
@@ -19,196 +33,41 @@ The method used to build OpenStack ready images uses the popular virtualization 
 
 A suitable virtual machine build instance is required to perform the libvirt installation - a virtual machine on a laptop, public cloud etc is sufficient. 
 
-If no access is available to public or private Cloud services - images can be built using a local workstation and the popular software package *VirtualBox* together with *Vagrant*.
+If no access is available to public or private Cloud services - images can be built using a local workstation and the popular software package *[VirtualBox](https://www.virtualbox.org/wiki/Downloads)* together with *[Vagrant](http://www.vagrantup.com/downloads.html)*.
 
-###CentOS-7.x virtual build machine
-The following packages are required to begin building the OpenStack image: 
-```
-sudo yum groupinstall -y 'Virtualization Tools'
-sudo yum install -y libguestfs libguestfs-tools virt-manager libvirt
-shutdown -r now # restart VM to start using libvirt
-```
+###CentOS-7 virtual build machine
+[How to create a CentOS7 build machine](https://github.com/alces-software/symphony/wiki/HOWTO:-Libvirt-Host-CentOS7)
 
 ###CentOS-6.6 virtual build machine
-The following packages are required to begin building the OpenStack image: 
-```
-sudo yum groupinstall -y 'virtualization'
-sudo yum install -y libguestfs libguestfs-tools virt-manager libvirt
-shutdown -r now # restart VM to start using libvirt
-```
+[How to create a CentOS6 build machine](https://github.com/alces-software/symphony/wiki/HOWTO:-Libvirt-Host-CentOS6)
+
+###Fedora-22 virtual build machine
+[How to create a Fedora 22 build machine](https://github.com/alces-software/symphony/wiki/HOWTO:-Libvirt-Host-Fedora22)
+
+###Ubuntu-14 virtual build machine
+[How to create a Ubuntu 14 build machine](https://github.com/alces-software/symphony/wiki/HOWTO:-Libvirt-Host-Ubuntu14
 
 ##Preparing Cloud ready images using libvirt
-Once the libvirt installation is complete, we can begin preparing the image for customization - our guide will demonstrate the creation of several popular flavors of Linux distributions ready for use with your OpenStack environment. 
+We have included a number of demonstration OpenStack ready images together with application installs using the libvirt host, including: 
 
-###CentOS-7.x
-####Preparing in libvirt
-To prepare a CentOS-7.x image, we will install from public mirrors, using default known-working virsh settings
-To begin the installation process, run:
-```
-virt-install --connect=qemu:///system \
-	--network=bridge:virbr0 \
-	--name=centos7.1 \
-	--disk path=/var/lib/libvirt/images/centos7.1.qcow2,format=qcow2,size=10,cache=none \
-	--ram 1024 # adjust if more memory available \
-	--vcpus 1 \
-	--check-cpu \ 
-	--accelerate \
-	--os-type linux \
-	--location=http://mirror.i3d.net/pub/centos7/os/x86_64/ \
-	--nographics \
-	--extra-args="console=tty0 console=ttyS0,115200 serial rd_NO_PLYMOUTH" 
-```
+1. [CentOS6 OpenStack image](https://github.com/alces-software/symphony/wiki/HOWTO:-OpenStack-Ready-Image-CentOS6)
+2. [CentOS7 OpenStack image](https://github.com/alces-software/symphony/wiki/HOWTO:-OpenStack-Ready-Image-CentOS7)
 
-Follow the installation procedure using text mode, our default reccomended settings are: 
-
-| Option | Recommended setting |
-| --- | --- |
-| 1. Language settings | Users preference |
-| 2. Timezone settings | Users preference |
-| 3. Software selection | `Compute node` |
-| 4. Installation source | `Network` (default) |
-| 5. Network settings | Default settings |
-| 6. Install destination | `Use all free space` + `LVM partition` |
-| 7. Kdump | `Enable kdump` |
-| 8. Create user | `No user will be created` |
-| 9. Root password | Enter random password - save for later use |
-
-####Post-installation
-Once installation is complete, the console will provide a login prompt - log in using either the `root` account or the previously made user account and set password. 
-
-#####Configuration tasks
-######Install required packages
-To prepare the image for use in a Cloud environment, we will need to install several packages: 
-```
-yum install -y cloud-init cloud-utils cloud-utils-growpart
-```
-
-######Enable growpart
-During the libvirt installation process, we created a QCOW2 disk file with 10GB allocated. To enable automatic resizing of the root partition when using OpenStack Nova *flavors* with a lower or higher ephemeral disk size, we need to adjust the `/etc/cloud/cloud.cfg` configuration file. Append the following to the `/etc/cloud/cloud.cfg` to use the `cloud-init growpart` utility: 
-```
-growpart:
-  mode: auto
-  devices: ['/']
-  ignore_growroot_disabled: false
-``` 
- 
-#####Image customisation
-Once the appropriate configuration tasks have been completed - any customisations to the image can be performed including package and application installations or data transfers and storage of datasets for later use by fellow researchers. 
-
-######Clusterware application installation
-
-Alces provide free use of the Clusterware set of Linux tools for installation of applications using our [Gridware](https://github.com/alces-software/packager-base] project, hosting hundreds of Linux _module_ files ready for use. To get started using the Alces Clusterware tools and install an application, run the following: 
-```
-export alces_OS=el7
-curl -L "https://raw.githubusercontent.com/alces-software/clusterware/master/scripts/bootstrap" | /bin/bash
-bash -l #reload shell
-alces facility install stack https://github.com/alces-software/clusterware-stack
-bash -l #reload shell
-alces facility install packager https://github.com/alces-software/clusterware-packager
-alces pa update # update packages from external github repo
-alces pa list # view available packages
-alces pa inst apps/memtester/4.3.0 # install the memtester application 
-```
-
-Once the installation is complete, verify successful installation of your application - for example: 
-
-```
-module load apps/memtester
-memtester 4096 4
-```
-
-###CentOS-6.6
-####Preparing in libvirt
-To prepare a CentOS-6.6 image, we will install from public mirrors, using default known-working virsh settings
-To begin the installation process, run:
-```
-virt-install --connect=qemu:///system \
-	--network=bridge:virbr0 \
-	--extra-args="console=tty0 console=ttyS0,115200 serial rd_NO_PLYMOUTH" \
-	--name=centos6.6 \
-	--disk path=/var/lib/libvirt/images/centos6.6.qcow2,format=qcow2,size=10,cache=none \
-	--ram 1024 # increase if more memory available  \
-	--vcpus 1 \
-	--check-cpu \
-	--accelerate \
-	--os-type linux \
-	--location=http://mirror.i3d.net/pub/centos/6/os/x86_64/ \
-	--nographics
-```
-
-Follow the installation procedure using text mode, our default reccomended settings are: 
-
-| Option | Recommended setting |
-| --- | :---: |
-| Choose a language | User preference |
-| Configure TCP/IP | Defaults |
-| Use text/VNC | `Use text-mode` |
-| Disk reinitialization | `Re-initialize all` |
-| Time zone selection | User preference |
-| Root password | User preference |
-| Partitioning type | `Use entire drive` |
-
-####Post-installation
-Once installation is complete, the console will provide a login prompt - log in using the `root` account with the previously set password. 
-
-#####Configuration tasks
-######Install required packages
-To prepare the image for use in a Cloud environment, we will need to install several packages: 
-```
-yum install -y cloud-init git parted 
-```
-
-######Configure console
-CentOS-6.X images require a change to the `/boot/grub/menu.lst` file to enable console access through the Horizon GUI. Append the following to the `kernel` line:
-```
-console=tty0 console=ttyS0,115200n8
-```
-
-######Enable growpart
-During the libvirt installation process, we created a QCOW2 disk file with 10GB allocated. 
-To enable automatic resizing of the root partition when using OpenStack Nova *flavors* with a lower or higher ephemeral disk size, we need to adjust the `/etc/cloud/cloud.cfg` configuration file. Append the following to the `/etc/cloud/cloud.cfg` to use the `cloud-init growpart` utility: 
-```
-growpart:
-  mode: auto
-  devices: ['/']
-  ignore_growroot_disabled: false
-``` 
- 
-#####Image customisation
-Once the appropriate configuration tasks have been completed - any customisations to the image can be performed including package and application installations or data transfers and storage of datasets for later use by fellow researchers. 
-
-######Clusterware application installation
-
-Alces provide free use of the Clusterware set of Linux tools for installation of applications using our [Gridware](https://github.com/alces-software/packager-base] project, hosting hundreds of Linux _module_ files ready for use. To get started using the Alces Clusterware tools and install an application, run the following: 
-```
-export alces_OS=el6
-curl -L "https://raw.githubusercontent.com/alces-software/clusterware/master/scripts/bootstrap" | /bin/bash
-bash -l #reload shell
-alces facility install stack https://github.com/alces-software/clusterware-stack
-bash -l #reload shell
-alces facility install packager https://github.com/alces-software/clusterware-packager
-alces pa update # update packages from external github repo
-alces pa list # view available packages
-alces pa inst apps/memtester/4.3.0 # install the memtester application 
-```
-
-Once the installation is complete, verify successful installation of your application - for example: 
-
-```
-module load apps/memtester
-memtester 4096 4
-```
 ##Image prepartion
 Once the above tasks have been performed for your chosen OS distribution, the image will need to be prepared for upload to the private Cloud of choice. From the build machine, prepare the image with the following steps: 
-```
-virt-sysprep -d IMAGE_NAME # e.g. centos7.1
-virt-sparsify --compress --format qcow2 /path/to/existing/image.qcow2 /path/to/final/image.qcow2
-```
 
-The above steps will clean the image and prepare for the next user, removing any temporary files. After the image has been prepared, we then reduce the image size by "sparsifying" the image. 
+###Sysprep
+To clean the image and prepare ready for use as a Cloud image, run the `virt-sysprep` tool:
+
+`$ virt-sysprep -d IMAGE_NAME # e.g. centos7.1`
+
+###Sparsify
+Reduce the QCOW2 disk file by zeroing any unused disk space, dramatically reducing the image size:
+
+`$ virt-sparsify --compress --format qcow2 /path/to/existing/image.qcow2 /path/to/final/image.qcow2`
 
 ###Post preparation
-Once the above tasks have completed, the image will need to be moved to an appropriate location for upload to the OpenStack Glance image registry. 
+The image will need to be moved to an appropriate location for upload to the OpenStack Glance image registry. 
 Our recommended methods include:
 * __Upload via CLI:__ Transfer to OpenStack login node via `scp`
 * __Upload via Horizon:__ Transfer to workstation used to access Horizon via `scp`
@@ -328,15 +187,16 @@ Once the instance has started booting, [assign a Floating IP address](https://gi
 ###Accessing instance
 ####Access via CLI
 With a Floating IP now assigned to the instance, logging in requires using the default image username created when building the image in libvirt, together with the keypair file created using Keystone, e.g.: 
-```
-ssh -i /path/to/keypair.pem username@FLOATING_IP
+***
+`$ ssh -i /path/to/keypair.pem username@FLOATING_IP`
 ```
 
 ####Access via Horizon
 Access to the instance can be gained through the Console tab of the instance page using the username and password created in the OpenStack image creation step. 
 
-Once logged into the instance, we can verify our previous application installation e.g.
-```
-module load apps/memtester
-memtester 4096 4
-```
+Once logged into the instance either via CLI or console access, we can verify our previous application installation e.g.
+***
+`$ module load apps/memtester`
+
+`$ memtester 4096 4`
+***
