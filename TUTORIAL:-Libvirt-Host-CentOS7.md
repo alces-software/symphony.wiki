@@ -19,7 +19,7 @@ Option | Recommended Setting
 :---: | ---
 `Details -> Availability Zone` | `regionOne`
 `Details -> Instance Name` | User preference - sets hostname of instance
-`Details -> Flavor` | `m1.small`
+`Details -> Flavor` | `m1.medium`
 `Details -> Instance Count` | `1`
 `Details -> Instance Boot Source` | `Boot from image -> CentOS7`
 `Access & Security -> Key Pair` | Select Nova keypair to insert to instance
@@ -38,7 +38,7 @@ Once appropriate OpenStack networking features have been set up, we can create o
 ***
 ```
 nova boot VM-NAME \
---flavor 1
+--flavor 3 \
 --image CentOS7  \
 --key-name KeystoneKeyPair appropriate keypair previously created \
 --nic net-id=NETWORKID # use the unique network ID through neutron net-list\
