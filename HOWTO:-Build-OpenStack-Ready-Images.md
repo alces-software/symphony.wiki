@@ -132,7 +132,7 @@ The image will appear in the Glance image list once successfully uploaded.
 ##Creating an instance
 Once the image has succesfully been uploaded for Glance and marked ready for use, we can create our first instance using the new image. There are several methods available for creating a new instance in an OpenStack environment, including GUI and command-line. 
 
-This guide assumes the appropriate OpenStack network features have previously been [set up](https://github.com/alces-software/symphony/wiki/link.md) together with appropriate [environment access](https://github.com/alces-software/symphony/wiki/link), to summarise - the following will need to be setup in order to create and run an instance:
+This guide assumes the appropriate OpenStack network features have previously been [set up](https://github.com/alces-software/symphony/wiki/HOWTO%3A-OpenStack-User-Networking-Setup) together with appropriate [environment access](https://github.com/alces-software/symphony/wiki/HOWTO%3A-OpenStack-Environment-Access), to summarise - the following will need to be setup in order to create and run an instance:
 * __VPN__ VPN access to the public DMZ network
 * __Neutron__ Network with appropriate subnet
 * __Neutron__ Router to connect to `public` network
@@ -186,10 +186,10 @@ Once the instance has started booting, [assign a Floating IP address](https://gi
 
 ###Accessing instance
 ####Access via CLI
-With a Floating IP now assigned to the instance, logging in requires using the default image username created when building the image in libvirt, together with the keypair file created using Keystone, e.g.: 
+With a Floating IP now assigned to the instance, logging in requires using the default image username created when building the image in libvirt, together with the keypair file created using Keystone from the cluster login/router node from the cluster login/router node, e.g.: 
 ***
 `$ ssh -i /path/to/keypair.pem username@FLOATING_IP`
-```
+***
 
 ####Access via Horizon
 Access to the instance can be gained through the Console tab of the instance page using the username and password created in the OpenStack image creation step. 

@@ -93,7 +93,7 @@ Once the appropriate configuration tasks have been completed - any customisation
 
 ######Clusterware application installation
 
-Alces provide free use of the Clusterware set of Linux tools for installation of applications using our [Gridware](https://github.com/alces-software/packager-base] project, hosting hundreds of Linux _module_ files ready for use. To get started using the Alces Clusterware tools and install an application, run the following:
+Alces provide free use of the Clusterware set of Linux tools for installation of applications using our [Gridware](https://github.com/alces-software/packager-base) project, hosting hundreds of Linux _module_ files ready for use. To get started using the Alces Clusterware tools and install an application, run the following:
 
 ***
 `$ export alces_OS=el6`

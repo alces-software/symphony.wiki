@@ -25,6 +25,8 @@ virt-install --connect=qemu:///system \
         --location=http://mirror.centos.org/centos/7/os/x86_64/
 ```
 
+[[images/centos7-virt-viewer.png]]
+
 The installation process will begin and provide the user with a virt-viewer window providing the graphical installation method. Follow the installation procedure in the virt-viewer window, our default recommended settings are: 
 
 | Option | Recommended setting |
@@ -67,7 +69,7 @@ Once the appropriate configuration tasks have been completed - any customisation
 
 ######Clusterware application installation
 
-Alces provide free use of the Clusterware set of Linux tools for installation of applications using our [Gridware](https://github.com/alces-software/packager-base] project, hosting hundreds of Linux _module_ files ready for use. To get started using the Alces Clusterware tools and install an application, run the following:
+Alces provide free use of the Clusterware set of Linux tools for installation of applications using our [Gridware](https://github.com/alces-software/packager-base) project, hosting hundreds of Linux _module_ files ready for use. To get started using the Alces Clusterware tools and install an application, run the following:
 
 ***
 `$ export alces_OS=el7`
