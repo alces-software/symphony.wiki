@@ -58,6 +58,6 @@ The following packages are required to begin building the OpenStack image:
 
 `$ sudo dnf install -y libguestfs libguestfs-tools virt-manager libvirt`
 
-`$ sudo shutdown -r now`
+`$ systemctl restart libvirtd`
 ***
 
