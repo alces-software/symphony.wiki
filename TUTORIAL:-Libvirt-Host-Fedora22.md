@@ -61,30 +61,3 @@ The following packages are required to begin building the OpenStack image:
 `$ sudo shutdown -r now`
 ***
 
-####Cloud-init
-
-The following can be provided as cloud-init input to customize the image with the required packages. Cloud-init can be provided through the Horizon _User customisation_ setting, or through the `nova boot` command with the `--user-data /path/to/cloudinit` option.
-
-***
-```
-#cloud-config
-
-package_upgrade: true 
-
-packages:
- - libguestfs
- - libguestfs-tools
- - virt-manager
- - libvirt
- - kvm
- - virt-install
- - qemu-kvm
- - virt-viewer
-
-power_state:
- delay: "+120"
- mode: reboot
- message: Rebooting
- timeout: 120`
-```
-***
