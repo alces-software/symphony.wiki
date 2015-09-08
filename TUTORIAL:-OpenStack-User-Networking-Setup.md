@@ -77,6 +77,23 @@ Once our networks and routers have been created, we can see the link to the publ
 
 [[images/horizon-network-topology.png]]
 
+##Floating IP Allocation
+Floating IPs are the "user facing" addresses, and are typically allocated to the DMZ network of the OpenStack environment, allowing access. Floating IP addresses are obtained by a user rather than automatically provisioned like a private network IP address. 
+Assigning floating IP addresses to compute instances allow us to access the instance via SSH etc. 
+
+Using our previously created router with the link to the `public` network - we are able to assign floating IP addresses to our compute instances. 
+
+###Floating IP: command-line
+
+***
+View available floating IP addresses and the network they belong to. Note down the `Id` field of the floating IP you wish to allocate.
+`$ nova floating-ip-list`
+
+Attach a floating IP address to an existing OpenStack compute instance
+`$ nova add-floating-ip <floating-ip-ID> <nova-instance-ID>`
+
+Fetch the unique ID of your OpenStack compute instance
+`$ nova list | grep <instancename> | awk '{ print $2 }'`
 
 
 
