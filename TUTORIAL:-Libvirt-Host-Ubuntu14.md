@@ -6,10 +6,10 @@ Guide to building [OpenStack ready images](https://github.com/alces-software/sym
 1. [OpenStack Environment Access](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-Environment-Access)
 2. [OpenStack User Networking Setup](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-User-Networking-Setup)
 
-##Ubuntu 14 Libvirt Host - OpenStack Nova Instance
+##Ubuntu 14 Libvirt Host - OpenStack Compute Instance
 
-###Creating a Ubuntu 14 Nova instance
-To begin creating the Ubuntu 14 Nova instance to build OpenStack ready images, log in to the preferred method of creating OpenStack Nova instances (Horizon GUI or CLI). 
+###Creating a Ubuntu 14 OpenStack Compute Instance
+To begin creating the Ubuntu 14 Nova instance to build OpenStack ready images, log in to the preferred method of creating OpenStack instances (Horizon GUI or CLI). 
 
 ####Creating via Horizon
 To begin creating a libvirt build host, navigate to the `Compute -> Instances` tab within Horizon, then click the `Launch Instance` button. 
