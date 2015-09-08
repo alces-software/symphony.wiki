@@ -184,7 +184,7 @@ Option | Recommended Setting
 `Post-Creation -> Customization Script Source` | Leave blank, or provide cloud-init content to customise image
 `Advanced Options -> Disk Partition` | `Automatic` 
 
-Once the instance has started booting, [assign a Floating IP address](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-User-Networking-Setup#assign-floating-ip) 
+Once the instance has started booting, [assign a Floating IP address](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-User-Networking-Setup#floating-ip-allocation) 
 
 ###Accessing instance
 ####Access via CLI
