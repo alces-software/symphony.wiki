@@ -81,10 +81,7 @@ packages:
  - qemu-kvm
  - virt-viewer
 
-power_state:
- delay: "+120"
- mode: reboot
- message: Rebooting
- timeout: 120
+runcmd:
+ - [ service, libvirtd, restart ]
 ```
 ***
