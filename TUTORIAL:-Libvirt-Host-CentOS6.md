@@ -85,6 +85,6 @@ power_state:
  delay: "+120"
  mode: reboot
  message: Rebooting
- timeout: 120`
+ timeout: 120
 ```
 ***
