@@ -42,7 +42,7 @@ Note down the `id` field once the Neutron network has been created, and set a va
 
 Create a subnet and attach it to the network
 
-`$ neutron subnet-create $NETWORK 10.10.0.0/16 --name alces-subnet`
+`$ neutron subnet-create --name alces-subnet $NETWORK 10.10.0.0/16`
 
 Note down the `id` field once the Neutron subnet has been created, and set a variable for later use
 
