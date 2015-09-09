@@ -82,6 +82,6 @@ packages:
  - virt-viewer
 
 runcmd:
- - [ sudo, systemctl, restart, libvirtd ]
+ - [ systemctl, restart, libvirtd ]
 ```
 ***
