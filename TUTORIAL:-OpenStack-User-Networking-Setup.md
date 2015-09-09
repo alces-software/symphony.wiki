@@ -34,7 +34,7 @@ To create a simple network and subnet using the Neutron command-line tools, exec
 ***
 Create the netwith with specified name
 
-`$ neutron net-create `alces-net`
+`$ neutron net-create alces-net`
 
 Note down the `id` field once the Neutron network has been created, and set a varilable for later use
 
