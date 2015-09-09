@@ -119,7 +119,7 @@ Once logged into the OpenStack Horizon interface, navigate to the `Compute->Imag
 To upload our previously made image, use the following options: 
 
 | Option | Reccomended setting |
-| --- | :---: |
+| :---: | --- |
 | Name | User preference |
 | Description | Enter a brief description of the image along with any customizations made to the image |
 | Image source | `Image location` can be used to upload from a web URL, `Image file` can be used to upload from local machine |
