@@ -145,13 +145,13 @@ This guide assumes the appropriate OpenStack network features have previously be
 SSH to the login node of the OpenStack environment using the provided credentials, and source the appropriate OpenStack RC file to begin using OpenStack services (e.g. `. OpenStackRC.sh`. 
 If no RC file is available, please contact your system administrator for assistance with obtaining the appropraite OpenStack RC file. 
 
-Once appropriate OpenStack networking features have been set up, we can create a simple instance using our previously made image with the following: 
+Once appropriate OpenStack networking features have been set up, we can create a simple instance using our previously made image. The `$NETWORK` variable is the previously set unique ID of our OpenStack user network.  
 ```
 nova boot VM-NAME \
 --flavor 1
 --image IMAGE_NAME # use previously created Glance image name \
 --key-name KeystoneKeyPair appropriate keypair previously created \
---nic net-id=NETWORKID # use the unique network ID through neutron net-list\
+--nic net-id=$NETWORK # use the unique network ID through neutron net-list\
 --security-groups SECGROUP1,SECGROUP2 # security groups required
 ```
 
