@@ -5,6 +5,7 @@
   * [Windows 7/8/10 VPN setup](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Environment-Access#windows-7810-vpn-setup)
   * [Linux VPN setup](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Environment-Access#linux)
 2. [OpenStack access](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Environment-Access#openstack-access)
+3. [OpenStack Keypair](#openstack-keypair)
 
 To gain full access to the OpenStack environment, several configuration steps are required for the local workstation used to access the environment including: 
 
