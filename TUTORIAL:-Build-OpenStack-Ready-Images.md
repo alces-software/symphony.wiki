@@ -1,3 +1,20 @@
+#Contents
+1. [Prerequisites](#prerequisites)
+  * [OpenStack Environment Access](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-Environment-Access)
+  * [OpenStack User Networking Setup](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-User-Networking-Setup)
+2. [Building OpenStack Ready Images](#building-openstack-ready-images)
+  * [Requirements](#requirements)
+  * [Preparing Cloud Ready Images Using Libvirt](#preparing-cloud-ready-images-using-libvirt)
+  * [Image preparation](#image-preparation)
+3. [Upload to OpenStack Glance](#upload-to-openstack-glance)
+  * [Upload Via Command Line](#upload-via-command-line)
+  * [Upload via Horizon](#upload-via-horizon)
+4. [Creating an Instance](#creating-an-instance)
+  * [Creating an Instance Via CLI](#creating-an-instance-via-cli)
+  * [Creating an Instance Via Horizon](#creating-an-instance-via-horizon)
+  * [Accessing Instance](#accessing-instance)
+  
+
 #Prerequisites
 
 1. [OpenStack Environment Access](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-Environment-Access)
@@ -74,12 +91,12 @@ Our recommended methods include:
 * __Upload via CLI:__ Transfer to OpenStack login node via `scp`
 * __Upload via Horizon:__ Transfer to workstation used to access Horizon via `scp`
 
-##Upload to OpenStack Glance
+#Upload to OpenStack Glance
 Now that our image has been prepared for use with the private Cloud - we can upload it to the OpenStack Glance image registry. 
 
 This guide assumes appropriate access has been granted to either the OpenStack Horizon dashboard or a suitable host via SSH. 
 
-###Upload via command line
+##Upload via command line
 SSH to the login node of the OpenStack environment using the provided credentials, and source the appropriate OpenStack RC file to begin using OpenStack services (e.g. `. OpenStackRC.sh`. 
 If no RC file is available, please contact your system administrator for assistance with obtaining the appropraite OpenStack RC file. 
 
@@ -114,7 +131,7 @@ The `glance image-create` tool allows us to set many different variables when cr
 
 Once the image upload has completed, we can check the status and verify successful upload, ready for use via the `glance image-list` command. 
 
-###Upload via Horizon
+##Upload via Horizon
 Once logged into the OpenStack Horizon interface, navigate to the `Compute->Images` page - a list of currently available images will be shown. To begin uploading the new image, press the Create Image button. 
 To upload our previously made image, use the following options: 
 
@@ -131,7 +148,7 @@ To upload our previously made image, use the following options:
 
 The image will appear in the Glance image list once successfully uploaded. 
 
-##Creating an instance
+#Creating an instance
 Once the image has succesfully been uploaded for Glance and marked ready for use, we can create our first instance using the new image. There are several methods available for creating a new instance in an OpenStack environment, including GUI and command-line. 
 
 This guide assumes the appropriate OpenStack network features have previously been [set up](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-User-Networking-Setup) together with appropriate [environment access](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-Environment-Access), to summarise - the following will need to be setup in order to create and run an instance:
@@ -141,7 +158,7 @@ This guide assumes the appropriate OpenStack network features have previously be
 * __Neutron__ Floating IP allocations
 * __Neutron__ Security group enabling SSH access *(optional)*
 
-###Creating an instance via CLI 
+##Creating an instance via CLI 
 SSH to the login node of the OpenStack environment using the provided credentials, and source the appropriate OpenStack RC file to begin using OpenStack services (e.g. `. OpenStackRC.sh`. 
 If no RC file is available, please contact your system administrator for assistance with obtaining the appropraite OpenStack RC file. 
 
@@ -167,7 +184,7 @@ Option | Purpose
 
 Check the instances status with either `nova show <instance name>` or alternatively, add the `--progress` option to the `nova boot` command. 
 
-###Creating an instance via Horizon
+##Creating an instance via Horizon
 To begin creating an instance using our previously created Glance image - navigate to the `Compute -> Instances` tab within Horizon, then click the `Launch Instance` button. 
 Several options are available, to create an instance using our previously created Glance image - use the following recommended options together with any preferred customizations: 
 
@@ -186,14 +203,14 @@ Option | Recommended Setting
 
 Once the instance has started booting, [assign a Floating IP address](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-User-Networking-Setup#floating-ip-allocation) 
 
-###Accessing instance
-####Access via CLI
+##Accessing instance
+###Access via CLI
 With a Floating IP now assigned to the instance, logging in requires using the default image username created when building the image in libvirt, together with the keypair file created using Keystone from the cluster login/router node from the cluster login/router node, e.g.: 
 ***
 `$ ssh -i /path/to/keypair.pem username@FLOATING_IP`
 ***
 
-####Access via Horizon
+###Access via Horizon
 Access to the instance can be gained through the Console tab of the instance page using the username and password created in the OpenStack image creation step. 
 
 Once logged into the instance either via CLI or console access, we can verify our previous application installation e.g.
