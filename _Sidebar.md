@@ -2,4 +2,5 @@
 * [Architecture](https://github.com/alces-software/symphony/wiki#architecture)
 * [Appliance installation](https://github.com/alces-software/symphony/wiki#appliance-installation)
 * [Administrator guides](https://github.com/alces-software/symphony/wiki#administrator-guides)
-* [User guides](https://github.com/alces-software/symphony/wiki#user-guides)
+* [User tutorials](https://github.com/alces-software/symphony/wiki#user-guides)
+  * [Building OpenStack ready images](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Build-OpenStack-Ready-Images)  
