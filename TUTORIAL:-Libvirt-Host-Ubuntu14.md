@@ -1,5 +1,4 @@
 #Ubuntu 14 Libvirt Host
-
 Guide to building [OpenStack ready images](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Build-OpenStack-Ready-Images) using a Ubuntu 14 libvirt host in an OpenStack environment. 
 
 ##Prerequisites
