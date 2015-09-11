@@ -25,6 +25,12 @@ virt-install --connect=qemu:///system \
         --location=http://mirror.centos.org/centos/7/os/x86_64/
 ```
 
+***Note:*** some distributions (e.g. Ubuntu 14) require the disk image to exist, an image can be allocated using:
+
+```
+qemu-img create -f qcow2 /path/to/store/vm.qcow2 8G
+```
+
 [[images/centos7-virt-viewer.png]]
 
 The installation process will begin and provide the user with a virt-viewer window providing the graphical installation method. Follow the installation procedure in the virt-viewer window, our default recommended settings are: 
@@ -99,6 +105,6 @@ Once the installation is complete, verify successful installation of your applic
 `$ memtester 4096 4`
 ***
 
-**Post customization
-Following any required customizations, please continue to the [post-installation and customization tasks](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Build-OpenStack-Ready-Images#post-installation) section.
+#Post customization
+Following any required customizations, please continue to the [post-installation](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Build-OpenStack-Ready-Images#post-installation) section.
 
