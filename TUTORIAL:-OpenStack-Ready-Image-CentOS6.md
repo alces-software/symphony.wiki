@@ -2,10 +2,10 @@
 ##Prerequisites
 1. [OpenStack Environment Access](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-Environment-Access)
 2. [OpenStack User Networking Setup](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-User-Networking-Setup)
-3. [Libvirt build machine]()
+3. [Libvirt build machine](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Build-OpenStack-Ready-Images#requirements)
 
 ##Using build machine to craft image
-To begin creating the OpenStack-ready-image, SSH to the [previously created build machine]() with X forwarding enabled: 
+To begin creating the OpenStack-ready-image, SSH to the [previously created build machine](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Build-OpenStack-Ready-Images#requirements) with X forwarding enabled: 
 
 `$ ssh -X user@floatingip`
 
@@ -23,6 +23,12 @@ virt-install --connect=qemu:///system \
         --accelerate \
         --os-type linux \
         --location=http://mirror.i3d.net/pub/centos/6/os/x86_64/ 
+```
+
+***Note:*** some distributions (e.g. Ubuntu 14) require the disk image to exist, an image can be allocated using: 
+
+```
+qemu-img create -f qcow2 /path/to/store/vm.qcow2 8G
 ```
 
 [[images/centos6-virt-viewer.png]]
