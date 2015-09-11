@@ -4,7 +4,7 @@ A set of discrete virtual machine appliances to run and monitor research compute
 1. **[Architecture](https://github.com/alces-software/symphony/wiki#architecture)**
 2. **[Appliance installation](https://github.com/alces-software/symphony/wiki#appliance-installation)**
 3. **[Administrator guides](https://github.com/alces-software/symphony/wiki#administrator-guides)**
-4. **[User guides](https://github.com/alces-software/symphony/wiki#user-guides)**
+4. **[User tutorials](https://github.com/alces-software/symphony/wiki#user-tutorials)**
 
 ##Architecture
 [[images/Alces-Symphony.png]]
@@ -79,7 +79,7 @@ General How-to's | Content How-to's | Incoming
 [[OpenVPN Internal Networks|HOWTO:-Setup-openvpn-to-access-internal-networks]] |  | 
 [[IPA Directory server|HOWTO:-Directory-Server]] |  | 
 
-##User guides:
+##User tutorials:
 
 General How-to's | Content How-to's 
 --- | ---
