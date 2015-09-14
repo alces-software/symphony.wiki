@@ -55,4 +55,4 @@ The following guide details the steps required to upload an image to OpenStack G
 
 #Creating an instance
 The following guide details the steps required to launch and access an instance using OpenStack Nova: 
-* [Launching OpenStack Instances](https://github.com/alces-software/symphony/wiki/TUTORIAL:-Launching-OpenStack-Images) 
+* [Launching OpenStack Instances](https://github.com/alces-software/symphony/wiki/TUTORIAL:-Launching-OpenStack-Instances) 
