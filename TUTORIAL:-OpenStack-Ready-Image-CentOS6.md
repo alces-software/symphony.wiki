@@ -129,6 +129,6 @@ Once the installation is complete, verify successful installation of your applic
 `$ memtester 4096 4`
 ***
 
-#Post customization
-Following any required customizations, please continue to the [post-installation](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Build-OpenStack-Ready-Images#post-installation) section.
+#Image preparation
+Following any required customizations, please continue to the [image preparation tasks](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Libvirt-Image-Preparation) section.
 
