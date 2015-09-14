@@ -13,7 +13,7 @@ To gain full access to the OpenStack environment, several configuration steps ar
 * Set up OpenStack authentication
 
 ##VPN Access
-To begin using the OpenStack environment, appropriate VPN access is required. By default, the VPN configuration files are located on the cluster login/router node in the `/users/docs/vpn` directory - alternatively, please contact your system administrator for assistance with obtaining the configuration files. 
+To begin using the OpenStack environment, appropriate VPN access to the cluster [DMZ network](https://github.com/alces-software/symphony/wiki/OVERVIEW%3A-DMZ-Network) is required. By default, the VPN configuration files are located on the cluster login/router node in the `/users/docs/vpn` directory - alternatively, please contact your system administrator for assistance with obtaining the configuration files. 
 
 The `/users/docs/vpn` directory will contain two files: 
 ```
