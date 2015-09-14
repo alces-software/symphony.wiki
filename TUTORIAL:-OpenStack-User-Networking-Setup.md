@@ -1,4 +1,4 @@
-#OpenStack User Networking Setup
+#OpenStack User Setup
 To begin creating OpenStack compute instances, several networking features will need to be set up in order to create and access the compute instances, including: 
 
 | Component | Purpose |
@@ -8,7 +8,7 @@ To begin creating OpenStack compute instances, several networking features will 
 | Floating IP addresses | IP address assigned to the public DMZ network to access the created instance with |
 | Neutron Router | Created to form a route between user or project network and `public` network if required |
 | Security Groups | A set of rules applied to an instance, can be applied on build or on a live instance |
-| Nova Keypair | Keypair stored in the Keystone database used to access instances |
+| [Nova Keypair](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-Environment-Access) | Keypair stored in the Keystone database used to access instances |
 
 ##Neutron Network
 Users and projects can create their own networks, which connect each of the instances connected to the network. Users and projects can have multiple networks, using Neutron Routers to allow access between networks. 
@@ -28,6 +28,9 @@ Navigate to and select `Project -> Network -> Networks -> "Create Network"` to b
 | Allocation pools | `Blank` |
 | DNS Name Servers | `10.200.0.254` |
 | Host routes | `Blank` |
+
+[[images/Neutron-CreateNetworkSubnet.png]]
+[[images/Neutron-CreateNetworkDNS.png]]
 
 ###Creating a network via CLI
 To create a simple network and subnet using the Neutron command-line tools, execute the following with any customisations required: 
@@ -59,9 +62,13 @@ Navigate to the `Network -> Routers` tab within Horizon, and click the "Create R
 
 `Router name: alces-router`
 
+[[images/Neutron-RouterList.png]]
+
 Once the router has been created, select the `Set Gateway` button: 
 
 `External network: primary`
+
+[[images/Neutron-RouterInterface.png]]
 
 ###Creating a Neutron Router using command-line
 We will now create a router, and attach it to the subnet of the public network, creating a virtual connection between the subnet and the router
@@ -106,3 +113,5 @@ Fetch the unique ID of your OpenStack compute instance
 
 ###Floating IP: Horizon
 To assign a Floating IP via Horizon, navigate to the `Compute -> Instances` tab, then using the dropdown menu for your chosen compute instance - click `Assign Floating IP`. Choose the IP you wish to assign and complete.
+
+[[images/Neutron-FloatingIP.png]]
