@@ -52,3 +52,20 @@ Option | Recommended Setting
 `Advanced Options -> Disk Partition` | `Automatic` 
 
 Once the instance has started booting, [assign a Floating IP address](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-User-Networking-Setup#floating-ip-allocation) 
+
+##Accessing instance
+###Access via CLI
+With a Floating IP now assigned to the instance, logging in requires using the default image username created when building the image in libvirt, together with the keypair file created using Keystone from the cluster login/router node from the cluster login/router node, e.g.: 
+***
+`$ ssh -i /path/to/keypair.pem username@FLOATING_IP`
+***
+
+###Access via Horizon
+Access to the instance can be gained through the Console tab of the instance page using the username and password created in the OpenStack image creation step. 
+
+Once logged into the instance either via CLI or console access, we can verify our previous application installation e.g.
+***
+`$ module load apps/memtester`
+
+`$ memtester 4096 4`
+***

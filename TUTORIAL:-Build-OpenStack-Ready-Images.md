@@ -54,22 +54,5 @@ The following guide details the steps required to upload an image to OpenStack G
 * [Uploading OpenStack images](https://github.com/alces-software/symphony/wiki/TUTORIAL:-Uploading-OpenStack-Images)
 
 #Creating an instance
-The following guide details the steps required to launch an instance using OpenStack Nova: 
+The following guide details the steps required to launch and access an instance using OpenStack Nova: 
 * [Launching OpenStack Instances](https://github.com/alces-software/symphony/wiki/TUTORIAL:-Launching-OpenStack-Images) 
-
-##Accessing instance
-###Access via CLI
-With a Floating IP now assigned to the instance, logging in requires using the default image username created when building the image in libvirt, together with the keypair file created using Keystone from the cluster login/router node from the cluster login/router node, e.g.: 
-***
-`$ ssh -i /path/to/keypair.pem username@FLOATING_IP`
-***
-
-###Access via Horizon
-Access to the instance can be gained through the Console tab of the instance page using the username and password created in the OpenStack image creation step. 
-
-Once logged into the instance either via CLI or console access, we can verify our previous application installation e.g.
-***
-`$ module load apps/memtester`
-
-`$ memtester 4096 4`
-***
