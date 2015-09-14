@@ -1,5 +1,5 @@
 #Uploading images to OpenStack Glance
-Now that our image has been prepared for use with the private Cloud - we can upload it to the OpenStack Glance image registry. 
+Now that our image has been prepared for use with the private Cloud - we can upload it to the OpenStack Glance image registry via *either* CLI or GUI upload. 
 
 This guide assumes appropriate access has been granted to either the OpenStack Horizon dashboard or a suitable host via SSH. 
 
