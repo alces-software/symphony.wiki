@@ -56,6 +56,8 @@ To locate and download the OpenStack RC file using Horizon, navigate to:
 Compute -> Access and Security -> API Access -> "Download OpenStack RC File"
 ```
 
+[[images/Keystone-OpenStackRC.png]]
+
 Either upload the OpenStack RC file to your environments login/router node, or add the contents of the file to a new file. 
 
 To begin using the OpenStack command line tools, source the newly created OpenStack RC file and enter your credentials when requested: 
@@ -64,7 +66,13 @@ To begin using the OpenStack command line tools, source the newly created OpenSt
 ```
 
 ## OpenStack Keypair
+###Creating via CLI
 To enable SSH access into instances, a keypair will need to be created and stored in the OpenStack Nova database, to create a new keypair and save a copy for use with instances - run the following from the cluster login/router node:
 ```
 nova keypair-add <keyname> > /path/to/store/keyname.pem
 ```
+
+###Creating via Horizon
+To create a keypair via Horizon, navigate to the `Compute -> Access and Security -> Key Pairs` tab, and choose either `Create Key Pair` or `Import Key Pair` if you wish to use an existing keypair: 
+
+[[images/Keypaircreate.gif]]
