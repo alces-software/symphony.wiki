@@ -1,20 +1,10 @@
-#Contents
-1. [Prerequisites](#prerequisites)
-  * [OpenStack Environment Access](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-Environment-Access)
-  * [OpenStack User Networking Setup](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-User-Networking-Setup)
-  * [Libvirt Build Machine](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Build-Libvirt-Host.md)
-2. [Building OpenStack Ready Images](#building-openstack-ready-images)
-  * [Requirements](#requirements)
-  * [Preparing Cloud Ready Images Using Libvirt](#preparing-cloud-ready-images-using-libvirt)
-  * [Image preparation](#image-preparation)
-3. [Upload to OpenStack Glance](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Uploading-OpenStack-Images)
-  * [Upload Via Command Line](#upload-via-command-line)
-  * [Upload via Horizon](#upload-via-horizon)
-4. [Creating an Instance](#creating-an-instance)
-  * [Creating an Instance Via CLI](#creating-an-instance-via-cli)
-  * [Creating an Instance Via Horizon](#creating-an-instance-via-horizon)
-  * [Accessing Instance](#accessing-instance)
-  
+#Contents  
+Stage | Guide
+:---: | ---
+[[images/Prerequisites.png]] | 1. [Prerequisites](#prerequisites)
+[[images/BuildingImages.png]] | 2. [Building OpenStack Ready Images](#building-openstack-ready-images)
+[[images/UploadGlance.png]] | 3. [Upload to OpenStack Glance](#upload-to-openstack-glance)
+[[images/CreatingInstance.png]] | 4. [Creating an instance](#creating-an-instance)
 
 #Prerequisites
 
