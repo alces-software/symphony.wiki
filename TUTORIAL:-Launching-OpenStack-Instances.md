@@ -1,4 +1,8 @@
 #Creating an instance
+Creating via CLI | Creating via GUI
+:---: | :---:
+[[[images/BuildingImages.png]]](#creating-an-instance-via-cli) | [[[images/CreatingInstance.png]]](#creating-an-instance-via-horizon)
+
 Once the image has succesfully been uploaded for Glance and marked ready for use, we can create our first instance using the new image. There are several methods available for creating a new instance in an OpenStack environment, using either [GUI](#creating-an-instance-via-horizon) *or* [command-line](#creating-an-instance-via-cli). 
 
 This guide assumes the appropriate OpenStack network features have previously been [set up](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-User-Networking-Setup) together with appropriate [environment access](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-Environment-Access), to summarise - the following will need to be setup in order to create and run an instance:
