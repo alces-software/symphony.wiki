@@ -50,7 +50,7 @@ The cloudinit utility allows us to run bash commands, allowing additional user c
 
 ```
 #cloud-config
-runcmd: [yum, install, -y, epel-release]
+runcmd: [yum install -y epel-release]
 ```
 
 ###Install packages with an Alces Clusterware image
