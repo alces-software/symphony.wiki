@@ -40,11 +40,24 @@ The method used to build OpenStack ready images uses the virtualization API *lib
 Whilst it is possible to create customized bootable OpenStack images using the readily available Cloud images together with the OpenStack *Snapshot* capability, our guide uses the Libvirt/KVM method of crafting images. 
 We choose the Libvirt method of installation and customization for: 
 
-* Use of the Alces Clusterware tools and application installations
-  * Once an image has been prepared with Clusterware, we can then use `cloud-init` to install application modules on creation
-* Additional tools available through `libguestfs-tools` to assist with image creation
-  * `virt-sysprep` to remove all unique information stored on the OS e.g. interface MAC addresses, SSH keys, bash history
-  * `virt-sparsify` to reduce the overall image size, allowing easier distribution and reducing footprint in Glance
+*When to use a stock image:*
+
+* Minimal customization required, for example installing a few packages via package installation manager, or creating local user accounts. This can be performed via cloudinit or manually once the instance has booted
+* Commercial support is available only on the image
+* Applications are supplied pre-installed on the stock image
+
+*When to use your own image:*
+
+* More than minimal customization is required, at some point the time taken to perform customization at each instance boot becomes unfeasible
+* Apply latest security updates, many stock supplied images are only available at major version releases
+* Perform significant application install and configuration manually, specific to a use-case and distribute ready-to-run images
+* Create a more minimal image with only the packages required for a particular use-case
+* Add additional network devices
+
+*Problems with boot->customize->snapshot method:*
+* Disk expansion can create very large images (10GB++)
+* Image sys-prep to remove instance personality is difficult
+* Cloudinit has already been executed (as part of the original instance boot), and multiple runs are not always supported by upstream cloudinit file distributors
 
 ##Preparing Cloud ready images using libvirt
 We have included a number of demonstration OpenStack ready images together with application installs using the libvirt host, including: 
