@@ -1,13 +1,15 @@
 [[images/Alces-Symphony-nobg.png]]
 A set of discrete virtual machine appliances to run and monitor research compute environments.
 
-1. **[Architecture](https://github.com/alces-software/symphony/wiki#architecture)**
+1. **[Overview](https://github.com/alces-software/symphony/wiki#overview)**
 2. **[Appliance installation](https://github.com/alces-software/symphony/wiki#appliance-installation)**
 3. **[Administrator guides](https://github.com/alces-software/symphony/wiki#administrator-guides)**
 4. **[User tutorials](https://github.com/alces-software/symphony/wiki#user-tutorials)**
 
-##Architecture
+##Overview
 [[images/Alces-Symphony.png]]
+
+[Symphony architecture](https://github.com/alces-software/symphony/wiki/OVERVIEW%3A-Symphony-Architecture.md)
 
 ###Symphony-director (software deployment)
 Based on open-source tools Cobbler and Puppet, the deployment appliance is configured to provision each compute node in the environment. Cobbler allows comprehensive kickstart and DHCP server management, and is capable of deploying a wide range of Linux distributions. 
@@ -46,18 +48,6 @@ Home to the cluster application repository using both Alces Clusterware and Grid
 Read more about each of the key components in the *symphony-app* appliance:
 
 * [Alces Clusterware](https://github.com/alces-software/clusterware)
-
-###Symphony architecture
-
-####Network Reference Architecture
-
-[[images/Alces-Symphony-Network.Reference.png]]
-
-[[images/Alces-Symphony-Network.Architecture.png]]
-
-####Symphony/OpenStack Reference Architecture
-
-[[images/Alces-Symphony-OpenStack.Architecture.png]]
 
 ##Appliance installation:
 
