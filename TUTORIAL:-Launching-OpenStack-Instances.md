@@ -8,7 +8,7 @@ This guide assumes the appropriate OpenStack network features have previously be
 * __Neutron__ Floating IP allocations
 * __Neutron__ Security group enabling SSH access *(optional)*
 
-##Creating an instance via CLI 
+##[[images/BuildingImages.png]] Creating an instance via CLI 
 SSH to the login node of the OpenStack environment using the provided credentials, and source the appropriate OpenStack RC file to begin using OpenStack services (e.g. `. OpenStackRC.sh`. 
 If no RC file is available, please contact your system administrator for assistance with obtaining the appropraite OpenStack RC file. 
 
@@ -34,7 +34,7 @@ Option | Purpose
 
 Check the instances status with either `nova show <instance name>` or alternatively, add the `--progress` option to the `nova boot` command. 
 
-##Creating an instance via Horizon
+##[[images/CreatingInstance.png]] Creating an instance via Horizon
 To begin creating an instance using our previously created Glance image - navigate to the `Compute -> Instances` tab within Horizon, then click the `Launch Instance` button. 
 Several options are available, to create an instance using our previously created Glance image - use the following recommended options together with any preferred customizations: 
 
@@ -54,13 +54,13 @@ Option | Recommended Setting
 Once the instance has started booting, [assign a Floating IP address](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-User-Networking-Setup#floating-ip-allocation) 
 
 ##Accessing instance
-###Access via CLI
+###[[images/BuildingImages.png]] Access via CLI
 With a Floating IP now assigned to the instance, logging in requires using the default image username created when building the image in libvirt, together with the keypair file created using Keystone from the cluster login/router node from the cluster login/router node, e.g.: 
 ***
 `$ ssh -i /path/to/keypair.pem username@FLOATING_IP`
 ***
 
-###Access via Horizon
+###[[images/CreatingInstance.png]] Access via Horizon
 Access to the instance can be gained through the Console tab of the instance page using the username and password created in the OpenStack image creation step. 
 
 Once logged into the instance either via CLI or console access, we can verify our previous application installation e.g.
