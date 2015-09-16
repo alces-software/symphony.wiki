@@ -3,7 +3,7 @@ Now that our image has been prepared for use with the private Cloud - we can upl
 
 This guide assumes appropriate access has been granted to either the OpenStack Horizon dashboard or a suitable host via SSH. 
 
-##Upload via command line
+##[[images/BuildingImages.png]] Upload via command line
 SSH to the login node of the OpenStack environment using the provided credentials, and source the appropriate OpenStack RC file to begin using OpenStack services (e.g. `. OpenStackRC.sh`. 
 If no RC file is available, please contact your system administrator for assistance with obtaining the appropraite OpenStack RC file. 
 
@@ -38,7 +38,7 @@ The `glance image-create` tool allows us to set many different variables when cr
 
 Once the image upload has completed, we can check the status and verify successful upload, ready for use via the `glance image-list` command. 
 
-##Upload via Horizon
+##[[images/CreatingInstance.png]] Upload via Horizon
 Once logged into the OpenStack Horizon interface, navigate to the `Compute->Images` page - a list of currently available images will be shown. To begin uploading the new image, press the Create Image button. 
 To upload our previously made image, use the following options: 
 
