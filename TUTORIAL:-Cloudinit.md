@@ -6,7 +6,15 @@ Most cloud-ready distribution images come with the cloudinit utility pre-install
 Cloudinit config files are distribution agnostic, the same cloudinit script will work across any cloud-init enabled distribution. 
 
 ##Users and groups
-We can users and groups on first boot of any cloud-init enabled host with a number of options. 
+Cloudinit enables us to create groups to place our created users into. The following will create two groups; `admins` and `research`.
+
+```
+groups:
+  - admins
+  - research
+```
+
+We can also create users on first boot of any cloud-init enabled host with a number of options. 
 The following cloudinit file will create two users; `fred`, and `wilma`. 
 
 `fred` will be nominated the default user for the instance - allowing login via the nominated OpenStack keystone keypair, together with passwordless sudo rights. The `wilma` user will be created, with an optional SSH key - `wilma` has no sudo or admin rights. If SSH key insertion is not possible, plain text passwords can be provided to users. 
@@ -20,14 +28,6 @@ users:
     ssh-authorized-keys: #insert SSH keys to enable passwordless access
       - [insert key]
     plain_text_password: 'bedrock' #provide a password, very insecure, use SSH keys where possible
-```
-
-We can also create groups, and optionally add members to the created groups. The following will create two groups; `admins` and `research` - and place the designated users into the created groups. 
-
-```
-groups:
-  - admins: [fred]
-  - research: [fred,wilma]
 ```
 
 ##Installing packages
