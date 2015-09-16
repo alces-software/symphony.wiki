@@ -27,6 +27,12 @@ Our recommended VPN client of choice for Mac OS X workstations is the TunnelBlic
 https://tunnelblick.net
 ```
 
+#####TunnelBlick Installation
+The following guide details the steps required to install and use the TunnelBlick application: 
+```
+https://openvpn.net/index.php/access-server/docs/admin-guides/183-how-to-connect-to-access-server-from-a-mac.html
+```
+
 __Useful information__
 * A TunnelBlick configuration file can be created from the two files previously obtained by placing them in a folder together, then adding the TunnelBlick extension using command line: 
 ```
@@ -40,12 +46,24 @@ Our recommended VPN client of choice for Windows 7/8/10 workstations is the Open
 https://community.openvpn.net
 ```
 
+#####OpenVPN Installation
+The following guide details the steps required to install and use the OpenVPN application: 
+```
+https://community.openvpn.net/openvpn/wiki/Easy_Windows_Guide
+```
+
 __Useful information__
 * Remember to configure for `Run as administrator`
 
 ###Linux
 ####OpenVPN/NetworkManager
 Our recommended VPN client of choice for most Linux workstations is the OpenVPN package which includes both desktop clients and command-line tools.
+
+#####OpenVPN Installation
+The following guide details the steps required to install and use the OpenVPN utility: 
+```
+https://openvpn.net/index.php/access-server/docs/admin-guides/182-how-to-connect-to-access-server-with-linux-clients.html
+```
 
 ##OpenStack access
 To authenticate using Keystone and begin using the OpenStack command line tools, the OpenStack RC file will need to be downloaded and sourced. 
