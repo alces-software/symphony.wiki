@@ -14,7 +14,6 @@ The following cloudinit file will create two users; `fred`, and `wilma`.
 ```
 #cloud-config
 users:
-  - default #optional - default user is given SSH key through Nova on boot, disable if not required
   - name: fred #UNIX username
     sudo: ['ALL=(ALL) NOPASSWD:ALL'] #setup sudo privileges if required
   - name: wilma
