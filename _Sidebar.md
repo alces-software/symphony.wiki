@@ -1,5 +1,5 @@
 * [Home](https://github.com/alces-software/symphony/wiki#alces-symphony)
-* [Architecture](https://github.com/alces-software/symphony/wiki#architecture)
+* [Overview](https://github.com/alces-software/symphony/wiki#overview)
 * [Appliance installation](https://github.com/alces-software/symphony/wiki#appliance-installation)
 * [Administrator guides](https://github.com/alces-software/symphony/wiki#administrator-guides)
 * [User tutorials](https://github.com/alces-software/symphony/wiki#user-guides)
