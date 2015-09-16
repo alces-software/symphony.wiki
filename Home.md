@@ -9,7 +9,7 @@ A set of discrete virtual machine appliances to run and monitor research compute
 ##Overview
 [[images/Alces-Symphony.png]]
 
-[Symphony architecture](https://github.com/alces-software/symphony/wiki/OVERVIEW%3A-Symphony-Architecture.md)
+[Symphony architecture](https://github.com/alces-software/symphony/wiki/OVERVIEW%3A-Symphony-Architecture)
 
 ###Symphony-director (software deployment)
 Based on open-source tools Cobbler and Puppet, the deployment appliance is configured to provision each compute node in the environment. Cobbler allows comprehensive kickstart and DHCP server management, and is capable of deploying a wide range of Linux distributions. 
