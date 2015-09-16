@@ -29,7 +29,7 @@ OpenStack stores virtual machine images into the *Glance* image store, with a nu
 
 The following guide will provide an OpenStack ready image using the `QCOW2` disk format.
 
-The method used to build OpenStack ready images uses the popular virtualization API *libvirt* to build instances ready for OpenStack. Several methods of building OpenStack images are available, including: 
+The method used to build OpenStack ready images uses the virtualization API *libvirt* to build instances ready for OpenStack. Several methods of building OpenStack images are available, including: 
 * Crafting images through Libvirt etc
 * Booting publically available Cloud images
   * [CentOS7 cloud images](http://cloud.centos.org/centos/7/images/)
@@ -38,6 +38,13 @@ The method used to build OpenStack ready images uses the popular virtualization 
   * [Fedora 22 cloud images](https://getfedora.org/en/cloud/download/)
  
 Whilst it is possible to create customized bootable OpenStack images using the readily available Cloud images together with the OpenStack *Snapshot* capability, our guide uses the Libvirt/KVM method of crafting images. 
+We choose the Libvirt method of installation and customization for: 
+
+* Use of the Alces Clusterware tools and application installations
+  * Once an image has been prepared with Clusterware, we can then use `cloud-init` to install application modules on creation
+* Additional tools available through `libguestfs-tools` to assist with image creation
+  * `virt-sysprep` to remove all unique information stored on the OS e.g. interface MAC addresses, SSH keys, bash history
+  * `virt-sparsify` to reduce the overall image size, allowing easier distribution and reducing footprint in Glance
 
 ##Preparing Cloud ready images using libvirt
 We have included a number of demonstration OpenStack ready images together with application installs using the libvirt host, including: 
