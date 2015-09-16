@@ -4,3 +4,4 @@
 * [Administrator guides](https://github.com/alces-software/symphony/wiki#administrator-guides)
 * [User tutorials](https://github.com/alces-software/symphony/wiki#user-guides)
   * [Building OpenStack ready images](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Build-OpenStack-Ready-Images)  
+  * [Launching OpenStack instances](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Launching-OpenStack-Instances)
