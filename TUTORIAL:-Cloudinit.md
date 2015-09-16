@@ -77,11 +77,11 @@ write_files:
 #Cloudinit and OpenStack
 We can provide cloudinit config files to OpenStack instances through both CLI and GUI methods to customize our instances. 
 
-##Cloudinit via Horizon
+##[[images/CreatingInstance.png]] Cloudinit via Horizon
 When [launching an instance via Horizon](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Launching-OpenStack-Instances#-creating-an-instance-via-horizon), the `Post Creation -> Customization Source` option allows us to either upload a cloud-init config file saved locally on our workstation, or enter cloud-init config YAML into the text entry box: 
 [[images/Horizon-Cloudinit.png]]
 
-##Cloudinit via CLI
+##[[images/BuildingImages.png]] Cloudinit via CLI
 If we are [creating an instance via CLI](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Launching-OpenStack-Instances#-creating-an-instance-via-cli), we can also provide a cloud-init config file. In the case of the example we've saved our cloud-init config file in `/users/alces-user/cloud-init`. We can then user the `--user-data` option in our `nova boot` command to provide the cloud-init config file, e.g.: 
 
 ```
