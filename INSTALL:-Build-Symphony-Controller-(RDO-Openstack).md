@@ -120,11 +120,11 @@ puppet agent -t --environment=symphony
 ```
 yum -y install nginx
 
-/opt/admin/alces/junoconfigs/bin/install.sh controller/etc/nginx/nginx.conf /etc/nginx/nginx.conf
+/var/lib/symphony/openstack/kilo/bin/install.sh controller/etc/nginx/nginx.conf /etc/nginx/nginx.conf
 mkdir /etc/certs
 cp -pav <cert>.crt.pem /etc/certs/nova_crt.pem
 cp -pav <key>.key.pem /etc/certs/nova_key.pem
-cp -pav <ca>.crt.pem /etc/certs/ca_crt
+cp -pav <compute.estate CA.crt> /etc/certs/ca_crt
 cp /etc/certs/nova_crt.pem /etc/certs/apache_crt.pem
 cp /etc/certs/nova_crt.pem /etc/certs/nginx_crt.pem
 cat /etc/certs/ca_crt >> /etc/certs/apache_crt.pem
@@ -140,6 +140,130 @@ firewall-cmd --add-port 8080/tcp --zone dmz --permanent
 firewall-cmd --add-service https --zone dmz --permanent
 firewall-cmd --reload
 ```
+
+MySQL [controller1]
+```
+yum install -y mariadb-galera-server
+systemctl start mariadb.service
+systemctl enable mariadb.service
+mysqladmin -u root password
+firewall-cmd --add-service mysql --zone build --permanent
+firewall-cmd --reload
+mysql -u root -p
+GRANT ALL ON *.* TO 'openstack'@'%' IDENTIFIED BY '<PASSWORD>';
+GRANT ALL ON *.* TO 'openstack'@'localhost' IDENTIFIED BY '<PASSWORD>';
+FLUSH PRIVILEGES;
+quit
+```
+
+RabbitMQ [controller1]
+```
+yum install -y rabbitmq-server
+echo "rabbitmq        -       nofile  102400" >> /etc/security/limits.conf
+cat << EOF > /etc/rabbitmq/rabbitmq-env.conf
+ulimit -S -n 102400
+EOF
+chown rabbitmq:rabbitmq /etc/rabbitmq/rabbitmq-env.conf
+systemctl enable rabbitmq-server
+systemctl start rabbitmq-server
+firewall-cmd --add-port 5672/tcp --zone build --permanent
+firewall-cmd --reload
+rabbitmqctl change_password guest '<PASSWORD>'
+
+rabbitmqctl add_user openstackservices '<PASSWORD>'
+
+rabbitmqctl set_permissions openstackservices ".*" ".*" ".*"
+```
+
+KeyStone [controller1]
+
+```
+openssl rand -hex 10
+add the new service token to /var/lib/symphony/openstack/kilo/bin/vars
+
+#Install packages
+yum install -y openstack-keystone openstack-utils python-openstackclient
+#Copy in configs
+/var/lib/symphony/openstack/kilo/bin/install.sh controller/etc/keystone/keystone.conf /etc/keystone/keystone.conf
+
+echo "CREATE DATABASE keystone" | mysql -u root -p 
+
+#Configure service token
+. /var/lib/symphony/openstack/kilo/bin/vars
+export OS_TOKEN=$KEYSTONEADMINTOKEN
+export OS_URL="http://`hostname -f`:35357/v2.0"
+
+echo "* * * * * keystone /usr/bin/keystone-manage token_flush" >> /etc/crontab
+#Configure keystone PKI
+keystone-manage pki_setup --keystone-user keystone --keystone-group keystone
+chown -R keystone:keystone /var/log/keystone /etc/keystone/ssl/
+#Allow firewall
+firewall-cmd --add-port 5000/tcp --zone build --permanent
+firewall-cmd --add-port 35357/tcp --zone build --permanent
+firewall-cmd --reload
+#Populate DB
+su keystone -s /bin/sh -c "keystone-manage db_sync"
+
+#Add keystone pam auth
+cat <<EOF > /usr/lib/python2.7/site-packages/keystone/identity/backends/custom.py
+from __future__ import absolute_import
+import pam
+from . import sql
+class Identity(sql.Identity):
+  def _check_password(self, password, user_ref):
+    username = user_ref.get('name')
+    #try builtin first
+    if (super(Identity, self)._check_password(password, user_ref)):
+      return True
+      return pam.authenticate(username, password)
+EOF
+yum install -y python-pam
+
+#Start services
+systemctl start openstack-keystone.service
+systemctl enable openstack-keystone.service
+
+#Configure Service endpoint
+
+openstack service create --name=keystone --description="Keystone Identity service" identity
+openstack endpoint create \
+        --publicurl "https://$FQDN:8080/keystone/v2.0" \
+        --adminurl "http://$CONTROLLER_IP:35357/v2.0" \
+        --internalurl "http://$CONTROLLER_IP:5000/v2.0" \
+        keystone
+
+keystone tenant-create --name admin --description "Admin Tenant"
+keystone user-create --name stackadmin --pass "$ADMINPASS"
+keystone role-create --name admin
+keystone role-create --name _member_
+keystone user-role-add --user stackadmin --role admin --tenant admin
+
+cat << EOF > ~/keystonerc_stackadmin
+export OS_USERNAME=stackadmin
+export OS_TENANT_NAME=admin
+export OS_PASSWORD="$ADMINPASS"
+export OS_AUTH_URL=http://localhost:35357/v2.0/
+export PS1="[\$OS_USERNAME] \$PS1"
+EOF
+keystone tenant-create --name services --description "Services Tenant"
+#### NB AT THIS POINT UPDATE VARS TO INCLUDE THE SERVICE TENANT ID!!!
+#Re-source vars
+. /opt/admin/alces/junoconfigs/bin/vars
+
+keystone tenant-create --name primary --description "Primary Tenant"
+keystone tenant-create --name hpc --description "HPC Tenant"
+keystone user-create --name hpcadmin --pass "$ADMINPASS"
+keystone user-role-add --user hpcadmin --role admin --tenant hpc
+keystone user-create --name alcesstack --pass "$ADMINPASS"
+keystone user-role-add --user alcesstack --role _member_ --tenant primary
+keystone user-role-add --user stackadmin --role admin --tenant primary
+
+keystone user-create --name openstackservices --pass "$ADMINPASS"
+keystone user-role-add --user openstackservices --role admin --tenant services
+
+
+```
+
 
 * Restart
 ```
