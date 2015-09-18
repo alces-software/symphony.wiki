@@ -20,7 +20,7 @@ The `/users/docs/vpn` directory will contain two files:
 <clustername>_dmz.ovpn  router1_<clustername>_ca.crt
 ```
 
-###Mac OS X VPN setup
+###[[images/OSX.png]] Mac OS X VPN setup
 ####Tunnelblick
 Our recommended VPN client of choice for Mac OS X workstations is the TunnelBlick application. TunnelBlick can be downloaded at: 
 ```
@@ -39,7 +39,7 @@ __Useful information__
 mv /path/to/vpn/configs/ /path/to/vpn/configs.tblk
 ```
 
-###Windows 7/8/10 VPN setup
+###[[images/WINDOWS.png]] Windows 7/8/10 VPN setup
 ####OpenVPN 
 Our recommended VPN client of choice for Windows 7/8/10 workstations is the OpenVPN application. OpenVPN can be downloaded at: 
 ```
@@ -55,7 +55,7 @@ https://community.openvpn.net/openvpn/wiki/Easy_Windows_Guide
 __Useful information__
 * Remember to configure for `Run as administrator`
 
-###Linux
+###[[images/BuildingImages.png]] Linux
 ####OpenVPN/NetworkManager
 Our recommended VPN client of choice for most Linux workstations is the OpenVPN package which includes both desktop clients and command-line tools.
 
