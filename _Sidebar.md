@@ -5,3 +5,4 @@
 * [User tutorials](https://github.com/alces-software/symphony/wiki#user-guides)
   * [Building OpenStack ready images](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Build-OpenStack-Ready-Images)  
   * [Launching OpenStack instances](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Launching-OpenStack-Instances)
+  * [Customising images at boot with Cloudinit](https://github.com/alces-software/symphony/wiki/TUTORIAL:-Customising-Images-At-Boot-With-Cloudinit)
