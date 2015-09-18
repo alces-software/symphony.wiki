@@ -17,7 +17,7 @@ Swift | Persistent | Object storage, accessed through APIs and tools - typically
 * As a temporary scratch filesystem prior to long-term data store 
 * High changing content, large I/O
 
-***Downsides to Cinder volumes:***
+***Disadvantages to Cinder volumes:***
 * No protection against accidental deletion
 * Typically less resiliency than Object Storage
   * Using Ceph/GlusterFS Cinder backends can provide extra resiliency if required
@@ -73,8 +73,8 @@ Cinder volumes can only be attached two one instance at any time.
 
 ###Manually Attaching Volumes
 ####[[images/BuildingImages.png]] Attaching Volumes via CLI
-To attach our new Cinder volume to our previously created instance, we'll need both the Cinder volume unique ID (previously saved as `$CINDERVOL`, as well as our Nova instance unique ID or name). 
-We'll also need to provide a device ID e.g. `/dev/vdb`, or alternatively allow the Nova service to automatically assign a device ID with the `auto` tag. We'd reccomend using the `auto` device ID setting to avoid any potential clashes or errors. 
+To attach our new Cinder volume to our previously created instance, we will need both the Cinder volume unique ID (previously saved as `$CINDERVOL`, as well as our Nova instance unique ID or name). 
+We will also need to provide a device ID e.g. `/dev/vdb`, or alternatively allow the Nova service to automatically assign a device ID with the `auto` tag. We reccomend using the `auto` device ID setting to avoid any potential clashes or errors. 
 
 To attach our Cinder volume to our instance: 
 ```
@@ -84,7 +84,7 @@ $ nova volume-attach compute-vm $CINDERVOL auto
 ####[[images/CreatingInstance.png]] Attaching Volumes via Horizon
 To attach our new Cinder volume to our previously created instance via Horizon, log in to the Horizon GUI then navigate to the `Compute -> Volumes` tab - then using the drop down box on your Cinder volume, click the `Edit Attachments` button.
 
-The Volume manager will provide a list of available instances to attach your Volume to. Once you've chosen the desired instance - click `Attach Volume`, a device ID will be automatically assigned: 
+The Volume manager will provide a list of available instances to attach your Volume to. Once you have chosen the desired instance - click `Attach Volume`, a device ID will be automatically assigned: 
 
 [[images/Cinder-VolAttach1.png]]
 [[images/Cinder-VolAttach2.png]]
@@ -105,15 +105,15 @@ Sector size (logical/physical): 512 bytes / 512 bytes
 I/O size (minimum/optimal): 512 bytes / 512 bytes
 ```
 
-A new Cinder volume will need to have a filesystem created on the volume, using the `mkfs` command as a privileged user. We'll use the `ext4` filesystem:
+A new Cinder volume will need to have a filesystem created on the volume, using the `mkfs` command as a privileged user. We will use the `ext4` filesystem:
 
 `$ mkfs.ext4 /dev/vdb`
 
-We'll now need to create a directory on our instance to mount the Cinder volume to. This can be done automatically on boot via cloud-init, or in this case manually: 
+We will now need to create a directory on our instance to mount the Cinder volume to. This can be done automatically on boot via cloud-init, or in this case manually: 
 
 `$ mkdir /mnt/researchdata1`
 
-Now let's mount the Cinder volume to our newly created directory: 
+Now mount the Cinder volume to our newly created directory: 
 
 `$ mount /dev/vdb /mnt/researchdata1`  
 
@@ -159,12 +159,8 @@ To detach a Cinder volume from an instance via Horizon, navigate to the `Compute
 
 [[images/Cinder-HorizonList.png]]
 
+##Further reading
+The above examples are a demonstration of some of the many functions available within the OpenStack Cinder project. For additional features and tips, refer to the available OpenStack Cinder documentation
 
-
-
-
-
-
-
-
-
+* [Managing Cinder volumes](http://docs.openstack.org/user-guide/common/cli_manage_volumes.html)
+* [Cinder CLI usage](http://docs.openstack.org/cli-reference/content/cinderclient_commands.html)

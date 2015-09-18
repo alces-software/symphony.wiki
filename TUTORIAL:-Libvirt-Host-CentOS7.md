@@ -14,7 +14,7 @@ To begin creating the CentOS7 Nova instance to build OpenStack ready images, log
 ***Note:*** If no CentOS6 cloud image is available in the public Glance repository, a CentOS6 cloud image can be [added to the Glance registry](https://github.com/alces-software/symphony/wiki/TUTORIAL:-Uploading-OpenStack-Images) from the following mirror:
 * [CentOS6 cloud image](http://cloud.centos.org/centos/6/images/CentOS-6-x86_64-GenericCloud-1508.qcow2)
 
-####Creating via Horizon
+####[[images/CreatingInstance.png]] Creating via Horizon
 To begin creating a libvirt build host, navigate to the `Compute -> Instances` tab within Horizon, then click the `Launch Instance` button. 
 Several options are available, we have included our recommended settings for creating a CentOS7 libvirt host:
 
@@ -33,7 +33,7 @@ Option | Recommended Setting
 
 Once the instance has started booting, [assign a Floating IP address](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-User-Networking-Setup#assign-floating-ip)
 
-####Creating via CLI
+####[[images/BuildingImages.png]] Creating via CLI
 SSH to the login node of the OpenStack environment using the provided credentials, and source the appropriate OpenStack RC file to begin using OpenStack services (e.g. `. OpenStackRC.sh`.
 If no RC file is available, please contact your system administrator for assistance with obtaining the appropraite OpenStack RC file.
 
@@ -51,7 +51,7 @@ nova boot VM-NAME \
 
 ###CentOS7 Libvirt Host Preperation
 
-####Preparing via command-line
+####[[images/BuildingImages.png]] Preparing via command-line
 
 The following packages are required to begin building the OpenStack image:
 ***

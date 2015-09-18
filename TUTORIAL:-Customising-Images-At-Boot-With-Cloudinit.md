@@ -18,7 +18,7 @@ When [launching an instance via Horizon](https://github.com/alces-software/symph
 [[images/Horizon-Cloudinit.png]]
 
 ###[[images/BuildingImages.png]] Cloudinit via CLI
-If we are [creating an instance via CLI](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Launching-OpenStack-Instances#-creating-an-instance-via-cli), we can also provide a cloud-init config file. In the case of the example we've saved our cloud-init config file in `/users/alces-user/cloud-init`. We can then user the `--user-data` option in our `nova boot` command to provide the cloud-init config file, e.g.: 
+If we are [creating an instance via CLI](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Launching-OpenStack-Instances#-creating-an-instance-via-cli), we can also provide a cloud-init config file. In the case of the example we have saved our cloud-init config file in `/users/alces-user/cloud-init`. We can then user the `--user-data` option in our `nova boot` command to provide the cloud-init config file, e.g.: 
 
 ```
 nova boot --image centos7 \
