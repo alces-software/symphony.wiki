@@ -145,7 +145,7 @@ Similar to an external disk or USB drive, we can "unplug" our Cinder volumes onc
 
 When reattaching our Cinder volume to a new Nova instance, we'll need to create a new directory to mount the volume to - however the underlaying 
 
-###[[images/BuildingInstances.png]] Detaching Volumes via CLI
+###[[images/BuildingImages.png]] Detaching Volumes via CLI
 To detach a Cinder volume via Command line, we will need our Cinder volume ID (previously saved as the `$CINDERVOL` variable), and our Nova instance ID or name (e.g. `compute-vm`).
 
 `$ nova volume-detach compute-vm $CINDERVOL`
