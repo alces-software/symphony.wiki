@@ -13,7 +13,7 @@ To begin creating OpenStack compute instances, several networking features will 
 ##Neutron Network
 Users and projects can create their own networks, which connect each of the instances connected to the network. Users and projects can have multiple networks, using Neutron Routers to allow access between networks. 
 
-###Creating a network via Horizon
+###[[images/CreatingInstance.png]] Creating a network via Horizon
 Navigate to and select `Project -> Network -> Networks -> "Create Network"` to begin creating a Neutron Network, we recommend the following settings: 
 
 | Option | Recommended setting |
@@ -32,7 +32,7 @@ Navigate to and select `Project -> Network -> Networks -> "Create Network"` to b
 [[images/Neutron-CreateNetworkSubnet.png]]
 [[images/Neutron-CreateNetworkDNS.png]]
 
-###Creating a network via CLI
+###[[images/BuildingImages.png]] Creating a network via CLI
 To create a simple network and subnet using the Neutron command-line tools, execute the following with any customisations required: 
 ***
 Create the netwith with specified name
@@ -57,7 +57,7 @@ OpenStack users and projects can have many networks - routers are used to provid
 
 To create a Neutron Router and link the user network to the public network to allow floating IP allocation -
 
-###Creating a Neutron Router using Horizon 
+###[[images/CreatingInstance.png]] Creating a Neutron Router using Horizon 
 Navigate to the `Network -> Routers` tab within Horizon, and click the "Create Router" button. We reccommend the following settings: 
 
 `Router name: alces-router`
@@ -70,7 +70,7 @@ Once the router has been created, select the `Set Gateway` button:
 
 [[images/Neutron-RouterInterface.png]]
 
-###Creating a Neutron Router using command-line
+###[[images/BuildingImages.png]] Creating a Neutron Router using command-line
 We will now create a router, and attach it to the subnet of the public network, creating a virtual connection between the subnet and the router
 
 ***
@@ -95,7 +95,7 @@ Assigning floating IP addresses to compute instances allow us to access the inst
 
 Using our previously created router with the link to the `public` network - we are able to assign floating IP addresses to our compute instances. 
 
-###Floating IP: command-line
+###[[images/BuildingImages.png]] Floating IP: command-line
 
 ***
 View available floating IP addresses and the network they belong to. Note down the `Id` field of the floating IP you wish to allocate.
@@ -111,7 +111,7 @@ Fetch the unique ID of your OpenStack compute instance
 `$ nova list | grep <instancename> | awk '{ print $2 }'`
 ***
 
-###Floating IP: Horizon
+###[[images/CreatingInstance.png]] Floating IP: Horizon
 To assign a Floating IP via Horizon, navigate to the `Compute -> Instances` tab, then using the dropdown menu for your chosen compute instance - click `Assign Floating IP`. Choose the IP you wish to assign and complete.
 
 [[images/Neutron-FloatingIP.png]]
