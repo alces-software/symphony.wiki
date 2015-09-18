@@ -119,7 +119,8 @@ Now let's mount the Cinder volume to our newly created directory:
 
 Verify our Cinder volume has been successfully mounted: 
 
-```$ df -h
+```
+$ df -h
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/vda1        20G  807M   20G   4% /
 devtmpfs        984M     0  984M   0% /dev
