@@ -143,7 +143,7 @@ file1.txt  file2.txt
 ##Reusing Cinder Volumes
 Similar to an external disk or USB drive, we can "unplug" our Cinder volumes once we are finished and reattatch them to a new instance, with the data still in tact. A Cinder volume can be detached from a live instance, or will be automatically detached on termination. 
 
-When reattaching our Cinder volume to a new Nova instance, we'll need to create a new directory to mount the volume to - however the underlaying 
+We can then [attach our volume](#manually-attaching-volumes) to any instance, or leave it in the Cinder store for later use. Once a Cinder volume has [been prepared](#preparing-cinder-volumes), we simply need to create a directory in our instance and mount the external volume each time. 
 
 ###[[images/BuildingImages.png]] Detaching Volumes via CLI
 To detach a Cinder volume via Command line, we will need our Cinder volume ID (previously saved as the `$CINDERVOL` variable), and our Nova instance ID or name (e.g. `compute-vm`).
@@ -151,8 +151,6 @@ To detach a Cinder volume via Command line, we will need our Cinder volume ID (p
 `$ nova volume-detach compute-vm $CINDERVOL`
 
 ***Note:*** The `nova volume-detach` command provides no output - verify successful detatchment with the `cinder list` command. 
-
-We can then [attach our volume](#manually-attaching-volumes) to any instance, or leave it in the Cinder store for later use. Once a Cinder volume has [been prepared](#preparing-cinder-volumes), we simply need to create a directory in our instance and mount the external volume each time. 
 
 ###[[images/CreatingInstance.png]] Detaching Volumes via Horizon
 To detach a Cinder volume from an instance via Horizon, navigate to the `Compute -> Volumes` tab. We can then use the dropdown menu on our Cinder volume to enter the `Edit Attachments` pane: 
