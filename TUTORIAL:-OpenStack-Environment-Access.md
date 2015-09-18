@@ -84,13 +84,13 @@ To begin using the OpenStack command line tools, source the newly created OpenSt
 ```
 
 ## OpenStack Keypair
-###Creating via CLI
+###[[images/BuildingImages.png]] Creating via CLI
 To enable SSH access into instances, a keypair will need to be created and stored in the OpenStack Nova database, to create a new keypair and save a copy for use with instances - run the following from the cluster login/router node:
 ```
 nova keypair-add <keyname> > /path/to/store/keyname.pem
 ```
 
-###Creating via Horizon
+###[[images/CreatingInstance.png]] Creating via Horizon
 To create a keypair via Horizon, navigate to the `Compute -> Access and Security -> Key Pairs` tab, and choose either `Create Key Pair` or `Import Key Pair` if you wish to use an existing keypair: 
 
 [[images/Keypaircreate.gif]]
