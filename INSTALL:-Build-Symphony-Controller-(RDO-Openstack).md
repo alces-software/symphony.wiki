@@ -116,7 +116,7 @@ puppet agent -t --environment=symphony
 
 ## (STAGE 4) Configure
 
-* NGINX
+# NGINX
 ```
 yum -y install nginx
 
@@ -141,7 +141,7 @@ firewall-cmd --add-service https --zone dmz --permanent
 firewall-cmd --reload
 ```
 
-MySQL [controller1]
+# MySQL [controller1]
 ```
 yum install -y mariadb-galera-server
 systemctl start mariadb.service
@@ -156,7 +156,7 @@ FLUSH PRIVILEGES;
 quit
 ```
 
-RabbitMQ [controller1]
+# RabbitMQ [controller1]
 ```
 yum install -y rabbitmq-server
 echo "rabbitmq        -       nofile  102400" >> /etc/security/limits.conf
@@ -175,7 +175,7 @@ rabbitmqctl add_user openstackservices '<PASSWORD>'
 rabbitmqctl set_permissions openstackservices ".*" ".*" ".*"
 ```
 
-KeyStone [controller1]
+# KeyStone [controller1]
 
 ```
 openssl rand -hex 10
@@ -261,7 +261,18 @@ openstack role add --user stackadmin --project primary admin
 openstack user create openstackservices --password "$ADMINPASS"
 openstack role add --user openstackservices --project services admin
 
+```
 
+# Glance [controller1]
+```
+#Database
+echo "CREATE DATABASE glance" | mysql -u root -p
+
+openstack service create --name glance --description "Glance Image Service" image
+openstack endpoint create \
+        --publicurl "https://$FQDN:8080/glance/" \
+        --adminurl "http://$STORAGE_IP:9292" \
+        --internalurl "http://$STORAGE_IP:9292" glance
 ```
 
 
