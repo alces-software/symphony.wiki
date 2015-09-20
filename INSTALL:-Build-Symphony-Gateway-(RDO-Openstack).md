@@ -167,8 +167,8 @@ puppet agent -t --environment=symphony
 #neutron
 
 ```
-#Which interface to use as our DMZ bridge?
-DMZBR=eth5
+#Which interface to use as our PUB bridge?
+PUBBR=eth5
 #Which interface to use as our HPC/PRV bridge?
 PRVBR=eth3
 #Which interface to use as our HPC/BUILD bridge?
@@ -226,20 +226,20 @@ ONBOOT=yes
 BOOTPROTO=none
 EOF
 
-cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-dmz
-DEVICE=br-dmz
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-pub
+DEVICE=br-pub
 DEVICETYPE=ovs
 TYPE=OVSBridge
 ONBOOT=yes
 BOOTPROTO=none
 EOF
 
-cat << EOF > /etc/sysconfig/network-scripts/ifcfg-$DMZBR
-DEVICE=$DMZBR
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-$PUBBR
+DEVICE=$PUBBR
 ONBOOT=yes
 DEVICETYPE=ovs
 TYPE=OVSPort
-OVS_BRIDGE=br-dmz
+OVS_BRIDGE=br-pub
 BOOTPROTO=none
 HOTPLUG=no
 VLAN=yes
@@ -269,11 +269,11 @@ EOF
 
 ifdown $BUILDBR
 ifdown $PRVBR
-ifdown $DMZBR
+ifdown $PUBBR
 ifup $BUILDBR
 ifup $PRVBR
-ifup $DMZBR
-ifup br-dmz
+ifup $PUBBR
+ifup br-pub
 ifup br-hpc
 ifup br-int
 ifup br-build
