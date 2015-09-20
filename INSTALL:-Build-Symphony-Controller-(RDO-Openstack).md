@@ -372,6 +372,26 @@ chown nova:nova /etc/certs/nova_*
 chown nginx:nginx /etc/certs/nginx_*
 ```
 
+#Horizon
+```
+
+yum -y install openstack-dashboard httpd mod_wsgi memcached python-memcached mod_ssl
+
+/var/lib/symphony/openstack/kilo/bin/install.sh controller/etc/openstack-dashboard/local_settings /etc/openstack-dashboard/local_settings
+
+/var/lib/symphony/openstack/kilo/bin/install.sh controller/etc/httpd/conf.d/ssl.conf /etc/httpd/conf.d/ssl.conf 
+
+/var/lib/symphony/openstack/kilo/bin/install.sh controller/etc/httpd/conf.d/openstack-dashboard.conf /etc/httpd/conf.d/openstack-dashboard.conf 
+
+/var/lib/symphony/openstack/kilo/bin/install.sh controller/etc/httpd/conf.d/redirect-to-https.conf /etc/httpd/conf.d/redirect.conf
+
+systemctl enable httpd.service memcached.service
+systemctl start httpd.service memcached.service
+
+firewall-cmd --add-service http --zone dmz --permanent
+firewall-cmd --reload
+```
+
 * Restart
 ```
 shutdown -r now
