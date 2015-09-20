@@ -273,6 +273,10 @@ openstack endpoint create \
         --publicurl "https://$FQDN:8080/glance/" \
         --adminurl "http://$STORAGE_IP:9292" \
         --internalurl "http://$STORAGE_IP:9292" glance
+
+#### NB AT THIS POINT UPDATE VARS TO INCLUDE THE GLANCE SERVICE ID!!!
+#Re-source vars
+. /var/lib/symphony/openstack/kilo/bin/vars
 ```
 
 # Cinder
@@ -297,6 +301,22 @@ openstack endpoint create \
         --adminurl "http://$STORAGE_IP:8776/v2/%(tenant_id)s" \
         --internalurl "http://$STORAGE_IP:8776/v2/%(tenant_id)s"
 ```
+
+#Neutron
+```
+echo "CREATE DATABASE neutron_ml2 character set utf8;" | mysql -u root -p
+
+openstack service create --name neutron \
+         network \
+         --description "OpenStack Networking Service"
+openstack endpoint create \
+         network \
+         --publicurl "https://$FQDN:8080/neutron" \
+         --adminurl "http://$GATEWAY_IP:9696" \
+         --internalurl "http://$GATEWAY_IP:9696"
+
+```
+
 * Restart
 ```
 shutdown -r now
