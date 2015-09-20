@@ -388,6 +388,8 @@ yum -y install openstack-dashboard httpd mod_wsgi memcached python-memcached mod
 systemctl enable httpd.service memcached.service
 systemctl start httpd.service memcached.service
 
+chown -R apache:apache /usr/share/openstack-dashboard/static
+
 firewall-cmd --add-service http --zone dmz --permanent
 firewall-cmd --reload
 ```
