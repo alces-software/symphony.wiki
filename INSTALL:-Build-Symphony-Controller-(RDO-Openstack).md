@@ -275,7 +275,28 @@ openstack endpoint create \
         --internalurl "http://$STORAGE_IP:9292" glance
 ```
 
+# Cinder
+```
+#Database
+echo "CREATE DATABASE cinder" | mysql -u root -p
 
+openstack service create --name cinder \
+        volume \
+        --description "Cinder Volume Service"
+openstack service create --name cinderv2 \
+        volumev2 \
+        --description "Cinder Volume Service"
+openstack endpoint create \
+        cinder \
+        --publicurl "https://$FQDN:8080/cinder/v1/%(tenant_id)s" \
+        --adminurl "http://$STORAGE_IP:8776/v1/%(tenant_id)s" \
+        --internalurl "http://$STORAGE_IP:8776/v1/%(tenant_id)s"
+openstack endpoint create \
+        cinderv2 \
+        --publicurl "https://$FQDN:8080/cinder/v2/%(tenant_id)s" \
+        --adminurl "http://$STORAGE_IP:8776/v2/%(tenant_id)s" \
+        --internalurl "http://$STORAGE_IP:8776/v2/%(tenant_id)s"
+```
 * Restart
 ```
 shutdown -r now
