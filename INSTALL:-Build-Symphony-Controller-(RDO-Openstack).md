@@ -274,7 +274,8 @@ openstack endpoint create \
         --adminurl "http://$STORAGE_IP:9292" \
         --internalurl "http://$STORAGE_IP:9292" glance
 
-#### NB AT THIS POINT UPDATE VARS TO INCLUDE THE GLANCE SERVICE ID!!!
+#### NB AT THIS POINT UPDATE VARS TO INCLUDE THE GLANCE UUID ID!!!
+uuidgen -> GLANCEUUID
 #Re-source vars
 . /var/lib/symphony/openstack/kilo/bin/vars
 ```
