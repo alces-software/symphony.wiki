@@ -164,6 +164,140 @@ puppet agent -t --environment=symphony
 
 ## (STAGE 4) Configure
 
+#neutron
+
+```
+#Which interface to use as our DMZ bridge?
+DMZBR=eth5
+#Which interface to use as our HPC/PRV bridge?
+PRVBR=eth3
+#Which interface to use as our HPC/BUILD bridge?
+BUILDBR=eth4
+
+#Packages
+yum install -y openstack-neutron openstack-neutron-openvswitch openstack-neutron-ml2
+. /opt/admin/alces/junoconfigs/bin/vars
+/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/neutron.conf /etc/neutron/neutron.conf
+ln -s /etc/neutron/plugins/ml2/ml2_conf.ini /etc/neutron/plugin.ini
+/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/plugins/ml2/ml2_conf.ini /etc/neutron/plugins/ml2/ml2_conf.ini
+
+neutron-db-manage --config-file /usr/share/neutron/neutron-dist.conf    --config-file /etc/neutron/neutron.conf --config-file /etc/neutron/plugin.ini upgrade head
+systemctl enable neutron-server
+systemctl start neutron-server
+
+/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/dhcp_agent.ini /etc/neutron/dhcp_agent.ini
+/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/dnsmasq-neutron.conf /etc/neutron/dnsmasq-neutron.conf
+
+systemctl enable neutron-dhcp-agent
+systemctl start neutron-dhcp-agent
+/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/metadata_agent.ini /etc/neutron/metadata_agent.ini
+
+
+systemctl start neutron-metadata-agent 
+systemctl enable neutron-metadata-agent
+
+/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini /etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
+
+systemctl start openvswitch
+systemctl enable openvswitch
+ovs-vsctl add-br br-int
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-int
+DEVICE=br-int
+DEVICETYPE=ovs
+TYPE=OVSBridge
+ONBOOT=yes
+BOOTPROTO=none
+EOF
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-hpc
+DEVICE=br-hpc
+DEVICETYPE=ovs
+TYPE=OVSBridge
+ONBOOT=yes
+BOOTPROTO=none
+EOF
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-build
+DEVICE=br-build
+DEVICETYPE=ovs
+TYPE=OVSBridge
+ONBOOT=yes
+BOOTPROTO=none
+EOF
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-dmz
+DEVICE=br-dmz
+DEVICETYPE=ovs
+TYPE=OVSBridge
+ONBOOT=yes
+BOOTPROTO=none
+EOF
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-$DMZBR
+DEVICE=$DMZBR
+ONBOOT=yes
+DEVICETYPE=ovs
+TYPE=OVSPort
+OVS_BRIDGE=br-dmz
+BOOTPROTO=none
+HOTPLUG=no
+VLAN=yes
+EOF
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-$PRVBR
+DEVICE=$PRVBR
+ONBOOT=yes
+DEVICETYPE=ovs
+TYPE=OVSPort
+OVS_BRIDGE=br-hpc
+BOOTPROTO=none
+HOTPLUG=no
+VLAN=yes
+EOF
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-$BUILDBR
+DEVICE=$BUILDBR
+ONBOOT=yes
+DEVICETYPE=ovs
+TYPE=OVSPort
+OVS_BRIDGE=br-build
+BOOTPROTO=none
+HOTPLUG=no
+VLAN=yes
+EOF
+
+ifdown $BUILDBR
+ifdown $PRVBR
+ifdown $DMZBR
+ifup $BUILDBR
+ifup $PRVBR
+ifup $DMZBR
+ifup br-dmz
+ifup br-hpc
+ifup br-int
+ifup br-build
+
+cat << EOF >> /etc/sysctl.conf
+net.ipv4.ip_forward=1
+net.ipv4.conf.all.rp_filter=0
+net.ipv4.conf.default.rp_filter=0
+EOF
+
+sysctl -p
+
+/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/l3_agent.ini /etc/neutron/l3_agent.ini
+
+/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/fwaas_driver.ini /etc/neutron/fwaas_driver.ini
+
+systemctl enable neutron-l3-agent
+systemctl start neutron-l3-agent
+systemctl enable neutron-openvswitch-agent
+systemctl start neutron-openvswitch-agent
+systemctl enable neutron-ovs-cleanup
+systemctl start neutron-ovs-cleanup
+
+```
 
 * Restart
 ```
