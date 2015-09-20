@@ -301,6 +301,9 @@ openstack endpoint create \
         --publicurl "https://$FQDN:8080/cinder/v2/%(tenant_id)s" \
         --adminurl "http://$STORAGE_IP:8776/v2/%(tenant_id)s" \
         --internalurl "http://$STORAGE_IP:8776/v2/%(tenant_id)s"
+
+openstack volume type create NFS
+openstack volume type set --property volume_backend_name=NFS NFS
 ```
 
 #Neutron
