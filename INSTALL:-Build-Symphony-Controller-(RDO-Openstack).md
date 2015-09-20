@@ -232,11 +232,11 @@ openstack endpoint create \
         --internalurl "http://$CONTROLLER_IP:5000/v2.0" \
         keystone
 
-keystone tenant-create --name admin --description "Admin Tenant"
-keystone user-create --name stackadmin --pass "$ADMINPASS"
-keystone role-create --name admin
-keystone role-create --name _member_
-keystone user-role-add --user stackadmin --role admin --tenant admin
+openstack project create --description "Admin Tenant" admin
+openstack user create stackadmin --password "$ADMINPASS"
+openstack role create admin
+openstack role create user
+openstack role add --user stackadmin --project admin admin
 
 cat << EOF > ~/keystonerc_stackadmin
 export OS_USERNAME=stackadmin
@@ -245,21 +245,21 @@ export OS_PASSWORD="$ADMINPASS"
 export OS_AUTH_URL=http://localhost:35357/v2.0/
 export PS1="[\$OS_USERNAME] \$PS1"
 EOF
-keystone tenant-create --name services --description "Services Tenant"
+openstack project create services --description "Services Tenant"
 #### NB AT THIS POINT UPDATE VARS TO INCLUDE THE SERVICE TENANT ID!!!
 #Re-source vars
-. /opt/admin/alces/junoconfigs/bin/vars
+. /var/lib/symphony/openstack/kilo/bin/vars
 
-keystone tenant-create --name primary --description "Primary Tenant"
-keystone tenant-create --name hpc --description "HPC Tenant"
-keystone user-create --name hpcadmin --pass "$ADMINPASS"
-keystone user-role-add --user hpcadmin --role admin --tenant hpc
-keystone user-create --name alcesstack --pass "$ADMINPASS"
-keystone user-role-add --user alcesstack --role _member_ --tenant primary
-keystone user-role-add --user stackadmin --role admin --tenant primary
+openstack project create primary --description "Primary Tenant"
+openstack project create private --description "Private Network Tenant"
+openstack user create prvadmin --password "$ADMINPASS"
+openstack role add --user prvadmin --project private admin
+openstack user create alcesstack --password "$ADMINPASS"
+openstack role add --user alcesstack --project primary user
+openstack role add --user stackadmin --project primary admin
 
-keystone user-create --name openstackservices --pass "$ADMINPASS"
-keystone user-role-add --user openstackservices --role admin --tenant services
+openstack user create openstackservices --password "$ADMINPASS"
+openstack role add --user openstackservices --project services admin
 
 
 ```
