@@ -136,8 +136,8 @@ chmod 600 /etc/certs/*
 
 systemctl enable nginx
 systemctl start nginx
-firewall-cmd --add-port 8080/tcp --zone dmz --permanent
-firewall-cmd --add-service https --zone dmz --permanent
+firewall-cmd --add-port 8080/tcp --zone pub --permanent
+firewall-cmd --add-service https --zone pub --permanent
 firewall-cmd --reload
 ```
 
@@ -315,6 +315,61 @@ openstack endpoint create \
          --adminurl "http://$GATEWAY_IP:9696" \
          --internalurl "http://$GATEWAY_IP:9696"
 
+```
+
+#Nova
+```
+#Packages
+yum install -y openstack-nova-novncproxy openstack-nova-console
+yum install -y openstack-nova-api \
+   openstack-nova-conductor openstack-nova-scheduler \
+   python-cinderclient openstack-nova-cert
+
+#Firewall
+firewall-cmd --add-port 6080/tcp --zone build --permanent
+firewall-cmd --add-port 6080/tcp --zone pub --permanent
+firewall-cmd --add-port 8774/tcp --zone build --permanent
+firewall-cmd --add-port 8775/tcp --zone build --permanent
+firewall-cmd --reload
+
+#Config
+/var/lib/symphony/openstack/kilo/bin/install.sh controller/etc/nova/nova.conf /etc/nova/nova.conf
+
+#Services
+systemctl start openstack-nova-consoleauth
+systemctl enable openstack-nova-consoleauth
+systemctl start openstack-nova-novncproxy
+systemctl enable openstack-nova-novncproxy
+#Database
+echo "CREATE DATABASE nova;" | mysql -u root -p
+
+#keystone
+openstack service create --name compute \
+        compute \
+        --description "OpenStack Compute Service"
+openstack endpoint create \
+  compute \
+  --publicurl https://$FQDN:8080/nova/v2/%\(tenant_id\)s \
+  --internalurl http://$CONTROLLER_IP:8774/nova/v2/%\(tenant_id\)s \
+  --adminurl http://$CONTROLLER_IP:8774/nova/v2/%\(tenant_id\)s
+
+systemctl enable openstack-nova-api
+systemctl start openstack-nova-api
+su -s /bin/sh -c "nova-manage db sync" nova
+
+systemctl enable openstack-nova-cert
+systemctl start openstack-nova-cert
+
+systemctl enable openstack-nova-scheduler
+systemctl start openstack-nova-scheduler
+
+systemctl enable openstack-nova-conductor
+systemctl start openstack-nova-conductor
+
+yum -y install httpd
+chown apache:apache /etc/certs/apache_*
+chown nova:nova /etc/certs/nova_*
+chown nginx:nginx /etc/certs/nginx_*
 ```
 
 * Restart
