@@ -1,5 +1,5 @@
 #Using Storage with OpenStack
-When creating an OpenStack instance, several options are available for storing data including persistent and ephemeral storage types. 
+One of the [storage types](https://github.com/alces-software/symphony/wiki/OVERVIEW%3A-OpenStack-Storage) we can use with our OpenStack compute instances is *block storage*.
 
 ***Typical use cases for a block storage volume include:***
 * Temporary persistent storage for data sets pulled from Object Stores or external reference data
