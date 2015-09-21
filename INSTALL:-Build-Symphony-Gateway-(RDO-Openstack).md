@@ -11,6 +11,7 @@ As with the other appliances, run stage 1 completely on all appliances before mo
   - 1 network interface for the build network bridge (eth1)
   - 1 network interface for the private network bridge (eth2)
   - 1 network interface for the public network bridge (eth3)
+  - 1 network interface for the external (internet) network
 
 ## (STAGE 1) Base Configuration
 
