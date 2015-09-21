@@ -3,11 +3,11 @@ When creating an instance to run compute jobs, there are many storage types avai
 
 Whilst many different configurations and plugins are available, the basic storage types used with OpenStack or Cloud compute clusters are typically: 
 
-Storage type | Speed | Purpose
+Storage type | Speed | Purpose | Access 
 :---: | :---: | ---
-Ephemeral (local disk) | *Fast* | Non-persistent data, job scratch data, OS files
-Block storage | *Medium* | Persistent data, job scratch data
-Object storage | *Slow* | Persistent data, reference data
+Ephemeral (local disk) | *Fast* | Non-persistent data, job scratch data, OS files | Within VM - root filesystem
+Block storage | *Medium* | Persistent data, job scratch data | Within VM, attached as device e.g. `/dev/sdc`
+Object storage | *Slow* | Persistent data, reference data | Anywhere
 
 It should be noted that whilst generally the above is accurate, results are dependent on the architecture of the cluster together with the current usage of storage services. 
 
