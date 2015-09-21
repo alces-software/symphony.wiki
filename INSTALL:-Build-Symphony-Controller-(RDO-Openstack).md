@@ -116,7 +116,7 @@ puppet agent -t --environment=symphony
 
 ## (STAGE 4) Configure
 
-* NGINX
+# NGINX
 ```
 yum -y install nginx
 
@@ -136,12 +136,12 @@ chmod 600 /etc/certs/*
 
 systemctl enable nginx
 systemctl start nginx
-firewall-cmd --add-port 8080/tcp --zone dmz --permanent
-firewall-cmd --add-service https --zone dmz --permanent
+firewall-cmd --add-port 8080/tcp --zone pub --permanent
+firewall-cmd --add-service https --zone pub --permanent
 firewall-cmd --reload
 ```
 
-MySQL [controller1]
+# MySQL [controller1]
 ```
 yum install -y mariadb-galera-server
 systemctl start mariadb.service
@@ -156,7 +156,7 @@ FLUSH PRIVILEGES;
 quit
 ```
 
-RabbitMQ [controller1]
+# RabbitMQ [controller1]
 ```
 yum install -y rabbitmq-server
 echo "rabbitmq        -       nofile  102400" >> /etc/security/limits.conf
@@ -175,7 +175,7 @@ rabbitmqctl add_user openstackservices '<PASSWORD>'
 rabbitmqctl set_permissions openstackservices ".*" ".*" ".*"
 ```
 
-KeyStone [controller1]
+# KeyStone [controller1]
 
 ```
 openssl rand -hex 10
@@ -232,11 +232,11 @@ openstack endpoint create \
         --internalurl "http://$CONTROLLER_IP:5000/v2.0" \
         keystone
 
-keystone tenant-create --name admin --description "Admin Tenant"
-keystone user-create --name stackadmin --pass "$ADMINPASS"
-keystone role-create --name admin
-keystone role-create --name _member_
-keystone user-role-add --user stackadmin --role admin --tenant admin
+openstack project create --description "Admin Tenant" admin
+openstack user create stackadmin --password "$ADMINPASS"
+openstack role create admin
+openstack role create user
+openstack role add --user stackadmin --project admin admin
 
 cat << EOF > ~/keystonerc_stackadmin
 export OS_USERNAME=stackadmin
@@ -245,25 +245,158 @@ export OS_PASSWORD="$ADMINPASS"
 export OS_AUTH_URL=http://localhost:35357/v2.0/
 export PS1="[\$OS_USERNAME] \$PS1"
 EOF
-keystone tenant-create --name services --description "Services Tenant"
+openstack project create services --description "Services Tenant"
 #### NB AT THIS POINT UPDATE VARS TO INCLUDE THE SERVICE TENANT ID!!!
 #Re-source vars
-. /opt/admin/alces/junoconfigs/bin/vars
+. /var/lib/symphony/openstack/kilo/bin/vars
 
-keystone tenant-create --name primary --description "Primary Tenant"
-keystone tenant-create --name hpc --description "HPC Tenant"
-keystone user-create --name hpcadmin --pass "$ADMINPASS"
-keystone user-role-add --user hpcadmin --role admin --tenant hpc
-keystone user-create --name alcesstack --pass "$ADMINPASS"
-keystone user-role-add --user alcesstack --role _member_ --tenant primary
-keystone user-role-add --user stackadmin --role admin --tenant primary
+openstack project create primary --description "Primary Tenant"
+openstack project create private --description "Private Network Tenant"
+openstack user create prvadmin --password "$ADMINPASS"
+openstack role add --user prvadmin --project private admin
+openstack user create alcesstack --password "$ADMINPASS"
+openstack role add --user alcesstack --project primary user
+openstack role add --user stackadmin --project primary admin
 
-keystone user-create --name openstackservices --pass "$ADMINPASS"
-keystone user-role-add --user openstackservices --role admin --tenant services
-
+openstack user create openstackservices --password "$ADMINPASS"
+openstack role add --user openstackservices --project services admin
 
 ```
 
+# Glance [controller1]
+```
+#Database
+echo "CREATE DATABASE glance" | mysql -u root -p
+
+openstack service create --name glance --description "Glance Image Service" image
+openstack endpoint create \
+        --publicurl "https://$FQDN:8080/glance/" \
+        --adminurl "http://$STORAGE_IP:9292" \
+        --internalurl "http://$STORAGE_IP:9292" glance
+
+#### NB AT THIS POINT UPDATE VARS TO INCLUDE THE GLANCE UUID ID!!!
+uuidgen -> GLANCEUUID
+#Re-source vars
+. /var/lib/symphony/openstack/kilo/bin/vars
+```
+
+# Cinder
+```
+#Database
+echo "CREATE DATABASE cinder" | mysql -u root -p
+
+openstack service create --name cinder \
+        volume \
+        --description "Cinder Volume Service"
+openstack service create --name cinderv2 \
+        volumev2 \
+        --description "Cinder Volume Service"
+openstack endpoint create \
+        cinder \
+        --publicurl "https://$FQDN:8080/cinder/v1/%(tenant_id)s" \
+        --adminurl "http://$STORAGE_IP:8776/v1/%(tenant_id)s" \
+        --internalurl "http://$STORAGE_IP:8776/v1/%(tenant_id)s"
+openstack endpoint create \
+        cinderv2 \
+        --publicurl "https://$FQDN:8080/cinder/v2/%(tenant_id)s" \
+        --adminurl "http://$STORAGE_IP:8776/v2/%(tenant_id)s" \
+        --internalurl "http://$STORAGE_IP:8776/v2/%(tenant_id)s"
+
+openstack volume type create NFS
+openstack volume type set --property volume_backend_name=NFS NFS
+```
+
+#Neutron
+```
+echo "CREATE DATABASE neutron_ml2 character set utf8;" | mysql -u root -p
+
+openstack service create --name neutron \
+         network \
+         --description "OpenStack Networking Service"
+openstack endpoint create \
+         network \
+         --publicurl "https://$FQDN:8080/neutron" \
+         --adminurl "http://$GATEWAY_IP:9696" \
+         --internalurl "http://$GATEWAY_IP:9696"
+
+```
+
+#Nova
+```
+#Packages
+yum install -y openstack-nova-novncproxy openstack-nova-console
+yum install -y openstack-nova-api \
+   openstack-nova-conductor openstack-nova-scheduler \
+   python-cinderclient openstack-nova-cert
+
+#Firewall
+firewall-cmd --add-port 6080/tcp --zone build --permanent
+firewall-cmd --add-port 6080/tcp --zone pub --permanent
+firewall-cmd --add-port 8774/tcp --zone build --permanent
+firewall-cmd --add-port 8775/tcp --zone build --permanent
+firewall-cmd --reload
+
+#Config
+/var/lib/symphony/openstack/kilo/bin/install.sh controller/etc/nova/nova.conf /etc/nova/nova.conf
+
+#Services
+systemctl start openstack-nova-consoleauth
+systemctl enable openstack-nova-consoleauth
+systemctl start openstack-nova-novncproxy
+systemctl enable openstack-nova-novncproxy
+#Database
+echo "CREATE DATABASE nova;" | mysql -u root -p
+
+#keystone
+openstack service create --name compute \
+        compute \
+        --description "OpenStack Compute Service"
+openstack endpoint create \
+  compute \
+  --publicurl https://$FQDN:8080/nova/v2/%\(tenant_id\)s \
+  --internalurl http://$CONTROLLER_IP:8774/nova/v2/%\(tenant_id\)s \
+  --adminurl http://$CONTROLLER_IP:8774/nova/v2/%\(tenant_id\)s
+
+systemctl enable openstack-nova-api
+systemctl start openstack-nova-api
+su -s /bin/sh -c "nova-manage db sync" nova
+
+systemctl enable openstack-nova-cert
+systemctl start openstack-nova-cert
+
+systemctl enable openstack-nova-scheduler
+systemctl start openstack-nova-scheduler
+
+systemctl enable openstack-nova-conductor
+systemctl start openstack-nova-conductor
+
+yum -y install httpd
+chown apache:apache /etc/certs/apache_*
+chown nova:nova /etc/certs/nova_*
+chown nginx:nginx /etc/certs/nginx_*
+```
+
+#Horizon
+```
+
+yum -y install openstack-dashboard httpd mod_wsgi memcached python-memcached mod_ssl
+
+/var/lib/symphony/openstack/kilo/bin/install.sh controller/etc/openstack-dashboard/local_settings /etc/openstack-dashboard/local_settings
+
+/var/lib/symphony/openstack/kilo/bin/install.sh controller/etc/httpd/conf.d/ssl.conf /etc/httpd/conf.d/ssl.conf 
+
+/var/lib/symphony/openstack/kilo/bin/install.sh controller/etc/httpd/conf.d/openstack-dashboard.conf /etc/httpd/conf.d/openstack-dashboard.conf 
+
+/var/lib/symphony/openstack/kilo/bin/install.sh controller/etc/httpd/conf.d/redirect-to-https.conf /etc/httpd/conf.d/redirect.conf
+
+systemctl enable httpd.service memcached.service
+systemctl start httpd.service memcached.service
+
+chown -R apache:apache /usr/share/openstack-dashboard/static
+
+firewall-cmd --add-service http --zone dmz --permanent
+firewall-cmd --reload
+```
 
 * Restart
 ```

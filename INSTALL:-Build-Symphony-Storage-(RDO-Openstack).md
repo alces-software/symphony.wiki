@@ -100,6 +100,76 @@ puppet agent -t --environment=symphony
 
 ## (STAGE 4) Configure
 
+#Glance
+```
+Glance [storage1]
+#Packages
+yum install -y openstack-glance
+
+scp symphony-controller:/var/lib/symphony/openstack/kilo/bin/vars /var/lib/symphony/openstack/kilo/bin/vars 
+
+/var/lib/symphony/openstack/kilo/bin/install.sh storage/etc/glance/glance-api.conf /etc/glance/glance-api.conf
+/var/lib/symphony/openstack/kilo/bin/install.sh storage/etc/glance/glance-registry.conf /etc/glance/glance-registry.conf
+chown root:glance /etc/glance/glance-registry.conf
+chown root:glance /etc/glance/glance-api.conf
+firewall-cmd --add-port 9292/tcp --zone build --permanent
+firewall-cmd --reload
+sudo -u glance glance-manage db_sync
+mkdir -p /var/lib/glance/images
+chown glance:glance /var/lib/glance/images/
+. /var/lib/symphony/openstack/kilo/bin/vars
+cat << EOF > /var/lib/glance/images/store_metadata.json
+{
+"id": "$GLANCEUUID",
+"mountpoint": "/var/lib/glance/images"
+}
+EOF
+cat << EOF >> /etc/exports
+/var/lib/glance/images 10.78.0.0/255.255.0.0(rw,no_root_squash,no_subtree_check,async)
+EOF
+
+systemctl enable nfs-server
+systemctl start nfs-server
+firewall-cmd --add-service nfs --zone build --permanent
+firewall-cmd --reload
+
+systemctl enable openstack-glance-registry
+systemctl start openstack-glance-registry
+
+systemctl start openstack-glance-api
+systemctl enable openstack-glance-api
+```
+
+#Cinder
+```
+yum install -y openstack-cinder targetcli
+/var/lib/symphony/openstack/kilo/bin/install.sh storage/etc/cinder/cinder.conf /etc/cinder/cinder.conf
+cat << EOF > /etc/cinder/nfsshares
+$STORAGE_IP:/cinder
+EOF
+mkdir /cinder
+chown cinder:cinder /cinder
+cat << EOF >> /etc/exports
+/cinder 10.78.0.0/255.255.0.0(rw,no_root_squash,no_subtree_check,async)
+EOF
+exportfs -av
+
+firewall-cmd --add-port 3260/tcp --zone build --permanent
+firewall-cmd --add-port 8776/tcp --zone build --permanent
+firewall-cmd --reload
+sudo -u cinder cinder-manage db sync
+
+systemctl start target
+systemctl enable target
+systemctl start openstack-cinder-api
+systemctl enable openstack-cinder-api
+systemctl start openstack-cinder-scheduler
+systemctl enable openstack-cinder-scheduler
+systemctl start openstack-cinder-volume
+systemctl enable openstack-cinder-volume
+```
+
+
 
 * Restart
 ```
