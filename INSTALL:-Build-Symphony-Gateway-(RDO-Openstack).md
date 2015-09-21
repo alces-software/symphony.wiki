@@ -159,6 +159,16 @@ NM_CONTROLLED=no
 EOF
 ```
 
+* external interface (eth4)
+```
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth4
+IPV6INIT=no
+BOOTPROTO=dhcp
+DEVICE=eth4
+ONBOOT=yes
+NM_CONTROLLED=no
+EOF
+```
 
 * Update 
 ```
