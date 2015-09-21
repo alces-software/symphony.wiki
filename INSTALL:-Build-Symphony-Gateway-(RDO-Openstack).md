@@ -143,6 +143,22 @@ EOF
 
 ```
 
+* public interface
+```
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-pub
+BOOTPROTO=none
+DEVICE=pub
+DEVICETYPE=ovs
+TYPE=OVSPort
+ONBOOT=yes
+IPADDR=10.77.254.1
+NETMASK=255.255.0.0
+NETWORK=10.77.0.0
+NM_CONTROLLED=no
+EOF
+```
+
+
 * Update 
 ```
 yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf update
