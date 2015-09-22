@@ -35,10 +35,19 @@ yum install -y iptables-services iptables-utils
 systemctl stop firewalld.service
 systemctl enable iptables
 cat << EOF > /etc/sysconfig/iptables
+*nat
+:PREROUTING ACCEPT [0:0]
+:POSTROUTING ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+-A POSTROUTING -o pub -j MASQUERADE
+COMMIT
 *filter
 :INPUT ACCEPT [0:0]
 :FORWARD ACCEPT [0:0]
 :OUTPUT ACCEPT [0:0]
+#VPN TO PUB ROUTING
+-A FORWARD -i pub -o tun0 -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A FORWARD -i tun0 -o pub -j ACCEPT
 -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
 -A INPUT -p icmp -j ACCEPT
 -A INPUT -i lo -j ACCEPT
