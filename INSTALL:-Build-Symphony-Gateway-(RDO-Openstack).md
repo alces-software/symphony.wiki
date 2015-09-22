@@ -49,6 +49,8 @@ cat << EOF > /etc/sysconfig/iptables
 -A INPUT -m state --state NEW -m tcp -p tcp -i eth0 --dport 22 -j ACCEPT
 #Neutron API
 -A INPUT -i eth0 -p tcp -m multiport --dports 9696 -j ACCEPT
+#VPN
+-A INPUT -i eth4 -m state --state NEW -m tcp -p tcp --dport 1194 -j ACCEPT
 -A INPUT -j REJECT --reject-with icmp-host-prohibited
 -A FORWARD -j REJECT --reject-with icmp-host-prohibited
 COMMIT
@@ -225,6 +227,102 @@ puppet agent -t --environment=symphony
 ```
 
 ## (STAGE 4) Configure
+
+### OpenVPN
+
+* Install Repos and Packages Required
+```
+yum -y --enablerepo=epel install openvpn easy-rsa facter
+```
+
+* Prepare SSL
+```
+DOMAIN=`hostname -d`
+HOSTNAME=`hostname -s`
+CN="${HOSTNAME}.${DOMAIN}"
+mkdir /etc/openvpn/easyrsa
+cp -pav /usr/share/easy-rsa/2.0/* /etc/openvpn/easyrsa/
+sed -i /etc/openvpn/easyrsa/vars \
+ -e 's|KEY_COUNTRY=.*$|KEY_COUNTRY=\"GB\"|g' \
+ -e 's|KEY_PROVINCE=.*|KEY_PROVINCE=\"Oxfordshire"|g' \
+ -e 's|KEY_CITY=.*|KEY_CITY=\"Bicester\"|g' \
+ -e 's|KEY_ORG=.*|KEY_ORG=\"Alces Software Ltd\"|g' \
+ -e 's|KEY_EMAIL=.*|KEY_EMAIL=\"ssl@alces-software.com\"|g' \
+ -e 's|KEY_NAME=.*|KEY_NAME=\"server\"|g' \
+ -e 's|KEY_OU=.*|KEY_OU=\"server\"|g' \
+ -e "s|KEY_CN=.*|KEY_CN=\"${CN}\"|g"
+cd /etc/openvpn/easyrsa/
+source ./vars
+./clean-all
+./pkitool --initca
+./pkitool --server server
+./build-dh
+```
+
+* Configure Public VPN
+```
+VPN_NETWORK=10.90.0.0
+VPN_NETMASK=255.255.255.0
+EXTERNAL_IP=router.`hostname -d | sed -e 's/prv.//g'`
+
+cat << EOF > /etc/openvpn/public.conf
+port 1194
+proto tcp
+dev tun0
+ca /etc/openvpn/easyrsa/keys/ca.crt
+cert /etc/openvpn/easyrsa/keys/server.crt
+key /etc/openvpn/easyrsa/keys/server.key
+dh /etc/openvpn/easyrsa/keys/dh2048.pem
+server $VPN_NETWORK $VPN_NETMASK
+ifconfig-pool-persist ipp.txt
+push "route 10.200.0.0 255.255.0.0"
+duplicate-cn
+keepalive 10 120
+comp-lzo
+persist-key
+persist-tun
+status openvpn-status.log
+log         /var/log/openvpn.log
+log-append  /var/log/openvpn.log
+verb 3
+client-cert-not-required
+username-as-common-name
+plugin /usr/lib64/openvpn/plugins/openvpn-plugin-auth-pam.so openvpn-public
+EOF
+
+cat << EOF > /etc/openvpn/public.client.conf
+client
+dev tun
+proto tcp
+remote $EXTERNAL_IP 1194
+resolv-retry infinite
+nobind
+persist-key
+persist-tun
+ca ca.crt
+auth-user-pass
+ns-cert-type server
+comp-lzo
+verb 3
+EOF
+
+cat << EOF > /etc/openvpn/public.users
+vpn
+EOF
+
+#Only allow specific users
+sed -e "/^account    required     pam_nologin.so$/iauth       required     pam_listfile.so onerr=fail item=group sense=allow file=/etc/openvpn/public.users" /etc/pam.d/login  > /etc/pam.d/openvpn-public
+
+systemctl enable openvpn@public.service
+systemctl start openvpn@public.service
+
+#Create vpn user
+useradd vpn
+passwd vpn
+```
+
+
+
 
 #neutron
 
