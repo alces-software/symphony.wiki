@@ -398,6 +398,41 @@ firewall-cmd --add-service http --zone dmz --permanent
 firewall-cmd --reload
 ```
 
+#Neutron (after symphony-gateway is configured)
+```
+export OS_TENANT_NAME=admin
+neutron net-create public -- --router:external=true \
+  --provider:network_type=flat \
+  --provider:physical_network=physnet2
+neutron subnet-create public 10.77.0.0/16 --disable-dhcp --allocation-pool start=10.77.0.1,end=10.77.250.254 --gateway=10.77.254.1 --dns=10.77.254.1
+
+export OS_TENANT_NAME=primary
+neutron net-create internal
+neutron subnet-create internal 192.168.150.0/24 --enable-dhcp --allocation-pool start=192.168.150.2,end=192.168.150.254 --name internal --dns 10.200.0.254
+neutron router-create internal2external
+neutron router-gateway-set internal2external public
+neutron router-interface-add internal2external internal
+
+export OS_TENANT_NAME=private
+export OS_USERNAME=prvadmin
+neutron net-create prv -- \
+  --provider:network_type=flat \
+  --provider:physical_network=physnet1
+neutron subnet-create --enable-dhcp prv 10.110.0.0/16 --allocation-pool start=10.110.100.1,end=10.110.100.254 --gateway 10.110.254.1 --dns=10.110.0.1 --host-route destination=169.254.169.254/32,nexthop=10.110.100.0 --name prv
+neutron router-create prv
+neutron port-create --fixed-ip subnet=private,ip_address=10.110.100.0 --name prvrouter prv
+neutron router-interface-add prv port=prvrouter
+export OS_TENANT_NAME=private
+neutron net-create build -- \
+  --provider:network_type=flat \
+  --provider:physical_network=physnet3
+neutron subnet-create --enable-dhcp build 10.78.0.0/16 --allocation-pool start=10.78.100.1,end=10.78.100.254 --name build
+neutron router-create build
+neutron port-create --fixed-ip subnet=build,ip_address=10.78.100.0 --name buildrouter build
+neutron router-interface-add build port=buildrouter
+
+```
+
 * Restart
 ```
 shutdown -r now

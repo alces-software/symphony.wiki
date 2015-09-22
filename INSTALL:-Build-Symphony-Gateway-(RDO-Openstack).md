@@ -8,9 +8,10 @@ As with the other appliances, run stage 1 completely on all appliances before mo
 
 * Network
   - 1 network interface connected to symphony build network (eth0)
-  - 1 network interface connected to symphony public (openstack user facing) network (eth1)
-  - 1 network interface connected to the hardware private network (eth2)
-  - 1 network interface connected to external network (auto dhcp) (eth3)
+  - 1 network interface for the build network bridge (eth1)
+  - 1 network interface for the private network bridge (eth2)
+  - 1 network interface for the public network bridge (eth3)
+  - 1 network interface for the external (internet) network
 
 ## (STAGE 1) Base Configuration
 
@@ -71,44 +72,100 @@ NM_CONTROLLED=no
 EOF
 ```
 
-*eth1 public openstack user network
+*eth1 build bridge
 ```
 cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth1
-IPV6INIT=no
-BOOTPROTO=none
 DEVICE=eth1
 ONBOOT=yes
-IPADDR=10.77.254.11
-NETMASK=255.255.0.0
-ZONE=pub
-NM_CONTROLLED=no
+DEVICETYPE=ovs
+TYPE=OVSPort
+OVS_BRIDGE=br-build
+BOOTPROTO=none
+HOTPLUG=no
 EOF
 ```
 
-*eth2 hardware private network
+*eth2 private bridge
 ```
 cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth2
-IPV6INIT=no
-BOOTPROTO=none
 DEVICE=eth2
 ONBOOT=yes
-IPADDR=10.110.254.11
+DEVICETYPE=ovs
+TYPE=OVSPort
+OVS_BRIDGE=br-build
+BOOTPROTO=none
+HOTPLUG=no
+EOF
+```
+
+*eth3 public bridge
+```
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth3
+DEVICE=eth3
+ONBOOT=yes
+DEVICETYPE=ovs
+TYPE=OVSPort
+OVS_BRIDGE=br-pub
+BOOTPROTO=none
+HOTPLUG=no
+EOF
+
+cat > /etc/sysconfig/network-scripts/ifcfg-br-int << EOF
+DEVICE=br-int
+DEVICETYPE=ovs
+TYPE=OVSBridge
+ONBOOT=yes
+BOOTPROTO=none
+EOF
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-build
+DEVICE=br-build
+DEVICETYPE=ovs
+TYPE=OVSBridge
+ONBOOT=yes
+BOOTPROTO=none
+EOF
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-prv
+DEVICE=br-prv
+DEVICETYPE=ovs
+TYPE=OVSBridge
+ONBOOT=yes
+BOOTPROTO=none
+EOF
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-pub
+DEVICE=br-pub
+DEVICETYPE=ovs
+TYPE=OVSBridge
+ONBOOT=yes
+BOOTPROTO=none
+EOF
+
+```
+
+* public interface
+```
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-pub
+BOOTPROTO=none
+DEVICE=pub
+DEVICETYPE=ovs
+TYPE=OVSPort
+ONBOOT=yes
+IPADDR=10.77.254.1
 NETMASK=255.255.0.0
-ZONE=prv
+NETWORK=10.77.0.0
 NM_CONTROLLED=no
 EOF
 ```
 
-*eth3 public openstack user network
+* external interface (eth4)
 ```
-cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth3
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth4
 IPV6INIT=no
 BOOTPROTO=dhcp
-DEVICE=eth3
+DEVICE=eth4
 ONBOOT=yes
-PEERDNS=no
-PEERROUTE=no
-ZONE=ext
 NM_CONTROLLED=no
 EOF
 ```
@@ -120,7 +177,7 @@ yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf update
 
 * packages:
 ```
-yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf install vim wget yum-utils emacs rsync git
+yum -y --config=http://repo.alces-software.com/configs/centos/7/yum.conf install vim wget yum-utils emacs rsync git traceroute nmap
 ```
 
 * Reboot _(Will remove from network)_
@@ -140,6 +197,14 @@ nameserver 10.78.254.1
 EOF
 ```
 
+* Install openvswitch
+```
+yum -y install openvswitch
+systemctl start openvswitch
+systemctl enable openvswitch
+ovs-vsctl add-br br-int
+```
+
 * Clone Symphony home
 ```
 scp -pr symphony-director:/var/lib/symphony /var/lib/.
@@ -148,9 +213,6 @@ cd /var/lib/symphony && git pull
 
 * Firewall
 
-```
-firewall-cmd --reload
-```
 
 ## (STAGE 3) Puppet Run
 
@@ -167,116 +229,32 @@ puppet agent -t --environment=symphony
 #neutron
 
 ```
-#Which interface to use as our PUB bridge?
-PUBBR=eth5
-#Which interface to use as our HPC/PRV bridge?
-PRVBR=eth3
-#Which interface to use as our HPC/BUILD bridge?
-BUILDBR=eth4
-
 #Packages
 yum install -y openstack-neutron openstack-neutron-openvswitch openstack-neutron-ml2
-. /opt/admin/alces/junoconfigs/bin/vars
-/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/neutron.conf /etc/neutron/neutron.conf
+
+scp symphony-controller:/var/lib/symphony/openstack/kilo/bin/vars /var/lib/symphony/openstack/kilo/bin/vars 
+
+. /var/lib/symphony/openstack/kilo/bin/vars
+
+/var/lib/symphony/openstack/kilo/bin/install.sh network/etc/neutron/neutron.conf /etc/neutron/neutron.conf
 ln -s /etc/neutron/plugins/ml2/ml2_conf.ini /etc/neutron/plugin.ini
-/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/plugins/ml2/ml2_conf.ini /etc/neutron/plugins/ml2/ml2_conf.ini
+/var/lib/symphony/openstack/kilo/bin/install.sh network/etc/neutron/plugins/ml2/ml2_conf.ini /etc/neutron/plugins/ml2/ml2_conf.ini
 
 neutron-db-manage --config-file /usr/share/neutron/neutron-dist.conf    --config-file /etc/neutron/neutron.conf --config-file /etc/neutron/plugin.ini upgrade head
 systemctl enable neutron-server
 systemctl start neutron-server
 
-/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/dhcp_agent.ini /etc/neutron/dhcp_agent.ini
-/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/dnsmasq-neutron.conf /etc/neutron/dnsmasq-neutron.conf
+/var/lib/symphony/openstack/kilo/bin/install.sh network/etc/neutron/dhcp_agent.ini /etc/neutron/dhcp_agent.ini
+/var/lib/symphony/openstack/kilo/bin/install.sh network/etc/neutron/dnsmasq-neutron.conf /etc/neutron/dnsmasq-neutron.conf
 
 systemctl enable neutron-dhcp-agent
 systemctl start neutron-dhcp-agent
-/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/metadata_agent.ini /etc/neutron/metadata_agent.ini
-
+/var/lib/symphony/openstack/kilo/bin/install.sh network/etc/neutron/metadata_agent.ini /etc/neutron/metadata_agent.ini
 
 systemctl start neutron-metadata-agent 
 systemctl enable neutron-metadata-agent
 
-/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini /etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
-
-systemctl start openvswitch
-systemctl enable openvswitch
-ovs-vsctl add-br br-int
-
-cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-int
-DEVICE=br-int
-DEVICETYPE=ovs
-TYPE=OVSBridge
-ONBOOT=yes
-BOOTPROTO=none
-EOF
-
-cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-hpc
-DEVICE=br-hpc
-DEVICETYPE=ovs
-TYPE=OVSBridge
-ONBOOT=yes
-BOOTPROTO=none
-EOF
-
-cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-build
-DEVICE=br-build
-DEVICETYPE=ovs
-TYPE=OVSBridge
-ONBOOT=yes
-BOOTPROTO=none
-EOF
-
-cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-pub
-DEVICE=br-pub
-DEVICETYPE=ovs
-TYPE=OVSBridge
-ONBOOT=yes
-BOOTPROTO=none
-EOF
-
-cat << EOF > /etc/sysconfig/network-scripts/ifcfg-$PUBBR
-DEVICE=$PUBBR
-ONBOOT=yes
-DEVICETYPE=ovs
-TYPE=OVSPort
-OVS_BRIDGE=br-pub
-BOOTPROTO=none
-HOTPLUG=no
-VLAN=yes
-EOF
-
-cat << EOF > /etc/sysconfig/network-scripts/ifcfg-$PRVBR
-DEVICE=$PRVBR
-ONBOOT=yes
-DEVICETYPE=ovs
-TYPE=OVSPort
-OVS_BRIDGE=br-hpc
-BOOTPROTO=none
-HOTPLUG=no
-VLAN=yes
-EOF
-
-cat << EOF > /etc/sysconfig/network-scripts/ifcfg-$BUILDBR
-DEVICE=$BUILDBR
-ONBOOT=yes
-DEVICETYPE=ovs
-TYPE=OVSPort
-OVS_BRIDGE=br-build
-BOOTPROTO=none
-HOTPLUG=no
-VLAN=yes
-EOF
-
-ifdown $BUILDBR
-ifdown $PRVBR
-ifdown $PUBBR
-ifup $BUILDBR
-ifup $PRVBR
-ifup $PUBBR
-ifup br-pub
-ifup br-hpc
-ifup br-int
-ifup br-build
+/var/lib/symphony/openstack/kilo/bin/install.sh network/etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini /etc/neutron/plugins/openvswitch/ovs_neutron_plugin.ini
 
 cat << EOF >> /etc/sysctl.conf
 net.ipv4.ip_forward=1
@@ -286,9 +264,7 @@ EOF
 
 sysctl -p
 
-/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/l3_agent.ini /etc/neutron/l3_agent.ini
-
-/opt/admin/alces/junoconfigs/bin/install.sh network/etc/neutron/fwaas_driver.ini /etc/neutron/fwaas_driver.ini
+/var/lib/symphony/openstack/kilo/bin/install.sh network/etc/neutron/l3_agent.ini /etc/neutron/l3_agent.ini
 
 systemctl enable neutron-l3-agent
 systemctl start neutron-l3-agent
