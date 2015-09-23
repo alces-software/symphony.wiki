@@ -11,14 +11,20 @@
 
 Once the above prerequisites have been met, to create a basic Lustre filesystem we will need to create the following instances. The following tutorial uses the standard [CentOS 6 Cloud image](http://cloud.centos.org/centos/6/images/CentOS-6-x86_64-GenericCloud-1508.qcow2)
 
-* 1 x Lustre Object Storage Server
+* 1 x Lustre Object Storage Server: `oss1`
   * User preference on VM size
   * Attach 1 x 10GB volume to instance [OST]
-* 1 x Lustre Metadata Server
+  * Floating IP assigned to access and configure
+  * Assigned to user network e.g. `10.12.0.20`
+* 1 x Lustre Metadata Server: `mds1`
   * User preference on VM size
   * Attach 1 x 10GB volume to instance [MDT]
-* 1 x Lustre client 
+  * Floating IP assigned to access and configure
+  * Assigned to user network e.g. `10.12.0.10` 
+* 1 x Lustre client: `node1`
   * User preference on VM size. Can be existing compute instance
+  * Floating IP assigned to access and configure
+  * Assigned to user network e.g. `10.12.0.30`
 
 ##Lustre Metadata Server
 ###Prepare MDS
