@@ -182,7 +182,11 @@ openssl rand -hex 10
 add the new service token to /var/lib/symphony/openstack/kilo/bin/vars
 
 #Install packages
-yum install -y openstack-keystone openstack-utils python-openstackclient
+yum install -y openstack-keystone openstack-utils python-openstackclient httpd mod_wsgimemcached python-memcached
+
+systemctl enable memcached.service
+systemctl start memcached.service
+
 #Copy in configs
 /var/lib/symphony/openstack/kilo/bin/install.sh controller/etc/keystone/keystone.conf /etc/keystone/keystone.conf
 
@@ -193,10 +197,6 @@ echo "CREATE DATABASE keystone" | mysql -u root -p
 export OS_TOKEN=$KEYSTONEADMINTOKEN
 export OS_URL="http://`hostname -f`:35357/v2.0"
 
-echo "* * * * * keystone /usr/bin/keystone-manage token_flush" >> /etc/crontab
-#Configure keystone PKI
-keystone-manage pki_setup --keystone-user keystone --keystone-group keystone
-chown -R keystone:keystone /var/log/keystone /etc/keystone/ssl/
 #Allow firewall
 firewall-cmd --add-port 5000/tcp --zone build --permanent
 firewall-cmd --add-port 35357/tcp --zone build --permanent
@@ -222,6 +222,99 @@ yum install -y python-pam
 #Start services
 systemctl start openstack-keystone.service
 systemctl enable openstack-keystone.service
+
+cat << 'EOF' > /etc/httpd/conf.d/wsgi-keystone.conf
+Listen 5000
+Listen 35357
+
+<VirtualHost *:5000>
+    WSGIDaemonProcess keystone-public processes=5 threads=1 user=keystone group=keystone display-name=%{GROUP}
+    WSGIProcessGroup keystone-public
+    WSGIScriptAlias / /var/www/cgi-bin/keystone/main
+    WSGIApplicationGroup %{GLOBAL}
+    WSGIPassAuthorization On
+    LogLevel info
+    ErrorLogFormat "%{cu}t %M"
+    ErrorLog /var/log/httpd/keystone-error.log
+    CustomLog /var/log/httpd/keystone-access.log combined
+</VirtualHost>
+
+<VirtualHost *:35357>
+    WSGIDaemonProcess keystone-admin processes=5 threads=1 user=keystone group=keystone display-name=%{GROUP}
+    WSGIProcessGroup keystone-admin
+    WSGIScriptAlias / /var/www/cgi-bin/keystone/admin
+    WSGIApplicationGroup %{GLOBAL}
+    WSGIPassAuthorization On
+    LogLevel info
+    ErrorLogFormat "%{cu}t %M"
+    ErrorLog /var/log/httpd/keystone-error.log
+    CustomLog /var/log/httpd/keystone-access.log combined
+</VirtualHost>
+EOF
+
+sed -i.bak -e 's/^#ServerName www.example.com:80$/ServerName symphony-controller/g' /etc/httpd/conf/httpd.conf
+mkdir -p /var/www/cgi-bin/keystone
+
+cat << 'EOF' > /var/www/cgi-bin/keystone/admin
+# Copyright 2013 OpenStack Foundation
+#
+#    Licensed under the Apache License, Version 2.0 (the "License"); you may
+#    not use this file except in compliance with the License. You may obtain
+#    a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+#    Unless required by applicable law or agreed to in writing, software
+#    distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+#    WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+#    License for the specific language governing permissions and limitations
+#    under the License.
+
+import os
+
+from keystone.server import wsgi as wsgi_server
+
+
+name = os.path.basename(__file__)
+
+# NOTE(ldbragst): 'application' is required in this context by WSGI spec.
+# The following is a reference to Python Paste Deploy documentation
+# http://pythonpaste.org/deploy/
+application = wsgi_server.initialize_application(name)
+EOF
+
+cat << 'EOF' > /var/www/cgi-bin/keystone/main
+# Copyright 2013 OpenStack Foundation
+#
+#    Licensed under the Apache License, Version 2.0 (the "License"); you may
+#    not use this file except in compliance with the License. You may obtain
+#    a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+#    Unless required by applicable law or agreed to in writing, software
+#    distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+#    WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+#    License for the specific language governing permissions and limitations
+#    under the License.
+
+import os
+
+from keystone.server import wsgi as wsgi_server
+
+
+name = os.path.basename(__file__)
+
+# NOTE(ldbragst): 'application' is required in this context by WSGI spec.
+# The following is a reference to Python Paste Deploy documentation
+# http://pythonpaste.org/deploy/
+application = wsgi_server.initialize_application(name)
+EOF
+chown -R keystone:keystone /var/www/cgi-bin/keystone
+chmod 755 /var/www/cgi-bin/keystone/*
+
+systemctl enable httpd.service
+systemctl start httpd.service
 
 #Configure Service endpoint
 
