@@ -9,7 +9,7 @@
 ##Notes
 * As of OpenStack Kilo, there is no method to share a Cinder volume between two virtual machines - as such, a HA configuration is not possible at present
 
-Once the above prerequisites have been met, to create a basic Lustre filesystem we will need to create the following instances: 
+Once the above prerequisites have been met, to create a basic Lustre filesystem we will need to create the following instances. The following tutorial uses the standard [CentOS 6 Cloud image](http://cloud.centos.org/centos/6/images/CentOS-6-x86_64-GenericCloud-1508.qcow2)
 
 * 1 x Lustre Object Storage Server
   * User preference on VM size
