@@ -219,10 +219,6 @@ class Identity(sql.Identity):
 EOF
 yum install -y python-pam
 
-#Start services
-systemctl start openstack-keystone.service
-systemctl enable openstack-keystone.service
-
 cat << 'EOF' > /etc/httpd/conf.d/wsgi-keystone.conf
 Listen 5000
 Listen 35357
