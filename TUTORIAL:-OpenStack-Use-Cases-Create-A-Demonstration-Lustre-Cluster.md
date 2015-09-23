@@ -65,12 +65,15 @@ skip_if_unavailable=1
 `$ yum install -y kernel`
 
 **Install Lustre**
+
 `$ yum install -y lustre`
 
 **Disable iptables**
+
 `$ chkconfig iptables off`
 
 **Restart the MDS node ready for Lustre formatting**
+
 `$ shutdown -r now`
  
 ###Formatting MDS node
@@ -94,6 +97,7 @@ EOF
 `$ mkdir -p /mnt/lustre/mdt`
 
 **Mount the MDT volume**
+
 `$ mount -t lustre /dev/vdb`
 
 ##Lustre Object Storage Server
@@ -141,12 +145,15 @@ skip_if_unavailable=1
 `$ yum install -y kernel`
 
 **Install Lustre**
+
 `$ yum install -y lustre`
 
 **Disable iptables**
+
 `$ chkconfig iptables off`
 
 **Restart the OSS node ready for Lustre formatting**
+
 `$ shutdown -r now`
  
 ###Formatting OSS node
@@ -170,6 +177,7 @@ EOF
 `$ mkdir -p /mnt/lustre/ost1`
 
 **Mount the OST volume**
+
 `$ mount -t lustre /dev/vdb /mnt/lustre/ost1`
 
 ***Note:*** The OSS steps can be repeated to add additional OSS nodes if required
@@ -194,8 +202,6 @@ From the OSS node, format and bring the new OST into service
 **Verify additional space available from our Lustre client node**
 
 `$ lfs df -h`
-
-
 
 ##Lustre Client
 ###Prepare client
@@ -238,9 +244,11 @@ skip_if_unavailable=1
 `$ yum install -y kernel`
 
 **Install Lustre client**
+
 `$ yum install -y lustre-client`
 
 **Restart the Lustre client**
+
 `$ shutdown -r now`
  
 ###Mounting Lustre
@@ -272,6 +280,7 @@ Creating striped directories allows us to maximise performance depending on the 
 Using the Lustre client node, navigate to the Lustre filesystem directory, and create a new folder
 
 `$ cd /mnt/lustre`
+
 `$ mkdir largefiles`
 
 We are optimizing for large file outputs, so we want to gain maximum bandwidth using all of the available OSTs. To view the available OSTs, use the `lfs` function
