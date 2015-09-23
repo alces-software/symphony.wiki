@@ -27,6 +27,7 @@ To prepare the Lustre MDS node, perform the following actions with a privileged 
 **Update packages and restart**
 
 `$ yum update -y`
+
 `$ shutdown -r now`
 
 **Verify release**
@@ -107,6 +108,7 @@ To prepare the Lustre OST node, perform the following actions as a privileged us
 **Update packages and restart**
 
 `$ yum update -y`
+
 `$ shutdown -r now`
 
 **Verify release**
@@ -210,6 +212,7 @@ This example will set up a Lustre client using a RHEL6-base node - other distrib
 **Update packages and restart**
 
 `$ yum update -y`
+
 `$ shutdown -r now`
 
 **Verify release**
