@@ -82,6 +82,44 @@ An image with the [Alces clusterware](https://github.com/alces-software/clusterw
 runcmd: [alces, pa, inst, apps/memtester/4.3.0]
 ```
 
+###Installing applications with Cloudinit (no Alces Clusterware)
+In the scenario the Alces Clusterware toolkit is not required, or a piece of software does not exist in the application repository etc, an OpenStack image can quickly be deployed and customised with the chosen application using Cloudinit to create a one-time use image. 
+
+There are several ways of performing application installations depending on the complexity of the install. To download, compile and install the `memtester` application from source, we could do it in either of the following ways: 
+
+```
+#cloud-config
+packages: 
+  - wget
+  - tar
+  - gcc
+runcmd:
+  - wget -P /tmp/ http://pyropus.ca/software/memtester/old-versions/memtester-4.3.0.tar.gz
+  - sudo tar -zxvf /tmp/memtester-4.3.0.tar.gz
+  - make
+  - make install
+```
+
+```
+#cloud-config
+packages:
+  - wget
+  - tar 
+  - gcc
+write_files: 
+  - content: |
+	#!/bin/bash
+	wget -P /tmp/ http://pyropus.ca/software/memtester/old-versions/memtester-4.3.0.tar.gz
+	tar -zxvf /tmp/memtester-4.3.0.tar.gz
+	cd memtester-4.3.0
+	make
+	make install
+    path: /home/centos/memtester.sh
+    permissions: 0755
+runcmd:
+  - su -l centos ./memtester.sh
+```
+
 ##Example 3 - Writing files
 We can also write files such as scripts or configuration files using cloud-init. We can write a README file to the `fred` home directory with: 
 

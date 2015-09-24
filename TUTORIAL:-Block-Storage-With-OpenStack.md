@@ -1,4 +1,4 @@
-#Using Storage with OpenStack
+#Using Block Storage with OpenStack
 One of the [storage types](https://github.com/alces-software/symphony/wiki/OVERVIEW%3A-OpenStack-Storage) we can use with our OpenStack compute instances is *block storage*.
 
 ***Typical use cases for a block storage volume include:***
