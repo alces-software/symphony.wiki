@@ -24,7 +24,7 @@ Pulp | 2.4.3 | Repository management | https://repos.fedorapeople.org/repos/pulp
 Component name | Major version | Description | Component repo source | Base license | Links to license terms
 :---: | :---: | --- | --- | --- | ---
 CentOS | 7.1 | Base Operating System | http://mirror.centos.org/centos/7/[os,updates,extras] | GNU GPL | www.centos.org/legal
-FreeIPA | 4.1.0 | Authentication server | http://www.mirrorservice.org/sites/mirror.centos.org/7/updates/x86_64/Packages/[ipa-server] | GPLv3+ | http://www.freeipa.org/page/License
+FreeIPA | 4.1.0 | Authentication server | Base distribution ] | GPLv3+ | http://www.freeipa.org/page/License
 
 ##symphony-app appliance
 Component name | Major version | Description | Component repo source | Base license | Links to license terms
