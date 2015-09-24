@@ -11,7 +11,7 @@ OpenVPN | 2.3.7 | VPN server | http://anorien.csc.warwick.ac.uk/mirrors/epel/7/x
 Component name | Major version | Description | Component repo source | Base license | Links to license terms
 :---: | :---: | --- | --- | --- | ---
 CentOS | 7.1 | Base Operating System | http://mirror.centos.org/centos/7/[os,updates,extras] | GNU GPL | www.centos.org/legal
-Nagios | 3.5.1 | Monitoring service | http://anorien.csc.warwick.ac.uk/mirrors/epel/7/x86_64/n/[core,plugins] | GPLv2 | https://www.nagios.com/legal/licenses/
+Nagios | 3.5.1 | Monitoring service | http://anorien.csc.warwick.ac.uk/mirrors/epel/7/x86_64/ | GPLv2 | https://www.nagios.com/legal/licenses/
 Ganglia | 3.1.7 | Monitoring service | https://s3-eu-west-1.amazonaws.com/repos.alces-software.com/symphony/el7/ | BSD | http://www.msg.ucsf.edu/local/ganglia/ganglia_docs/license.html
 
 ##symphony-repo appliance
