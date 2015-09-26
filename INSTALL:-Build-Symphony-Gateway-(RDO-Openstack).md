@@ -51,6 +51,8 @@ COMMIT
 -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
 -A INPUT -p icmp -j ACCEPT
 -A INPUT -i lo -j ACCEPT
+#dns
+-A INPUT -p tcp -i eth0 -m tcp --dport 53 -j ACCEPT
 #vxlan
 -A INPUT -p udp -i eth0 -m udp --dport 8472 -j ACCEPT
 -A INPUT -p udp -i eth0 -m multiport --dports 4789 -j ACCEPT
@@ -379,6 +381,8 @@ systemctl enable neutron-openvswitch-agent
 systemctl start neutron-openvswitch-agent
 systemctl enable neutron-ovs-cleanup
 systemctl start neutron-ovs-cleanup
+systemctl enable dnsmasq
+systemctl start dnsmasq
 
 ```
 
