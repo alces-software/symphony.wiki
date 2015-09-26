@@ -40,19 +40,21 @@ cat << EOF > /etc/sysconfig/iptables
 :POSTROUTING ACCEPT [0:0]
 :OUTPUT ACCEPT [0:0]
 -A POSTROUTING -o pub -j MASQUERADE
+-A POSTROUTING -o eth4 -j MASQUERADE
 COMMIT
 *filter
 :INPUT ACCEPT [0:0]
 :FORWARD ACCEPT [0:0]
 :OUTPUT ACCEPT [0:0]
-#VPN TO PUB ROUTING
 -A FORWARD -i pub -o tun0 -m state --state RELATED,ESTABLISHED -j ACCEPT
 -A FORWARD -i tun0 -o pub -j ACCEPT
+-A FORWARD -i eth4 -o pub -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A FORWARD -i pub -o eth4 -j ACCEPT
 -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
 -A INPUT -p icmp -j ACCEPT
 -A INPUT -i lo -j ACCEPT
 #dns
--A INPUT -p tcp -i eth0 -m tcp --dport 53 -j ACCEPT
+-A INPUT -p tcp -i pub -m tcp --dport 53 -j ACCEPT
 #vxlan
 -A INPUT -p udp -i eth0 -m udp --dport 8472 -j ACCEPT
 -A INPUT -p udp -i eth0 -m multiport --dports 4789 -j ACCEPT
