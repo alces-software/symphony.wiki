@@ -40,7 +40,7 @@ cat << EOF > /etc/sysconfig/iptables
 :POSTROUTING ACCEPT [0:0]
 :OUTPUT ACCEPT [0:0]
 -A POSTROUTING -o pub -j MASQUERADE
--A POSTROUTING -o eth4 -j MASQUERADE
+-A POSTROUTING -o ext -j MASQUERADE
 COMMIT
 *filter
 :INPUT ACCEPT [0:0]
@@ -48,8 +48,8 @@ COMMIT
 :OUTPUT ACCEPT [0:0]
 -A FORWARD -i pub -o tun0 -m state --state RELATED,ESTABLISHED -j ACCEPT
 -A FORWARD -i tun0 -o pub -j ACCEPT
--A FORWARD -i eth4 -o pub -m state --state RELATED,ESTABLISHED -j ACCEPT
--A FORWARD -i pub -o eth4 -j ACCEPT
+-A FORWARD -i ext -o pub -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A FORWARD -i pub -o ext -j ACCEPT
 -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
 -A INPUT -p icmp -j ACCEPT
 -A INPUT -i lo -j ACCEPT
@@ -64,7 +64,7 @@ COMMIT
 #Neutron API
 -A INPUT -i eth0 -p tcp -m multiport --dports 9696 -j ACCEPT
 #VPN
--A INPUT -i eth4 -m state --state NEW -m tcp -p tcp --dport 1194 -j ACCEPT
+-A INPUT -i ext -m state --state NEW -m tcp -p tcp --dport 1194 -j ACCEPT
 -A INPUT -j REJECT --reject-with icmp-host-prohibited
 -A FORWARD -j REJECT --reject-with icmp-host-prohibited
 COMMIT
