@@ -125,7 +125,23 @@ OVS_BRIDGE=br-pub
 BOOTPROTO=none
 HOTPLUG=no
 EOF
+```
 
+*eth4 external bridge
+```
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth4
+DEVICE=eth4
+ONBOOT=yes
+DEVICETYPE=ovs
+TYPE=OVSPort
+OVS_BRIDGE=br-ext
+BOOTPROTO=none
+HOTPLUG=no
+EOF
+```
+
+* create bridges
+```
 cat > /etc/sysconfig/network-scripts/ifcfg-br-int << EOF
 DEVICE=br-int
 DEVICETYPE=ovs
@@ -158,6 +174,14 @@ ONBOOT=yes
 BOOTPROTO=none
 EOF
 
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-br-ext
+DEVICE=br-ext
+DEVICETYPE=ovs
+TYPE=OVSBridge
+ONBOOT=yes
+BOOTPROTO=none
+EOF
+
 ```
 
 * public interface
@@ -166,7 +190,8 @@ cat << EOF > /etc/sysconfig/network-scripts/ifcfg-pub
 BOOTPROTO=none
 DEVICE=pub
 DEVICETYPE=ovs
-TYPE=OVSPort
+TYPE=OVSIntPort
+OVS_BRIDGE=br-pub
 ONBOOT=yes
 IPADDR=10.77.254.1
 NETMASK=255.255.0.0
@@ -175,13 +200,17 @@ NM_CONTROLLED=no
 EOF
 ```
 
-* external interface (eth4)
+* external interface
 ```
-cat << EOF > /etc/sysconfig/network-scripts/ifcfg-eth4
-IPV6INIT=no
-BOOTPROTO=dhcp
-DEVICE=eth4
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-ext
+BOOTPROTO=none
+DEVICE=ext
+DEVICETYPE=ovs
+TYPE=OVSIntPort
+OVS_BRIDGE=br-ext
 ONBOOT=yes
+IPADDR=<external IP>
+NETMASK=<external Netmask>
 NM_CONTROLLED=no
 EOF
 ```
