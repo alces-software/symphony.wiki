@@ -497,7 +497,7 @@ neutron subnet-create public 10.77.0.0/16 --disable-dhcp --allocation-pool start
 
 export OS_TENANT_NAME=primary
 neutron net-create internal
-neutron subnet-create internal 192.168.150.0/24 --enable-dhcp --allocation-pool start=192.168.150.2,end=192.168.150.254 --name internal --dns 10.200.0.254
+neutron subnet-create internal 192.168.150.0/24 --enable-dhcp --allocation-pool start=192.168.150.2,end=192.168.150.254 --name internal --dns 10.77.254.1
 neutron router-create internal2external
 neutron router-gateway-set internal2external public
 neutron router-interface-add internal2external internal
