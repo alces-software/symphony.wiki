@@ -78,23 +78,13 @@ Once the appropriate configuration tasks have been completed - any customisation
 Alces provide free use of the Clusterware set of Linux tools for installation of applications using our [Gridware](https://github.com/alces-software/packager-base) project, hosting hundreds of Linux _module_ files ready for use. To get started using the Alces Clusterware tools and install an application, run the following:
 
 ***
-`$ export alces_OS=el7`
+`$ curl -sL http://git.io/clusterware-installer | sudo alces_OS=el7 /bin/bash`
 
-`$ curl -L "https://raw.githubusercontent.com/alces-software/clusterware/master/scripts/bootstrap" | /bin/bash`
+`$ alces gridware list # view available packages`
 
-`$ bash -l #reload shell`
+`$ alces gridware inst apps/memtester/4.3.0 # install the memtester application`
 
-`$ alces facility install stack https://github.com/alces-software/clusterware-stack`
-
-`$ bash -l #reload shell`
-
-`$ alces facility install packager https://github.com/alces-software/clusterware-packager`
-
-`$ alces pa update # update packages from external github repo`
-
-`$ alces pa list # view available packages`
-
-`$ alces pa inst apps/memtester/4.3.0 # install the memtester application`
+`$ alces gridware inst apps/memtester/4.3.0 # install the memtester application`
 ***
 
 Once the installation is complete, verify successful installation of your application - for example:
@@ -107,4 +97,3 @@ Once the installation is complete, verify successful installation of your applic
 
 #Image preparation
 Following any required customizations, please continue to the [image preparation tasks](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Libvirt-Image-Preparation) section.
-
