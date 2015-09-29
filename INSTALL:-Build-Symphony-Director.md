@@ -733,11 +733,7 @@ puppet agent -t --environment=symphony
 * Symphony Toolset
 
 ```
-yum -y install libgenders-devel bzip2 genders
-curl -L "https://raw.githubusercontent.com/alces-software/clusterware/master/scripts/bootstrap" | /bin/bash
-su -
-alces facility install stack https://github.com/alces-software/clusterware-stack
-alces sync -c push symphony-repo symphony-monitor
+curl -sL http://git.io/metalware-installer | sudo alces_OS=el7 /bin/bash
 ```
 
 * Symphony detector endpoint
