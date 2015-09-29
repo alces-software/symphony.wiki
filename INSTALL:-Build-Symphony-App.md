@@ -115,16 +115,6 @@ puppet agent -t --environment=symphony
 
 ## (STAGE 4) Configure
 
-* Symphony Toolset
-
-```
-yum -y install libgenders-devel bzip2 genders libyaml-devel gcc zlib 
-curl -L "https://raw.githubusercontent.com/alces-software/clusterware/master/scripts/bootstrap" | /bin/bash
-su -
-alces facility install stack https://github.com/alces-software/clusterware-stack
-alces facility install packager https://github.com/alces-software/clusterware-packager
-```
-
 * NFS
 
 ```
@@ -138,6 +128,11 @@ cat << EOF > /etc/exports
 EOF
 #firewall-cmd --add-service nfs --zone build --permanent
 firewall-cmd --set-target 'ACCEPT' --zone build --permanent
+```
+
+* Install Clusterware
+```
+curl -sL http://git.io/clusterware-installer | sudo alces_OS=el7 /bin/bash
 ```
 
 * Restart
