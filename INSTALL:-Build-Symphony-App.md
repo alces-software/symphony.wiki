@@ -130,6 +130,21 @@ EOF
 firewall-cmd --set-target 'ACCEPT' --zone build --permanent
 ```
 
+* Install apache
+```
+yum -y install httpd
+systemctl enable httpd
+
+cat << EOF > /etc/httpd/conf.d/clusterware.conf
+Alias /clusterware /opt/clusterware/var/lib/clusterware
+<Location /clusterware>
+    Options +Indexes
+    Require all granted
+</Location>
+EOF
+
+systemctl restart httpd
+```
 * Install Clusterware
 ```
 curl -sL http://git.io/clusterware-installer | sudo alces_OS=el7 /bin/bash
