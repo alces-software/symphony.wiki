@@ -150,6 +150,13 @@ systemctl restart httpd
 curl -sL http://git.io/clusterware-installer | sudo alces_OS=el7 /bin/bash
 ```
 
+* To install from symphony-app on a client
+```
+export alces_SOURCE_URL=http://symphony-app.mgt.symphony.local/clusterware/clusterware.tar.gz
+export alces_DIST_URL=http://symphony-app.mgt.symphony.local/clusterware/dist
+export alces_OS=el7
+curl -sL http://symphony-app.mgt.symphony.local/clusterware/bootstrap | /bin/bash
+```
 * Restart
 ```
 shutdown -r now
