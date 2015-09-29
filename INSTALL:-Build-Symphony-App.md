@@ -148,6 +148,10 @@ systemctl restart httpd
 * Install Clusterware
 ```
 curl -sL http://git.io/clusterware-installer | sudo alces_OS=el7 /bin/bash
+
+#Run the propagate script
+/tmp/clusterware.XXXX/scripts/propagate
+
 ```
 
 * To install from symphony-app on a client
