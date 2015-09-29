@@ -730,7 +730,7 @@ puppet agent -t --environment=symphony
 
 ## (STAGE 4) Configure
 
-* Symphony Toolset
+* Install Alces Metalware
 
 ```
 curl -sL http://git.io/metalware-installer | sudo alces_OS=el7 /bin/bash
