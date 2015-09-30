@@ -1,5 +1,5 @@
 #OpenStack Guide
-End-to-end guide to creating appropriate OpenStack networks, building an OpenStack ready image with customisations, creating a compute instance, running a basic job and storing output results in a block storage volume/object storage container. 
+The following is an end-to-end guide to creating appropriate OpenStack networks, building an OpenStack ready image with customisations, creating a compute instance, running a basic job and storing output results in a block storage volume/object storage container. 
 
 #OpenStack Overview
 OpenStack is a collection of open-source tools, which when combined together form a private cloud - similar to the Amazon EC2 service, consisting of many components including data storage, compute resource scheduling, identity, system management and powerful networking tools. 
