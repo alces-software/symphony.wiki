@@ -19,8 +19,8 @@ The symphony appliances provides a stable platform and architecture from which t
 * Interacting with storage volumes
 * Deploying demonstration environments
 
-#Main topics
-* OpenStack environment
+#Main topics - The Symphony OpenStack environment
+* Alces Symphony OpenStack environment
   * General architecture
   * User networking capabilities and setup
 * Creating virtual machine images
