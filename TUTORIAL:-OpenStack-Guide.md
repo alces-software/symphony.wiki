@@ -9,12 +9,15 @@ OpenStack cab serve as a platform for a research environment, where traditional 
 
 OpenStack has been widely adopted by the community to meet their high performance compute needs, including NASA and CERN. 
 
+#Symphony Appliances and OpenStack
+The symphony appliances provides a stable platform and architecture from which to base your open stack learning experience. The VPN protected secure public network allows easy access to the platform without and site specific access boundaries, and, by standardising upon common research computing methodolgies; skills learnt using one symphony-openstack platform are easily transfereable to another deployment in another environment.
+
 #What you will learn
 * Reusable virtual machine creation skills using Libvirt
 * OpenStack and general cloud-platform usage skills
 * Creating and customising compute instances
 * Interacting with storage volumes
-* Create a demonstration Lustre parallel filesystem cluster
+* Deploying demonstration environments
 
 #Main topics
 * OpenStack environment
@@ -25,7 +28,7 @@ OpenStack has been widely adopted by the community to meet their high performanc
   * Customising images with application installs
 * Creating and interacting with instances in an OpenStack environment
   * Creating basic instances
-  * Deploying a demonstration Lustre parallel filesystem
+  * Deploying demonstration environments
 
 #Exercises 
 1. **OpenStack Overview**
@@ -41,8 +44,9 @@ OpenStack has been widely adopted by the community to meet their high performanc
   * [Customising images at boot with Cloudinit](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Customising-Images-At-Boot-With-Cloudinit)
   * [Block storage with OpenStack](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Block-Storage-With-OpenStack)
   * [Object Storage with OpenStack](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Object-Storage-With-OpenStack)
+4. **Demonstration environments**
   * [OpenStack Use Cases: Deploying a demonstration Lustre cluster](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Use-Cases-Create-A-Demonstration-Lustre-Cluster)
-
+  * [OpenStack Use Cases: Deploying an example GridEngine environment](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Use-Cases-Create-A-Demonstration-GridEngine-Environment)
 
 #Lessons learnt
 Following the above lessons will provide the basic skills required to interact and make use of the available resources on an OpenStack cloud, skills which are transferrable to most cloud-based providers including EC2, Azure, Google etc.
