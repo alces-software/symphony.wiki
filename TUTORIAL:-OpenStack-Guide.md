@@ -1,5 +1,5 @@
 #OpenStack Guide
-The following is an end-to-end guide to creating appropriate OpenStack networks, building an OpenStack ready image with customisations, creating a compute instance, running a basic job and storing output results in a block storage volume/object storage container. 
+The following is an end-to-end guide for creating appropriate OpenStack networks, building an OpenStack ready image with customisations, creating a compute instance, running a basic job and storing output results in a block storage volume/object storage container. 
 
 #OpenStack Overview
 OpenStack is a collection of open-source tools, which when combined together form a private cloud - similar to the Amazon EC2 service, consisting of many components including data storage, compute resource scheduling, identity, system management and powerful networking tools. 
@@ -10,7 +10,7 @@ OpenStack cab serve as a platform for a research environment, where traditional 
 OpenStack has been widely adopted by the community to meet their high performance compute needs, including NASA and CERN. 
 
 #Symphony Appliances and OpenStack
-The symphony appliances provides a stable platform and architecture from which to base your open stack learning experience. The VPN protected secure public network allows easy access to the platform without any site specific access boundaries, and, by standardising upon common research computing methodolgies; skills learnt using one symphony-openstack platform are easily transfereable to another deployment in another environment.
+The symphony appliances provides a stable platform and architecture from which to base your open stack learning experience. The VPN protected secure public network allows easy access to the platform without any site specific access boundaries, and, by standardising upon common research computing methodologies; skills learnt using one symphony-openstack platform are easily transferable to another deployment in another environment.
 
 #What you will learn
 * Reusable virtual machine creation skills using Libvirt
@@ -32,24 +32,24 @@ The symphony appliances provides a stable platform and architecture from which t
 
 #Exercises 
 1. **OpenStack Overview**
-  * [DMZ Network](https://github.com/alces-software/symphony/wiki/OVERVIEW%3A-DMZ-Network)
-  * [OpenStack Storage](https://github.com/alces-software/symphony/wiki/OVERVIEW%3A-OpenStack-Storage)
+  * [DMZ Network](https://github.com/alces-software/symphony/wiki/OVERVIEW:-DMZ-Network)
+  * [OpenStack Storage](https://github.com/alces-software/symphony/wiki/OVERVIEW:-OpenStack-Storage)
 2. **Environment Setup**
-  * [OpenStack Environment Access](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-Environment-Access)
-  * [OpenStack User Networking](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-OpenStack-User-Networking)
-  * [Creating a Libvirt Host](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Build-Libvirt-Host)
-  * [Uploading images](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Uploading-OpenStack-Images)
+  * [OpenStack Environment Access](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Environment-Access)
+  * [OpenStack User Networking](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-User-Networking)
+  * [Creating a Libvirt Host](https://github.com/alces-software/symphony/wiki/TUTORIAL:-Build-Libvirt-Host)
+  * [Uploading images](https://github.com/alces-software/symphony/wiki/TUTORIAL:-Uploading-OpenStack-Images)
 3. **Content**
-  * [Building OpenStack Ready Images](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Build-OpenStack-Ready-Images)
-  * [Customising images at boot with Cloudinit](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Customising-Images-At-Boot-With-Cloudinit)
-  * [Block storage with OpenStack](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Block-Storage-With-OpenStack)
-  * [Object Storage with OpenStack](https://github.com/alces-software/symphony/wiki/TUTORIAL%3A-Object-Storage-With-OpenStack)
+  * [Building OpenStack Ready Images](https://github.com/alces-software/symphony/wiki/TUTORIAL:-Build-OpenStack-Ready-Images)
+  * [Customising images at boot with Cloudinit](https://github.com/alces-software/symphony/wiki/TUTORIAL:-Customising-Images-At-Boot-With-Cloudinit)
+  * [Block storage with OpenStack](https://github.com/alces-software/symphony/wiki/TUTORIAL:-Block-Storage-With-OpenStack)
+  * [Object Storage with OpenStack](https://github.com/alces-software/symphony/wiki/TUTORIAL:-Object-Storage-With-OpenStack)
 4. **Demonstration environments**
   * [OpenStack Use Cases: Deploying a demonstration Lustre cluster](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Use-Cases-Create-A-Demonstration-Lustre-Cluster)
   * [OpenStack Use Cases: Deploying an example GridEngine environment](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Use-Cases-Create-A-Demonstration-GridEngine-Environment)
 
 #Lessons learnt
-Following the above lessons will provide the basic skills required to interact and make use of the available resources on an OpenStack cloud, skills which are transferrable to most cloud-based providers including EC2, Azure, Google etc.
+Following the above lessons will provide the basic skills required to interact and make use of the available resources on an OpenStack cloud, skills which are transferrable to mostransferable providers including EC2, Azure, Google etc.
 
 The tutorials should be provide base experience in using 
 
