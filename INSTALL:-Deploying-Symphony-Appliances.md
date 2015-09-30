@@ -9,7 +9,7 @@ We recommend several default settings when designing and configuring a network u
 We recommend configuring all appropriate switches in the environment with the following VLANs:
 
 VLAN ID | VLAN name | Purpose | Traffic
-:---: | :---:
+:---: | :---: | --- | ---
 `1` | `hwmgt` / `default` | Hardware management | BMC, switch interface etc.
 `2` | `private` | Private network | Private cluster network
 `3` | `swmgt` | Software management/build network | PXE boot, Ganglia, Nagios
