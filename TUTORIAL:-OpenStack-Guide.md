@@ -1,5 +1,5 @@
 #OpenStack Guide
-End-to-end guide to creating appropriate OpenStack networks, building an OpenStack ready image with customisations, creating a compute instance, running a basic job and storing output results in a block storage volume/object storage container. 
+The following is an end-to-end guide to creating appropriate OpenStack networks, building an OpenStack ready image with customisations, creating a compute instance, running a basic job and storing output results in a block storage volume/object storage container. 
 
 #OpenStack Overview
 OpenStack is a collection of open-source tools, which when combined together form a private cloud - similar to the Amazon EC2 service, consisting of many components including data storage, compute resource scheduling, identity, system management and powerful networking tools. 
@@ -10,7 +10,7 @@ OpenStack cab serve as a platform for a research environment, where traditional 
 OpenStack has been widely adopted by the community to meet their high performance compute needs, including NASA and CERN. 
 
 #Symphony Appliances and OpenStack
-The symphony appliances provides a stable platform and architecture from which to base your open stack learning experience. The VPN protected secure public network allows easy access to the platform without and site specific access boundaries, and, by standardising upon common research computing methodolgies; skills learnt using one symphony-openstack platform are easily transfereable to another deployment in another environment.
+The symphony appliances provides a stable platform and architecture from which to base your open stack learning experience. The VPN protected secure public network allows easy access to the platform without any site specific access boundaries, and, by standardising upon common research computing methodolgies; skills learnt using one symphony-openstack platform are easily transfereable to another deployment in another environment.
 
 #What you will learn
 * Reusable virtual machine creation skills using Libvirt
