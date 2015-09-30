@@ -38,7 +38,7 @@ $ CINDERVOL=<uniqueID>
 Note down the Cinder volume unique ID or export the ID as a variable as above for later use. 
 Verify successful creation of the new Cinder volume using the `cinder list` command. 
 
-###[[images/CreatingInstance.png]] Creating Volumes via Horizon
+###[[https://github.com/alces-software/symphony/wiki/images/CreatingInstance.png]] Creating Volumes via Horizon
 To begin creating a Cinder volume, log in to the Horizon GUI associated with your OpenStack environment and navigate to the `Compute -> Volumes` tab and click *"Create Volume"*
 
 [[images/Cinder-HorizonCreate.png]]
