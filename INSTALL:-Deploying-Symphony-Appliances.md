@@ -206,6 +206,10 @@ Install Alces Cobbler snippets to the environment:
 #All other installed appliances
 For each of the installed appliances, remove the existing Puppet certificates and sign up for a new certificate from symphony-director. Open a session on both symphony-director and the appliance to sign up. 
 
+Remove the Alces symphony repo: 
+
+`$ rm /etc/yum.repos.d/symphony.repo`
+
 On each of the appliances to generate new certificates for: 
 
 `$ rm -rf /var/lib/puppet/ssl`
