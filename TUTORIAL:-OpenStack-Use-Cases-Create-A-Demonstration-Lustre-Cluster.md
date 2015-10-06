@@ -34,6 +34,8 @@ To prepare the Lustre MDS node, perform the following actions with a privileged 
 
 `$ yum update -y`
 
+`$ yum install -y yum-plugin-priorities`
+
 `$ shutdown -r now`
 
 **Verify release**
