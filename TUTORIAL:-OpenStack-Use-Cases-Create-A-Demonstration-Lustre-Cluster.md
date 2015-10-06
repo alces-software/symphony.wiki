@@ -180,7 +180,7 @@ EOF
 
 **Format the initial Object Storage Target volume**
 
-`$ mkfs.lustre --index=0 --mgsnode=<MDSIP>@tcp0 --fsname=lustre --reformat /dev/vdb`
+`$ mkfs.lustre --index=0 --mgsnode=<MDSIP>@tcp0 --fsname=lustre --ost --reformat /dev/vdb`
 
 **Create a directory to mount the OST volume to**
 
