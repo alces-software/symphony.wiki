@@ -283,12 +283,15 @@ Set the preferred Cobbler password:
 Update repositories: 
 
 `$ /var/lib/symphony/puppet/bin/update_modules.sh`
+
 `$ pdsh -g symphony rm -v /etc/yum.repos.d/symphony.repo`
+
 `$ pdsh -g symphony puppet agent -t --environment=symphony`
 
 ##Symphony-monitor
 Set the preferred Nagios password: 
 
 `$ htpasswd /etc/nagios/passwd nagiosadmin`
+
 `$ htpasswd /etc/nagios/passwd admin`
 
