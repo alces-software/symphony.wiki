@@ -51,7 +51,7 @@ cat << EOF > /etc/yum.repos.d/intel-lustre.repo
 [lustre-server]
 name=Lustre latest maintenance release (server)
 baseurl=https://s3-eu-west-1.amazonaws.com/repos.alces-software.com/lustre/intel/2.3.0.0/server/el6/
-enabled=0
+enabled=1
 priority=2
 gpgcheck=0
 skip_if_unavailable=1
@@ -63,6 +63,7 @@ enabled=1
 priority=2
 gpgcheck=0
 skip_if_unavailable=1
+EOF
 ```
 
 **Update e2fsprogs**
@@ -132,7 +133,7 @@ cat << EOF > /etc/yum.repos.d/intel-lustre.repo
 [lustre-server]
 name=Lustre latest maintenance release (server)
 baseurl=https://s3-eu-west-1.amazonaws.com/repos.alces-software.com/lustre/intel/2.3.0.0/server/el6/
-enabled=0
+enabled=1
 priority=2
 gpgcheck=0
 skip_if_unavailable=1
@@ -144,6 +145,7 @@ enabled=1
 priority=2
 gpgcheck=0
 skip_if_unavailable=1
+EOF
 ```
 
 **Update e2fsprogs**
