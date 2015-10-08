@@ -26,6 +26,9 @@ Once the above prerequisites have been met, to create a basic Lustre filesystem 
   * Floating IP assigned to access and configure
   * Assigned to user network e.g. `10.12.0.30`
 
+##On all hosts
+Ensure hostnames are resolvable, either using a DNS server or adding entries into each hosts `/etc/hosts` file.
+
 ##Lustre Metadata Server
 ###Prepare MDS
 To prepare the Lustre MDS node, perform the following actions with a privileged user on the MDS node: 
@@ -117,6 +120,8 @@ To prepare the Lustre OST node, perform the following actions as a privileged us
 **Update packages and restart**
 
 `$ yum update -y`
+
+`$ yum install -y yum-plugin-priorities`
 
 `$ shutdown -r now`
 
