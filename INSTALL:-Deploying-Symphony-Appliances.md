@@ -266,6 +266,8 @@ Run the customization script - note, dependent on entropy - the IPA installation
 `$ /var/lib/symphony/directory/bin/customize.sh`
 
 ##Symphony-director
+Customise Metalware for site preferences in `/opt/metalware/etc/ipmi.conf` - set IPMI username and password
+
 Set the default root password for all machines deployed with Cobbler: 
 
 `$ PASS=`openssl passwd -1` ; sed -i /etc/cobbler/settings -e "s|^default_password_crypted.*|default_password_crypted: \"$PASS\"|g"`
