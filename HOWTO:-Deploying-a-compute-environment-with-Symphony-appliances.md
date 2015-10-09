@@ -20,6 +20,8 @@ Each additionally deployed node will require -
 ##Symphony-director
 Once the above steps have been completed, we can begin adding additional nodes to our environment. The symphony-director appliance includes the Cobbler provisioning tool with pre-installed scripts ready to deploy Alces Symphony compute environments. 
 
+Begin by performing the appropriate customisations in the `/var/lib/symphony/cobbler/bin/cobbler_helpers/config/site` file, choosing the required passwords and IPA Realm names etc.
+
 From the symphony-director node, we can view the available profiles/OS distributions available for installation: 
 
 ```bash
@@ -84,3 +86,27 @@ Once the node has successfully built, [node customisation via Puppet](https://gi
 
 The compute node will then begin building its operating system using the template provided. 
 
+##Redeploying nodes
+If build is unsuccessful, or you wish to redeploy the node for a different purpose or new profile etc, perform the following steps: 
+
+###Symphony-directory
+* Disable the host and set one-time join password
+
+```bash
+$ kinit admin
+$ ipa host-disable node1
+$ ipa host-mod node1 --password <enterjoinpassword> #join password is set in /var/lib/symphony/cobbler/bin/cobbler_helpers/config/site
+```
+
+###Symphony-director
+* *(Optional)* Select a new OS profile
+
+```bash
+$ cobbler system edit --name node1 --profile CentOS7
+```
+
+* Set the node to rebuild on next boot
+
+```bash
+$ cobbler system edit --name node1 --netboot=1
+```
