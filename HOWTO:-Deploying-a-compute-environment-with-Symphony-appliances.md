@@ -1,0 +1,86 @@
+
+
+Symphony-director includes a number of provisioning tools to assist administrators with deploying both additional virtual machine and hardware cluster nodes with specific site customisations. 
+
+#Prerequisites
+* [A suitable Symphony network](https://github.com/alces-software/symphony/wiki/OVERVIEW:-Symphony-Architecture)
+
+* [A suitable Symphony appliance environment](https://github.com/alces-software/symphony/wiki/INSTALL:-Deploying-Symphony-Appliances)
+
+Each additionally deployed node will require - 
+
+* 1 x 1/10 gigabit Ethernet connection with VLAN2+3 connectivity
+** Nodes can also be deployed with dedicated links to each VLAN, e.g. 1 x VLAN2 connection, 1 x VLAN3 connection
+*** Note down which link is in which port - the interface name will be required to correctly build the machines
+* 1 x dedicated lights-out-management connection with VLAN1 connectivity
+* BIOS setup as per Alces recommendations - see [knowledgebase](https://github.com/alces-software/knowledgebase/wiki) for different vendor BIOS settings
+
+#Deploying a compute environment with Symphony Appliances (v1.1.0)
+
+##Symphony-director
+Once the above steps have been completed, we can begin adding additional nodes to our environment. The symphony-director appliance includes the Cobbler provisioning tool with pre-installed scripts ready to deploy Alces Symphony compute environments. 
+
+From the symphony-director node, we can view the available profiles/OS distributions available for installation: 
+
+```bash
+$ cobbler profile list
+    CentOS6
+    CentOS7
+```
+
+Additional profiles can be installed with the `install_distro` script located in `/var/lib/symphony/cobbler/bin`, to install the CentOS6 profile - run: 
+
+```bash
+$ /var/lib/symphony/cobbler/bin/install_distro.sh CentOS7
+```
+
+Let's begin by adding a system to the Cobbler repository. The Alces symphony-director appliance includes a number of helpful configuration files for deploying different node configurations. 
+
+To begin deploying a basic compute node, navigate to the `/var/lib/symphony/cobbler/bin/cobbler_helpers` directory. The directory contains both the `new_server.sh` script and the `config` directory. The `config` directory contains a number of templates used to assist in the creation of new Cobbler systems together with the `new_server.sh` script. 
+
+Start by editing the `/var/lib/symphony/cobbler/bin/cobbler_helpers/config/hpcnode` template. There are a few important variables we will need to change to ensure a correctly built node: 
+
+```bash
+HOSTTYPE=hw #vm or hw, change if bare metal or virtual machine 
+PROFILE=CentOS6 #choose from available installed Cobbler profiles
+BUILD_INT= #required for build, use port connected to VLAN3, e.g. eth1
+PRV_INT= #set to VLAN2 connected port, or VLAN tag the VLAN3 connected port, e.g. eth1.2
+IB_INT= #optional if Infiniband present, usually ib0
+DISKLAYOUT=default #select disk configuration, templates can be found in /var/lib/symphony/cobbler/snippets/disklayouts
+```
+
+Once the configuration file has been saved, from the `/var/lib/symphony/cobbler/bin/cobbler_helpers` directory, run the `new_server.sh` script with the required node name and IP address third and fourth block, e.g.
+
+```bash
+$ ./new_server.sh config/hpcnode node01 5 1
+```
+
+The above command will create the `node01` configuration to the database, with an IP address ending `5.1.`, e.g. `10.78.5.1` for the build network address. 
+
+When modifying Cobbler templates, it is important to run the `/var/lib/symphony/cobbler/bin/install_all.sh` script. 
+
+Once the `node01` system has been added to the repository, sync the changes with Cobbler using the `cobbler sync` command. 
+
+We'll then need to perform MAC address collection of the build network connection. The symphony-director machine includes the Alces Metalware tools which can assist with MAC address collection. Assuming the build network connection is in port 1, run: 
+
+```bash
+$ metal hunter --cobblerinterface em1
+```
+
+Power the node on and wait for PXE boot - then return to the console, when the node is attempting to PXE boot a prompt will appear with the MAC address - enter the node name and allow Metal to update the node names build interface with its MAC address. 
+
+Once MAC address collection has been performed, run the `cobbler sync` command once again.
+
+##Symphony-directory (IPA)
+If using the symphony-directory appliance with the FreeIPA user/DNS management suite, some steps are required to add the new node(s). From the symphony-directory node, for each new node added - run: 
+
+```bash
+$ ipa host-add node1.prv.clustername.compute.estate --ip-address 10.110.5.1
+```
+
+Once complete - restart the compute node and allow it to begin PXE booting and building. The node progress can be viewed either via direct screen, or running `tail -f /var/log/slave/node1.mgt.symphony.local/messages.log` from the symphony-director node. 
+
+Once the node has successfully built, [node customisation via Puppet](https://github.com/alces-software/symphony/wiki/HOWTO:-Alces-HPC-Puppet-Modules) can be performed. 
+
+The compute node will then begin building its operating system using the template provided. 
+
