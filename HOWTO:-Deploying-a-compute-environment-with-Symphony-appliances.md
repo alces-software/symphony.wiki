@@ -9,11 +9,11 @@ Symphony-director includes a number of provisioning tools to assist administrato
 
 Each additionally deployed node will require - 
 
-* 1 x 1/10 gigabit Ethernet connection with VLAN2+3 connectivity
-** Nodes can also be deployed with dedicated links to each VLAN, e.g. 1 x VLAN2 connection, 1 x VLAN3 connection
-*** Note down which link is in which port - the interface name will be required to correctly build the machines
-* 1 x dedicated lights-out-management connection with VLAN1 connectivity
-* BIOS setup as per Alces recommendations - see [knowledgebase](https://github.com/alces-software/knowledgebase/wiki) for different vendor BIOS settings
+1. 1 x 1/10 gigabit Ethernet connection with VLAN2+3 connectivity
+  * Nodes can also be deployed with dedicated links to each VLAN, e.g. 1 x VLAN2 connection, 1 x VLAN3 connection
+  * Note down which link is in which port - the interface name will be required to correctly build the machines
+2. 1 x dedicated lights-out-management connection with VLAN1 connectivity
+3. BIOS setup as per Alces recommendations - see [knowledgebase](https://github.com/alces-software/knowledgebase/wiki) for different vendor BIOS settings
 
 #Deploying a compute environment with Symphony Appliances (v1.1.0)
 
