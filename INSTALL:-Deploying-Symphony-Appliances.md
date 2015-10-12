@@ -83,11 +83,11 @@ Set up firewalld:
 
 `$ for zone in build prv mgt ib ext dmz; do firewall-cmd --new-zone $zone --permanent; done`
 
-`$ for zone in build prv mgt ext dmz; do firewall-cmd --add-service ssh --zone $zone --permanent`
+`$ for zone in build prv mgt ext dmz; do firewall-cmd --add-service ssh --zone $zone --permanent; done`
 
 Reload firewalld: 
 
-`$ systemctl restart firewalld`
+`$ firewall-cmd --reload`
 
 Further bridge configuration: 
 
