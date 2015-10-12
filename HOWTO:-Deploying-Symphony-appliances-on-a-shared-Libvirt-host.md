@@ -258,6 +258,9 @@ EOF
 ```
 
 ####symphony-directory
+
+```bash
+cat << EOF > /opt/vm/symphony-cluster/symphony-directory.xml
 <domain type='kvm'>
   <name>demo1-symphony-directory</name>
   <memory unit='KiB'>4194304</memory>
@@ -586,6 +589,7 @@ cat << EOF > /opt/vm/symphony-cluster/demo1mgt.xml
     <bridge name='demo1dmz' stp='on' delay='0' />
 </network>
 EOF
+```
 
 ####Cluster DMZ network
 
