@@ -245,7 +245,7 @@ Once rebooted - edit the `/var/lib/symphony/repo/etc/yum-sources.conf` file and 
 
 Write the configuration changes: 
 
-`$ /var/lib/symphony/repo/bin/write_configs.sh
+`$ /var/lib/symphony/repo/bin/write_configs.sh`
 
 ##Symphony-director
 On the symphony-director machine, edit the `/var/lib/symphony/etc/symphony.cfg` configuration file with the required customisations.
@@ -270,13 +270,19 @@ Customise Metalware for site preferences in `/opt/metalware/etc/ipmi.conf` - set
 
 Set the default root password for all machines deployed with Cobbler: 
 
-`$ PASS=`openssl passwd -1` ; sed -i /etc/cobbler/settings -e "s|^default_password_crypted.*|default_password_crypted: \"$PASS\"|g"`
+```bash
+$ PASS=`openssl passwd -1` ; sed -i /etc/cobbler/settings -e "s|^default_password_crypted.*|default_password_crypted: \"$PASS\"|g"
+```
 
 Import some basic Cobbler repositories and information
 
 `$ /var/lib/symphony/cobbler/bin/install_distro.sh centos7 alces`
 
 Modify the Alces management dashboard to display the cluster name (line 43), located at `/opt/symphony-management-dashboard/htdocs/index.html`
+
+Configure Cobbler site specifics: 
+
+Modify `/var/lib/symphony/cobbler/bin/cobbler_helpers/config/site` with appropriate customisations
 
 Set the preferred Cobbler password:
 
@@ -296,4 +302,3 @@ Set the preferred Nagios password:
 `$ htpasswd /etc/nagios/passwd nagiosadmin`
 
 `$ htpasswd /etc/nagios/passwd admin`
-
