@@ -513,6 +513,10 @@ cat << EOF > /opt/vm/symphony-cluster/symphony-repo.xml
 EOF
 ```
 
+####symphony-storage
+
+```bash
+cat << EOF > /opt/vm/symphony-cluster/symphony-storage.xml
 <domain type='kvm'>
   <name>demo1-symphony-storage</name>
   <memory unit='KiB'>4194304</memory>
