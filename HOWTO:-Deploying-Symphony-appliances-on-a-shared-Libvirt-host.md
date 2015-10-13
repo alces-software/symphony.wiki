@@ -438,3 +438,38 @@ EOF
 
 virsh define $symphonydir/$name.$cluster.xml
 ```
+
+####Pre-build configuration
+Before building the newly created virtual machine images, we will need to perform a few actions on both the symphony-director, symphony-directory and Libvirt host machines.
+
+* From symphony-director
+
+Firstly, ensure the newly created Cobbler templates have created successfully e.g. 
+
+`$ cobbler system report --name headnode1`
+
+Once templates have been verified - run `cobbler sync`.
+
+* From symphony-directory
+
+For each of the new hosts created, we will need to add an entry into FreeIPA to ensure successful realm join. 
+
+For each host, add an entry using the hosts private IP address e.g.
+
+`$ kinit admin (enter Secure Admin password)`
+
+`$ ipa host-add headnode1.prv.demo1.compute.estate --ip-address 10.110.0.20`
+
+* From symphony-director
+
+Prepare the director to search for the MAC addresses of the newly created virtual machines: 
+
+`$ metal hunter --cobblerinterface eth0`
+
+Leave the session open and open a new session on the Libvirt host. 
+
+* From the Libvirt host
+
+Start each of the new Libvirt hosts with approximately 10-15 second gap and prepare to enter the host name on the symphony-director session. As each VM attempts to PXE boot, the symphony-director machine should pick up the address - enter the hostname and press enter to store the MAC address in the Cobbler database. 
+
+Once all MAC addresses have been collected - run `cobbler sync` and reboot each of the virtual machines - they will all begin building. 
