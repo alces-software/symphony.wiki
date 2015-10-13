@@ -231,7 +231,7 @@ if [ -z $name ]; then
 fi
 
 if [ -z $cluster ]; then
-  echo "Please include cluster name" > &2
+  echo "Please include cluster name" >&2
   exit 1
 fi
 
@@ -342,7 +342,7 @@ if [ -z $name ]; then
 fi
 
 if [ -z $cluster ]; then
-  echo "Please include cluster name" > &2
+  echo "Please include cluster name" >&2
   exit 1
 fi
 
