@@ -164,6 +164,7 @@ curl -sL http://symphony-app.mgt.symphony.local/clusterware/bootstrap | sudo alc
 mkdir -p /opt/clusterware/config/
 cp /opt/clusterware/etc/genders /opt/clusterware/var/lib/clusterware/config/genders
 cp /opt/clusterware/etc/modulespath /opt/clusterware/var/lib/clusterware/config/modulespath
+cp /opt/clusterware/etc/skel/modules /opt/clusterware/var/lib/clusterware/config/modules
 ```
 * Restart
 ```
