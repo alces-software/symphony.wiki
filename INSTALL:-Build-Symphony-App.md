@@ -159,6 +159,12 @@ curl -sL https://raw.githubusercontent.com/alces-software/clusterware/master/scr
 curl -sL http://symphony-app.mgt.symphony.local/clusterware/bootstrap | sudo alces_OS=el7 /bin/bash
 ```
 
+* Create config file sync 
+```
+mkdir -p /opt/clusterware/config/
+cp /opt/clusterware/etc/genders /opt/clusterware/var/lib/clusterware/config/genders
+cp /opt/clusterware/etc/modulespath /opt/clusterware/var/lib/clusterware/config/modulespath
+```
 * Restart
 ```
 shutdown -r now
