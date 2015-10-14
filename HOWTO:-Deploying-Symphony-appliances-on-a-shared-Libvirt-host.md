@@ -137,7 +137,7 @@ Libvirt XML templates for each of the new virtual machines will need to be creat
 </domain>
 ```
 
-For each virtual machine, a QCOW2 image will need to be allocated, allocate an image using `qemu-img create -f qcow2 /opt/vm/symphony-cluster/login1.cluster.qcow2`
+For each virtual machine, a QCOW2 image will need to be allocated, allocate an image using `qemu-img create -f qcow2 /opt/vm/symphony-cluster/login1.cluster.qcow2 40G`
 
 Each virtual machine will then need "defining" in the Libvirt pool, with `virsh define /opt/vm/symphony-cluster/login1.cluster.xml`
 
