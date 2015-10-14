@@ -68,13 +68,20 @@ Once the configuration files are complete - define and start each virtual machin
 
 To obtain the external IP from the symphony-director machine for external access, log in using `virsh console symphony-director`. 
 
+##Configuring Symphony appliances
+Once the appliances have launched - configure and customise the appliances ready to begin launching additional virtual HPC nodes: 
+
+[Deploying Symphony appliances](https://github.com/alces-software/symphony/wiki/INSTALL:-Deploying-Symphony-Appliances)
+
 ##Deploying virtual HPC headnodes, login nodes and compute nodes
 Using the Cobbler deployment system on symphony-director, we can deploy HPC headnodes, login nodes and compute nodes. 
 
 To begin - start by setting up the required nodes within the Cobbler system. The following templates are useful for deploying virtual machines with Libvirt/Cobbler. 
 
 ###Cobbler templates
-The `/var/lib/symphony/cobbler/bin/cobbler_helpers/new_server.sh` script helps easily create new Cobbler system profiles using the templates found in `/var/lib/symphony/cobbler/bin/cobbler_helpers/config` - to create new headnodes, login nodes or compute nodes - edit an appropriate config file with the following fields: 
+[Deploying a compute environment with Symphony appliances](https://github.com/alces-software/symphony/wiki/HOWTO:-Deploying-a-compute-environment-with-Symphony-appliances)
+
+The above guide assists with creating additional systems within Cobbler, however some useful tips for deploying virtual machines are below: 
 
 Node type | `hw=` field | `PRV_INT=` field | `BUILD_INT=` field | `MGT_INT=` field
 --- | :---: | :---: | :---: | :---:
