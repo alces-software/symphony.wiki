@@ -74,185 +74,28 @@ Using the Cobbler deployment system on symphony-director, we can deploy HPC head
 To begin - start by setting up the required nodes within the Cobbler system. The following templates are useful for deploying virtual machines with Libvirt/Cobbler. 
 
 ###Cobbler templates
-* HPC Headnode
+The `/var/lib/symphony/cobbler/bin/cobbler_helpers/new_server.sh` script helps easily create new Cobbler system profiles using the templates found in `/var/lib/symphony/cobbler/bin/cobbler_helpers/config` - to create new headnodes, login nodes or compute nodes - edit an appropriate config file with the following fields: 
 
-Create new headnode, required info: name, IP quad 3, IP quad 4. Run using `/var/lib/symphony/cobbler/bin/cobbler_helpers/new_server.sh`, for example to create headnode1 with the build network IP address 10.78.0.20: 
+Node type | `hw=` field | `PRV_INT=` field | `BUILD_INT=` field | `MGT_INT=` field
+--- | :---: | :---: | :---: | :---:
+Headnode | `vm` | `eth0` | `eth1` | `eth2`
+Login node | `vm` | `eth0` | `eth1` | `<none>`
+Compute node | `vm` | `eth0` | `eth1` | `<none>`
 
-`$ ./new_server.sh headnode1 0 20`
-
-```bash
-cat << EOF > /var/lib/symphony/cobbler/bin/cobbler_helpers/config/vheadnode
-#Main info
-#vm or hw
-HOSTTYPE=vm
-PROFILE=CentOS6
-
-#IP ADDRESSES
-IPBUILD=10.78.$IPQUAD3.$IPQUAD4
-IPBMC=10.111.$IPQUAD3.$IPQUAD4
-IPMGT=10.111.`expr $IPQUAD3 + 1`.$IPQUAD4
-IPPRV=10.110.$IPQUAD3.$IPQUAD4
-IPIB=10.112.$IPQUAD3.$IPQUAD4
-
-#Interface names (leave blank if no interface on relating network)
-PRV_INT=eth1
-IB_INT=
-#required
-BUILD_INT=eth0
-MGT_INT=
-
-#Disk info
-DISKLAYOUT=default-small
-#usually sda for a hw machines or vda for a vm
-DISK=vda
-#Leave blank if none (used for multidisk layouts)
-DISK2=
-EOF
-```
-
-* HPC Login node 
-
-Create new login node, required info: name, IP quad 3, IP quad 4. Run using `/var/lib/symphony/cobbler/bin/cobbler_helpers/new_server.sh`, for example to create login1 with the build network IP address 10.78.0.30: 
-
-`$ ./new_server.sh login1 0 30`
-
-```bash
-cat << EOF > /var/lib/symphony/cobbler/bin/cobbler_helpers/config/vlogin
-#vm or hw
-HOSTTYPE=vm
-PROFILE=CentOS6
-
-#IP ADDRESSES
-IPBUILD=10.78.$IPQUAD3.$IPQUAD4
-IPBMC=10.111.$IPQUAD3.$IPQUAD4
-IPMGT=10.111.`expr $IPQUAD3 + 1`.$IPQUAD4
-IPPRV=10.110.$IPQUAD3.$IPQUAD4
-IPIB=10.112.$IPQUAD3.$IPQUAD4
-
-#Interface names (leave blank if no interface on relating network)
-PRV_INT=eth1
-IB_INT=
-#required
-BUILD_INT=eth0
-#Special case only! (eg masters, HA nodes)
-MGT_INT=
-
-#Disk info
-DISKLAYOUT=default-small
-#usually sda for a hw machines or vda for a vm
-DISK=vda
-#Leave blank if none (used for multidisk layouts)
-DISK2=
-EOF
-```
-
-* HPC Compute node
-
-Create new compute node, required info: name, IP quad 3, IP quad 4. Run using `/var/lib/symphony/cobbler/bin/cobbler_helpers/new_server.sh`, for example to create node1 with the build network IP address 10.78.1.1: 
-
-`$ ./new_server.sh node1 1 1`
-
-```bash
-cat << EOF > /var/lib/symphony/cobbler/bin/cobbler_helpers/config/vcompute
-#vm or hw
-HOSTTYPE=vm
-PROFILE=CentOS6
-
-#IP ADDRESSES
-IPBUILD=10.78.$IPQUAD3.$IPQUAD4
-IPBMC=10.111.$IPQUAD3.$IPQUAD4
-IPMGT=10.111.`expr $IPQUAD3 + 1`.$IPQUAD4
-IPPRV=10.110.$IPQUAD3.$IPQUAD4
-IPIB=10.112.$IPQUAD3.$IPQUAD4
-
-#Interface names (leave blank if no interface on relating network)
-PRV_INT=eth0
-IB_INT=
-#required
-BUILD_INT=eth1
-#Special case only! (eg masters, HA nodes)
-MGT_INT=
-
-#Disk info
-DISKLAYOUT=default
-#usually sda for a hw machines or vda for a vm
-DISK=sda
-#Leave blank if none (used for multidisk layouts)
-DISK2=
-EOF
-```
-
-* VM Cobbler disk layout
-
-```bash
-cat << EOF > /var/lib/symphony/cobbler/snippets/disklayouts/default-small
-zerombr
-bootloader --location=mbr --driveorder=$disk1 --append="$bootloaderappend"
-clearpart --all --initlabel
-
-#Disk partitioning information
-part /boot --fstype ext4 --size=512 --asprimary --ondisk $disk1
-part pv.01 --size=1 --grow --asprimary --ondisk $disk1
-volgroup system pv.01
-logvol  /  --fstype ext4 --vgname=system  --size=16384  --name=root
-logvol  /tmp --fstype ext4 --vgname=system  --size=8096  --name=tmp
-logvol  swap  --fstype swap --vgname=system  --size=8096  --name=swap1
-logvol  /var  --fstype ext4 --vgname=system  --size=1 --grow  --name=var
-EOF
-```
-
-Once all templates have been installed, run `/var/lib/symphony/cobbler/bin/install_all.sh`
+With the modified configuration file, create a new Cobbler system e.g. `./new_server.sh config/login login1 0 20` to create login1 an IP address ending 0.20
 
 ###Libvirt templates
 The following templates can be used on the Libvirt host to; create a QCOW2 image in your working directory, create a Libvirt XML config and define as a host.
 
 For each template - replace the `symphonydir`, `symphonyprv` and `symphonybuild` variables with the working directory and libvirt network interface names of your cluster. 
 
-To create a new template, run the script and include both required template name and cluster name for easy identification on a shared Libvirt environment, e.g.
+Libvirt XML templates for each of the new virtual machines will need to be created. Below is a sample Libvirt XML config for a login node with 2 interfaces:
 
-```bash
-[root@master1(calculon) build]# sh new_headnode.sh headnode5 mycluster
-Formatting '/opt/vm/build/headnode5.mycluster.qcow2', fmt=qcow2 size=32212254720 encryption=off cluster_size=65536 lazy_refcounts=off 
-Pool local refreshed
-Domain headnode5.mycluster defined from /opt/vm/build/headnode5.mycluster.xml
 ```
-
-* HPC headnode (/opt/vm/symphony-cluster/new_headnode.sh)
-
-```bash
-symphonydir=/opt/vm/symphony-cluster
-symphonyprv=demo1prv
-symphonybuild=demo1build
-name=$1
-cluster=$2
-if [ -z $name ]; then
-  echo "Please include name" >&2
-  exit 1
-fi
-
-if [ -z $cluster ]; then
-  echo "Please include cluster name" >&2
-  exit 1
-fi
-
-if [ -f $symphonydir/$name.$cluster.qcow2 ]; then
-  echo "$name already exists" >&2
-  exit 1
-fi
-
-qemu-img create -f qcow2 $symphonydir/$name.$cluster.qcow2 30G
-
-virsh pool-refresh local
-
-cat << EOF > $symphonydir/$name.$cluster.xml
-<domain type='kvm' id='2'>
-  <name>$name.$cluster</name>
+<domain type='kvm'>
+  <name>headnode1.bullwinkle</name>
   <memory unit='KiB'>4194304</memory>
-  <currentMemory unit='KiB'>4194304</currentMemory>
   <vcpu placement='static'>2</vcpu>
-  <resource>
-    <partition>/machine</partition>
-  </resource>
   <os>
     <type arch='x86_64' machine='rhel6.4.0'>hvm</type>
     <boot dev='network'/>
@@ -277,13 +120,6 @@ cat << EOF > $symphonydir/$name.$cluster.xml
       <alias name='virtio-disk0'/>
       <address type='pci' domain='0x0000' bus='0x00' slot='0x07' function='0x0'/>
     </disk>
-    <controller type='usb' index='0'>
-      <alias name='usb0'/>
-      <address type='pci' domain='0x0000' bus='0x00' slot='0x01' function='0x2'/>
-    </controller>
-    <controller type='pci' index='0' model='pci-root'>
-      <alias name='pci.0'/>
-    </controller>
     <interface type='bridge'>
       <source bridge='$symphonybuild'/>
       <model type='virtio'/>
@@ -296,148 +132,14 @@ cat << EOF > $symphonydir/$name.$cluster.xml
       <alias name='net1'/>
       <address type='pci' domain='0x0000' bus='0x00' slot='0x04' function='0x0'/>
     </interface>
-    <serial type='pty'>
-      <source path='/dev/pts/1'/>
-      <target port='0'/>
-      <alias name='serial0'/>
-    </serial>
-    <console type='pty' tty='/dev/pts/1'>
-      <source path='/dev/pts/1'/>
-      <target type='serial' port='0'/>
-      <alias name='serial0'/>
-    </console>
-    <input type='mouse' bus='ps2'/>
-    <input type='keyboard' bus='ps2'/>
-    <graphics type='vnc' port='5900' autoport='yes' listen='127.0.0.1'>
-      <listen type='address' address='127.0.0.1'/>
-    </graphics>
-    <video>
-      <model type='cirrus' vram='16384' heads='1'/>
-      <alias name='video0'/>
-      <address type='pci' domain='0x0000' bus='0x00' slot='0x02' function='0x0'/>
-    </video>
-    <memballoon model='virtio'>
-      <alias name='balloon0'/>
-      <address type='pci' domain='0x0000' bus='0x00' slot='0x08' function='0x0'/>
-    </memballoon>
   </devices>
   <seclabel type='none' model='none'/>
 </domain>
-EOF
-
-virsh define $symphonydir/$name.$cluster.xml
 ```
 
-* HPC Login or compute node (/opt/vm/symphony-cluster/new_node.sh)
+For each virtual machine, a QCOW2 image will need to be allocated, allocate an image using `qemu-img create -f qcow2 /opt/vm/symphony-cluster/login1.cluster.qcow2`
 
-```bash
-symphonydir=/opt/vm/symphony-cluster
-symphonyprv=demo1prv
-symphonybuild=demo1build
-name=$1
-cluster=$2
-if [ -z $name ]; then
-  echo "Please include name" >&2
-  exit 1
-fi
-
-if [ -z $cluster ]; then
-  echo "Please include cluster name" >&2
-  exit 1
-fi
-
-if [ -f $symphonydir/$name.$cluster.qcow2 ]; then
-  echo "$name already exists" >&2
-  exit 1
-fi
-
-qemu-img create -f qcow2 $symphonydir/$name.$cluster.qcow2 30G
-
-virsh pool-refresh local
-
-cat << EOF > $symphonydir/$name.$cluster.xml
-<domain type='kvm' id='2'>
-  <name>$name.$cluster</name>
-  <memory unit='KiB'>4194304</memory>
-  <currentMemory unit='KiB'>4194304</currentMemory>
-  <vcpu placement='static'>2</vcpu>
-  <resource>
-    <partition>/machine</partition>
-  </resource>
-  <os>
-    <type arch='x86_64' machine='rhel6.4.0'>hvm</type>
-    <boot dev='network'/>
-    <boot dev='hd'/>
-  </os>
-  <features>
-    <acpi/>
-    <apic/>
-    <pae/>
-  </features>
-  <clock offset='utc'/>
-  <on_poweroff>destroy</on_poweroff>
-  <on_reboot>restart</on_reboot>
-  <on_crash>restart</on_crash>
-  <devices>
-    <emulator>/usr/libexec/qemu-kvm</emulator>
-    <disk type='file' device='disk'>
-      <driver name='qemu' type='qcow2'/>
-      <source file='/opt/vm/demo1/$name.$cluster.qcow2'/>
-      <backingStore/>
-      <target dev='vda' bus='virtio'/>
-      <alias name='virtio-disk0'/>
-      <address type='pci' domain='0x0000' bus='0x00' slot='0x07' function='0x0'/>
-    </disk>
-    <controller type='usb' index='0'>
-      <alias name='usb0'/>
-      <address type='pci' domain='0x0000' bus='0x00' slot='0x01' function='0x2'/>
-    </controller>
-    <controller type='pci' index='0' model='pci-root'>
-      <alias name='pci.0'/>
-    </controller>
-    <interface type='bridge'>
-      <source bridge='$symphonybuild'/>
-      <model type='virtio'/>
-      <alias name='net0'/>
-      <address type='pci' domain='0x0000' bus='0x00' slot='0x03' function='0x0'/>
-    </interface>
-    <interface type='bridge'>
-      <source bridge='$symphonyprv'/>
-      <model type='virtio'/>
-      <alias name='net1'/>
-      <address type='pci' domain='0x0000' bus='0x00' slot='0x04' function='0x0'/>
-    </interface>
-    <serial type='pty'>
-      <source path='/dev/pts/1'/>
-      <target port='0'/>
-      <alias name='serial0'/>
-    </serial>
-    <console type='pty' tty='/dev/pts/1'>
-      <source path='/dev/pts/1'/>
-      <target type='serial' port='0'/>
-      <alias name='serial0'/>
-    </console>
-    <input type='mouse' bus='ps2'/>
-    <input type='keyboard' bus='ps2'/>
-    <graphics type='vnc' port='5900' autoport='yes' listen='127.0.0.1'>
-      <listen type='address' address='127.0.0.1'/>
-    </graphics>
-    <video>
-      <model type='cirrus' vram='16384' heads='1'/>
-      <alias name='video0'/>
-      <address type='pci' domain='0x0000' bus='0x00' slot='0x02' function='0x0'/>
-    </video>
-    <memballoon model='virtio'>
-      <alias name='balloon0'/>
-      <address type='pci' domain='0x0000' bus='0x00' slot='0x08' function='0x0'/>
-    </memballoon>
-  </devices>
-  <seclabel type='none' model='none'/>
-</domain>
-EOF
-
-virsh define $symphonydir/$name.$cluster.xml
-```
+Each virtual machine will then need "defining" in the Libvirt pool, with `virsh define /opt/vm/symphony-cluster/login1.cluster.xml`
 
 ####Pre-build configuration
 Before building the newly created virtual machine images, we will need to perform a few actions on both the symphony-director, symphony-directory and Libvirt host machines.
@@ -462,7 +164,7 @@ For each host, add an entry using the hosts private IP address e.g.
 
 * From symphony-director
 
-Prepare the director to search for the MAC addresses of the newly created virtual machines: 
+Prepare the director to search for the MAC addresses of the newly created virtual machines. Replace `eth0` with the build interface of your machine. 
 
 `$ metal hunter --cobblerinterface eth0`
 
