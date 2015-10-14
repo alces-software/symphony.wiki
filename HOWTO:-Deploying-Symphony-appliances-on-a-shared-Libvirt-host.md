@@ -114,21 +114,22 @@ Libvirt XML templates for each of the new virtual machines will need to be creat
     <emulator>/usr/libexec/qemu-kvm</emulator>
     <disk type='file' device='disk'>
       <driver name='qemu' type='qcow2'/>
-      <source file='/opt/vm/demo1/$name.$cluster.qcow2'/>
+      <source file='/opt/vm/headnode1.bullwinkle.qcow2'/>
       <backingStore/>
       <target dev='vda' bus='virtio'/>
       <alias name='virtio-disk0'/>
       <address type='pci' domain='0x0000' bus='0x00' slot='0x07' function='0x0'/>
     </disk>
     <interface type='bridge'>
-      <source bridge='$symphonybuild'/>
+      <source bridge='prv'/>
       <model type='virtio'/>
       <alias name='net0'/>
       <address type='pci' domain='0x0000' bus='0x00' slot='0x03' function='0x0'/>
     </interface>
     <interface type='bridge'>
-      <source bridge='$symphonyprv'/>
+      <source bridge='build'/>
       <model type='virtio'/>
+      <boot order='1'/>
       <alias name='net1'/>
       <address type='pci' domain='0x0000' bus='0x00' slot='0x04' function='0x0'/>
     </interface>
