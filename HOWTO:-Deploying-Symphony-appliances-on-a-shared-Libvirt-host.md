@@ -105,8 +105,6 @@ Libvirt XML templates for each of the new virtual machines will need to be creat
   <vcpu placement='static'>2</vcpu>
   <os>
     <type arch='x86_64' machine='rhel6.4.0'>hvm</type>
-    <boot dev='network'/>
-    <boot dev='hd'/>
   </os>
   <features>
     <acpi/>
@@ -124,6 +122,7 @@ Libvirt XML templates for each of the new virtual machines will need to be creat
       <source file='/opt/vm/headnode1.bullwinkle.qcow2'/>
       <backingStore/>
       <target dev='vda' bus='virtio'/>
+      <boot order='2'/>
       <alias name='virtio-disk0'/>
       <address type='pci' domain='0x0000' bus='0x00' slot='0x07' function='0x0'/>
     </disk>
