@@ -28,3 +28,5 @@ A few useful locations and tips for using the symphony-director machine for vari
 manage.client.conf ca.crt
 ```
 
+* Modify the `remote` field to the external IP of the symphony-director machine to connect in a dev environment
+
