@@ -85,6 +85,20 @@ yum -y install httpd mod_fastcgi
 COPY_WITH_MODS /etc/httpd/conf/httpd.conf (ServerName)
 systemctl restart httpd
 yum -y install ceph-radosgw ceph radosgw-agent
+yum -y install mod_ssl openssl
+COPY_WITH_MODS /etc/httpd/conf.d/rgw.conf
+
+mkdir /etc/certs
+cp chain/CA.crt > /etc/certs/CA.crt
+cp crt.pem > /etc/certs/apache_crt.pem
+cp key.pem > /etc/certs/apache_key.pem
+chmod 600 /etc/certs/*
+
+systemctl restart httpd
+systemctl start ceph-radosgw
+
+systemctl enable httpd
+systemctl enable ceph-radosgw
 
 ```
 
