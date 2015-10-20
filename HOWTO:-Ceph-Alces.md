@@ -98,7 +98,7 @@ systemctl restart httpd
 systemctl start ceph-radosgw
 
 systemctl enable httpd
-systemctl enable ceph-radosgw
+chkconfig ceph-radosgw on
 
 ```
 
