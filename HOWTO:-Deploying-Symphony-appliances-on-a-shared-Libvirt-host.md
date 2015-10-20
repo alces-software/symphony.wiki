@@ -76,20 +76,7 @@ Once the appliances have launched - configure and customise the appliances ready
 ##Deploying virtual HPC headnodes, login nodes and compute nodes
 Using the Cobbler deployment system on symphony-director, we can deploy HPC headnodes, login nodes and compute nodes. 
 
-To begin - start by setting up the required nodes within the Cobbler system. The following templates are useful for deploying virtual machines with Libvirt/Cobbler. 
 
-###Cobbler templates
-[Deploying a compute environment with Symphony appliances](https://github.com/alces-software/symphony/wiki/HOWTO:-Deploying-a-compute-environment-with-Symphony-appliances)
-
-The above guide assists with creating additional systems within Cobbler, however some useful tips for deploying virtual machines are below: 
-
-Node type | `hw=` field | `PRV_INT=` field | `BUILD_INT=` field | `MGT_INT=` field
---- | :---: | :---: | :---: | :---:
-Headnode | `vm` | `eth0` | `eth1` | `eth2`
-Login node | `vm` | `eth0` | `eth1` | `<none>`
-Compute node | `vm` | `eth0` | `eth1` | `<none>`
-
-With the modified configuration file, create a new Cobbler system e.g. `./new_server.sh config/login login1 0 20` to create login1 an IP address ending 0.20
 
 ###Libvirt templates
 The following templates can be used on the Libvirt host to; create a QCOW2 image in your working directory, create a Libvirt XML config and define as a host.
@@ -148,10 +135,25 @@ For each virtual machine, a QCOW2 image will need to be allocated, allocate an i
 
 Each virtual machine will then need "defining" in the Libvirt pool, with `virsh define /opt/vm/symphony-cluster/login1.cluster.xml`
 
-####Pre-build configuration
-Before building the newly created virtual machine images, we will need to perform a few actions on both the symphony-director, symphony-directory and Libvirt host machines.
+###Cobbler configuration
 
 * From symphony-director
+We will now need to set up the new nodes within the Cobbler system. The following templates are useful for deploying virtual machines with Libvirt/Cobbler. 
+
+[Deploying a compute environment with Symphony appliances](https://github.com/alces-software/symphony/wiki/HOWTO:-Deploying-a-compute-environment-with-Symphony-appliances)
+
+
+The above guide assists with creating additional systems within Cobbler, however some useful tips for deploying virtual machines are below: 
+
+Node type | `hw=` field | `PRV_INT=` field | `BUILD_INT=` field | `MGT_INT=` field
+--- | :---: | :---: | :---: | :---:
+Headnode | `vm` | `eth0` | `eth1` | `eth2`
+Login node | `vm` | `eth0` | `eth1` | `<none>`
+Compute node | `vm` | `eth0` | `eth1` | `<none>`
+
+With the modified configuration file, create a new Cobbler system e.g. `./new_server.sh config/login login1 0 20` to create login1 an IP address ending 0.20
+
+**Note - when creating virtual machines, it is best to use the disk layout `default-tiny`**
 
 Firstly, ensure the newly created Cobbler templates have created successfully e.g. 
 
@@ -173,7 +175,7 @@ For each host, add an entry using the hosts private IP address e.g.
 
 Prepare the director to search for the MAC addresses of the newly created virtual machines. Replace `eth0` with the build interface of your machine. 
 
-`$ metal hunter --cobblerinterface eth0`
+`$ metal hunter --cobblerinterface eth1`
 
 Leave the session open and open a new session on the Libvirt host. 
 
