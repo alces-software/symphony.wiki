@@ -3,6 +3,12 @@ The Symphony Directory machine is responsible for both user management and priva
 
 Symphony Directory should be used to both add users to the shared environment, as well as add new private network host entries. 
 
+##Connected networks
+The symphony-directory machine must reside on the following networks: 
+
+* Build (eth0)
+* Prv (eth1)
+
 ##Useful tips
 A few useful tips for interacting with the symphony-directory machine: 
 
