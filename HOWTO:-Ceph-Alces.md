@@ -94,14 +94,19 @@ First - setup the OSD volumes:
 ### Warning - these instructions will wipe your data disks 
 ```
 # Assume your OSD volumes are called /dev/sdb and /dev/sdc
+# Prepare larger disks to use with parted
+parted /dev/sdb mklabel gpt
+parted /dev/sdc mklabel gpt
+parted -a optimal /dev/sdb mkpart primary 0% 100%
+parted -a optimal /dev/sdc mkpart primary 0% 100%
 # Create your physical volumes
-pvcreate -f /dev/sdb
-pvcreate -f /dev/sdc
+pvcreate -f /dev/sdb1
+pvcreate -f /dev/sdc1
 # Create your volume group
-vgcreate -c n storageVG /dev/sdb /dev/sdc
+vgcreate -c n storageVG /dev/sdb1 /dev/sdc1
 # Create the logical volumes
-lvcreate -l 100%PVS -n osd1 storageVG /dev/sdb
-lvcreate -l 100%PVS -n osd2 storageVG /dev/sdc
+lvcreate -l 100%PVS -n osd1 storageVG /dev/sdb1
+lvcreate -l 100%PVS -n osd2 storageVG /dev/sdc1
 # Format the filesystem (need -f parameter if they've previously been formatted)
 mkfs.xfs /dev/mapper/storageVG-osd1
 mkfs.xfs /dev/mapper/storageVG-osd2
