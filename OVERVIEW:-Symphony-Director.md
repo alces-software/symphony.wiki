@@ -7,6 +7,15 @@ A few of the key services symphony-director provides:
 * Deployment and configuration (Cobbler, Puppet)
 * Management VPN (OpenVPN)
 
+##Connected networks
+
+The symphony-directory machine must reside on the following networks:
+
+* Build (eth0)
+* Ext (eth1)
+* Prv (eth2)
+* Mgt (eth3)
+
 ##Useful tips
 A few useful locations and tips for using the symphony-director machine for various tasks: 
 
@@ -29,4 +38,3 @@ manage.client.conf ca.crt
 ```
 
 * Modify the `remote` field to the external IP of the symphony-director machine to connect in a dev environment
-
