@@ -89,6 +89,30 @@ yum -y install ceph-radosgw ceph radosgw-agent
 ```
 
 ##BLOCK[1-x]:
+
+First - setup the OSD volumes:
+### Warning - these instructions will wipe your data disks 
+```
+# Assume your OSD volumes are called /dev/sdb and /dev/sdc
+# Create your physical volumes
+pvcreate -f /dev/sdb
+pvcreate -f /dev/sdc
+# Create your volume group
+vgcreate -c n storageVG /dev/sdb /dev/sdc
+# Create the logical volumes
+lvcreate -l 100%PVS -n osd1 storageVG /dev/sdb
+lvcreate -l 100%PVS -n osd2 storageVG /dev/sdc
+# Format the filesystem (need -f parameter if they've previously been formatted)
+mkfs.xfs /dev/mapper/storageVG-osd1
+mkfs.xfs /dev/mapper/storageVG-osd2
+# Make mount-mounts and mount
+mkdir /mnt/osd1 /mnt/osd2
+echo "/dev/mapper/storageVG-osd1 /mnt/osd1      xfs     noatime,allocsize=1g,nobarrier,logbufs=8,inode64,wsync 0 0" >> /etc/fstab
+echo "/dev/mapper/storageVG-osd2 /mnt/osd2      xfs     noatime,allocsize=1g,nobarrier,logbufs=8,inode64,wsync 0 0" >> /etc/fstab
+mount /mnt/osd1
+mount /mnt/osd2
+```
+Now - prepare the server:
 ```
 firewall-cmd --zone=prv --add-port=6800-7100/tcp --permanent
 firewall-cmd --reload
