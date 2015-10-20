@@ -100,6 +100,11 @@ systemctl start ceph-radosgw
 systemctl enable httpd
 chkconfig ceph-radosgw on
 
+firewall-cmd --add-service http --zone external --permanent
+firewall-cmd --add-service https --zone external --permanent
+firewall-cmd --reload
+
+radosgw-admin user create --uid="admin" --display-name="Admin Test User"
 ```
 
 ##BLOCK[1-x]:
