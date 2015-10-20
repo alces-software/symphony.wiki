@@ -63,6 +63,7 @@ ceph-authtool /etc/ceph/ceph.mon.keyring --import-keyring /etc/ceph/ceph.client.
 #CREATE MONITOR MAP
 FSID=`cat /etc/ceph/ceph.conf | grep fsid | awk ' { print $3 } '`
 monmaptool --create --add `hostname -s` `hostname -i` --fsid $FSID /etc/ceph/monmap
+#For all the other monitors
 monmaptool --add <hostname> <ip> --fsid $FSID /etc/ceph/monmap
 
 #CREATE MONITOR FS
