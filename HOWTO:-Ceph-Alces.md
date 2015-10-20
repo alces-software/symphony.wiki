@@ -105,6 +105,27 @@ firewall-cmd --add-service https --zone external --permanent
 firewall-cmd --reload
 
 radosgw-admin user create --uid="admin" --display-name="Admin Test User"
+
+
+#On the primary monitor...
+ceph-authtool --create-keyring /etc/ceph/ceph.client.radosgw.keyring
+chmod +r /etc/ceph/ceph.client.radosgw.keyring
+ceph-authtool /etc/ceph/ceph.client.radosgw.keyring -n client.radosgw.gateway --gen-key
+ceph-authtool -n client.radosgw.gateway --cap osd 'allow rwx' --cap mon 'allow rwx' /etc/ceph/ceph.client.radosgw.keyring
+ceph -k /etc/ceph/ceph.client.admin.keyring auth add client.radosgw.gateway -i /etc/ceph/ceph.client.radosgw.keyring
+
+copy /etc/ceph/ceph.client.radosgw.keyring to the gateway machine
+
+mkdir -p /var/lib/ceph/radosgw/ceph-radosgw.`hostname -s`
+sudo chown apache:apache /var/run/ceph
+sudo chown apache:apache /var/log/radosgw/client.radosgw.gateway.log
+
+cat << EOF > /vaw/www/html/s3gw.fcgi
+#!/bin/sh
+exec /usr/bin/radosgw -c /etc/ceph/ceph.conf -n client.radosgw.gateway
+EOF
+chmod 755 /var/www/html/s3gw.fcgi
+
 ```
 
 ##BLOCK[1-x]:
