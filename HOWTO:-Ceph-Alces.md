@@ -99,6 +99,8 @@ parted /dev/sdb mklabel gpt
 parted /dev/sdc mklabel gpt
 parted -a optimal /dev/sdb mkpart primary 0% 100%
 parted -a optimal /dev/sdc mkpart primary 0% 100%
+parted -a optimal /dev/sdb  set 1 lvm on
+parted -a optimal /dev/sdc  set 1 lvm on
 # Create your physical volumes
 pvcreate -f /dev/sdb1
 pvcreate -f /dev/sdc1
