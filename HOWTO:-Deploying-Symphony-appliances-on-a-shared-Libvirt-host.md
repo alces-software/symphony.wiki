@@ -199,6 +199,13 @@ Prepare the director to search for the MAC addresses of the newly created virtua
 
 Leave the session open and open a new session on the Libvirt host. 
 
+```
+[root@symphony-director(calculon) cobbler_helpers]# metal hunter --cobblerinterface em1
+WAITING FOR NEW NODES TO APPEAR ON THE NETWORK, PLEASE NETWORK BOOT THEM NOW... (CTRL+C TO TERMINATE)
+Detected a machine on the network (52:54:00:CD:23:13). Please enter the hostname [node00]: vnode3
+Updating stored information for host:vnode3 (52:54:00:CD:23:13)..OK
+```
+
 * From the Libvirt host
 
 Start each of the new Libvirt hosts with approximately 10-15 second gap and prepare to enter the host name on the symphony-director session. As each VM attempts to PXE boot, the symphony-director machine should pick up the address - enter the hostname and press enter to store the MAC address in the Cobbler database. 
