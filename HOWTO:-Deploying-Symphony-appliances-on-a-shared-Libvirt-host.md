@@ -83,6 +83,8 @@ The following templates can be used on the Libvirt host to; create a QCOW2 image
 
 For each template - replace the `symphonydir`, `symphonyprv` and `symphonybuild` variables with the working directory and libvirt network interface names of your cluster. 
 
+For each virtual machine, a QCOW2 image will need to be allocated, allocate an image using `qemu-img create -f qcow2 /opt/vm/symphony-cluster/login1.cluster.qcow2 40G`
+
 Libvirt XML templates for each of the new virtual machines will need to be created. Below is a sample Libvirt XML config for a login node with 2 interfaces:
 
 ```
@@ -131,7 +133,25 @@ Libvirt XML templates for each of the new virtual machines will need to be creat
 </domain>
 ```
 
-For each virtual machine, a QCOW2 image will need to be allocated, allocate an image using `qemu-img create -f qcow2 /opt/vm/symphony-cluster/login1.cluster.qcow2 40G`
+For each XML config file, several important chunks will need to be edited. 
+
+* Set a name: 
+
+```rss
+<name>vnode1</name>
+```
+
+* Define the disk file: 
+
+```rss
+<source file='/opt/vm/vnode1.qcow2'/>
+```
+
+* For each interface, set the bridge network (e.g. `mooseprv`). Ensure that the `build` network has `<boot order='1'/>` set within the `<interface></interface>` tags. 
+
+```rss
+<source bridge='prv'/>
+```
 
 Each virtual machine will then need "defining" in the Libvirt pool, with `virsh define /opt/vm/symphony-cluster/login1.cluster.xml`
 
@@ -173,7 +193,7 @@ For each host, add an entry using the hosts private IP address e.g.
 
 * From symphony-director
 
-Prepare the director to search for the MAC addresses of the newly created virtual machines. Replace `eth0` with the build interface of your machine. 
+Prepare the director to search for the MAC addresses of the newly created virtual machines. Replace `eth0` with the build interface of your machine (usually `eth1`). 
 
 `$ metal hunter --cobblerinterface eth1`
 
