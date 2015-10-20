@@ -147,6 +147,23 @@ done
 chkconfig ceph on
 ```
 
+##Starting Ceph filesystem for the first time
+```
+# Increase the number of placement groups to suit the number of OSDs you have
+# Less than 5 OSDs set pg_num to 128
+# Between 5 and 10 OSDs set pg_num to 512
+# Between 10 and 50 OSDs set pg_num to 4096
+# N.B. Default max is 32 PGs per OSD, so if you have 32 OSDs, your PGs should be 32x32=1024
+# Example below sets number of placement groups (PGs) and placement groups for placement (PGPs) to 1024
+ceph osd pool set rbd pg_num 1024
+ceph osd pool set rbd pgp_num 1024
+
+# Give Ceph time to create and pair the placement groups before using the filesystem
+# Once ceph -s is healthy, run a quick benchmark - e.g. here on the default rbd pool
+rados --pool rbd bench 60 write
+
+```
+
 ##Recovering from lost OSDs
 
 If an OSD fails because of a disk failure, then Ceph should automatically re-replicate data if it can to work around the missing devices. If you don't have enough capacity to generate new replicas (i.e. you already had a over-capacity warning flagged before a single OSD failed), then the filesystem may pause and wait for the OSDs to come back. 
