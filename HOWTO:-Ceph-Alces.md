@@ -2,6 +2,18 @@
 
 IDM - no support for wildcard domains so no bucket.monitor1.x.x
 
+#Openstack controller
+```
+openstack service create --name swift object-store
+openstack endpoint create --publicurl https://radosgw.kelvin.compute.estate/swift/v1 --internalurl https://radosgw.kelvin.compute.estate/swift/v1 --adminurl https://radosgw.kelvin.compute.estate/swift/v1 swift
+
+mkdir -p /var/ceph/nss
+openssl x509 -in /etc/keystone/ssl/certs/ca.pem -pubkey | \
+        certutil -d /var/ceph/nss -A -n ca -t "TCu,Cu,Tuw"
+openssl x509 -in /etc/keystone/ssl/certs/signing_cert.pem -pubkey | \
+        certutil -A -d /var/ceph/nss -n signing_cert -t "P,P,P"
+```
+
 # ssh key login
 * Create a cephmaster root key on a monitor and copy to all members of the ceph cluster:
 ```
