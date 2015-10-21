@@ -27,9 +27,9 @@ Once each of the required networks have had their configuration files created, w
 
 Define each network, e.g. 
 
-`$ virsh net-define mooseprv.xml`
+`# virsh net-define mooseprv.xml`
 
-`$ virsh net-start mooseprv`
+`# virsh net-start mooseprv`
 
 Define and start each of the created network configurations, then ensure successful creation and startup with `virsh net-list --all`: 
 
@@ -62,9 +62,9 @@ Also ensure that VM names in the `<name></name>` field will not clash with any e
 
 Once the configuration files are complete - define and start each virtual machine with: 
 
-`$ virsh define /opt/vm/symphony-cluster/symphony-director.xml`
+`# virsh define /opt/vm/symphony-cluster/symphony-director.xml`
 
-`$ virsh start symphony-director`
+`# virsh start symphony-director`
 
 To obtain the external IP from the symphony-director machine for external access, log in using `virsh console symphony-director`. 
 
@@ -177,7 +177,7 @@ With the modified configuration file, create a new Cobbler system e.g. `./new_se
 
 Firstly, ensure the newly created Cobbler templates have created successfully e.g. 
 
-`$ cobbler system report --name headnode1`
+`# cobbler system report --name headnode1`
 
 Once templates have been verified - run `cobbler sync`.
 
@@ -187,15 +187,15 @@ For each of the new hosts created, we will need to add an entry into FreeIPA to 
 
 For each host, add an entry using the hosts private IP address e.g.
 
-`$ kinit admin (enter Secure Admin password)`
+`# kinit admin (enter Secure Admin password)`
 
-`$ ipa host-add headnode1.prv.demo1.compute.estate --ip-address 10.110.0.20`
+`# ipa host-add headnode1.prv.demo1.compute.estate --ip-address 10.110.0.20`
 
 * From symphony-director
 
 Prepare the director to search for the MAC addresses of the newly created virtual machines. Replace `eth0` with the build interface of your machine (usually `eth1`). 
 
-`$ metal hunter --cobblerinterface eth1`
+`# metal hunter --cobblerinterface eth1`
 
 Leave the session open and open a new session on the Libvirt host. 
 
