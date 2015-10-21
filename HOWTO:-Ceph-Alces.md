@@ -116,9 +116,6 @@ ceph -k /etc/ceph/ceph.client.admin.keyring auth add client.radosgw.gateway -i /
 
 copy /etc/ceph/ceph.client.radosgw.keyring to the gateway machine
 
-mkdir -p /var/lib/ceph/radosgw/ceph-radosgw.`hostname -s`
-mkdir -p /var/lib/ceph/radosgw/ceph-radosgw.gateway
-
 sudo chown apache:apache /var/run/ceph
 sudo chown apache:apache /var/log/radosgw/client.radosgw.gateway.log
 
