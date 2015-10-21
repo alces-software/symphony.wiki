@@ -5,7 +5,7 @@ The symphony-repo appliance uses the Pulp software package. Administrators are a
 
 The symphony-repo appliance must reside on the following networks:
 
-Build (eth0)
+* Build (eth0)
 
 ##Useful tips
 * The symphony-repo appliance includes a script to assist with importing and synchronising repositories - to import the `intellustre` repository - run: 
