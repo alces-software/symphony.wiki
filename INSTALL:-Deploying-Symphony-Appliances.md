@@ -222,6 +222,12 @@ On symphony-director:
 
 `$ puppet cert sign symphony-app`
 
+***NOTE***: If puppet fails to run on the client, run `puppet cert clean symphony-app` on from director, then from your chosen client re-run: 
+
+`$ rm -rf /var/lib/puppet/ssl`
+
+`$ puppet agent -t --environment=symphony --waitforcert 5`
+
 Set the root password with `passwd`.
 
 Repeat for each installed appliance. 
