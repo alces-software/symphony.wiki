@@ -9,7 +9,7 @@ A few of the key services symphony-director provides:
 
 ##Connected networks
 
-The symphony-directory machine must reside on the following networks:
+The symphony-director machine must reside on the following networks:
 
 * Build (eth0)
 * Ext (eth1)
