@@ -117,6 +117,8 @@ ceph -k /etc/ceph/ceph.client.admin.keyring auth add client.radosgw.gateway -i /
 copy /etc/ceph/ceph.client.radosgw.keyring to the gateway machine
 
 mkdir -p /var/lib/ceph/radosgw/ceph-radosgw.`hostname -s`
+mkdir -p /var/lib/ceph/radosgw/ceph-radosgw.gateway
+
 sudo chown apache:apache /var/run/ceph
 sudo chown apache:apache /var/log/radosgw/client.radosgw.gateway.log
 
@@ -125,6 +127,8 @@ cat << EOF > /vaw/www/html/s3gw.fcgi
 exec /usr/bin/radosgw -c /etc/ceph/ceph.conf -n client.radosgw.gateway
 EOF
 chmod 755 /var/www/html/s3gw.fcgi
+
+copy in /etc/httpd/conf.d/fastcgi.conf
 
 ```
 
