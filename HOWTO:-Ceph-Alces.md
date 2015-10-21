@@ -193,11 +193,14 @@ chkconfig ceph on
 
 ##Starting Ceph filesystem for the first time
 ```
-# Increase the number of placement groups to suit the number of OSDs you have
+# Increase the number of placement groups to suit the number of OSDs and pools you have
 # Less than 5 OSDs set pg_num to 128
 # Between 5 and 10 OSDs set pg_num to 512
 # Between 10 and 50 OSDs set pg_num to 4096
-# N.B. Default max is 32 PGs per OSD, so if you have 32 OSDs, your PGs should be 32x32=1024
+# N.B. Default max is 300 PGs per OSD to cover ALL POOLS, so if you have 32 OSDs, your PGs should be
+# one pool = 1024
+# ten pools = 640
+# N.B. Set pgp_num to be equal to pg_num for current Ceph releases
 # Example below sets number of placement groups (PGs) and placement groups for placement (PGPs) to 1024
 ceph osd pool set rbd pg_num 1024
 ceph osd pool set rbd pgp_num 1024
