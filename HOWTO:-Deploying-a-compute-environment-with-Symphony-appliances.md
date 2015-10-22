@@ -110,3 +110,49 @@ $ cobbler system edit --name node1 --profile CentOS7
 ```bash
 $ cobbler system edit --name node1 --netboot=1
 ```
+
+##Configuring a shared users environment
+Using the Alces Symphony puppet environment, we can configure additionally deployed nodes to mount a shared users directory across user facing nodes.
+
+To begin, a shared users directory will need to be created - this should be created on a physical/virtual cluster headnode or login node. 
+
+On the chosen node, create the directory: 
+
+`# mkdir /users`
+
+We will need to add the new directory to the nodes NFS exports file: 
+
+```bash
+cat << EOF >> /etc/exports
+/users/ 10.110.0.0/16(rw,no_root_squash,no_subtree_check,sync)
+EOF
+```
+
+Ensure the NFS server is started and enabled to start on boot: 
+
+`# systemctl enable nfs && systemctl start nfs #CentOS7`
+
+`# chkconfig on && service nfs start #CentOS6`
+
+From the symphony-director machine, we can create new profiles for each of the nodes in our compute environment, e.g. 
+
+* Login nodes
+* Compute nodes
+
+We will create a new Puppet configuration for `node1`, which will mount the `/users` directory on `node1`.
+
+```bash
+cat << EOF > /etc/puppet/environments/symphony/hieradata/node1.yaml
+symphonyrepo::yum::enable_symphonyrepos:
+ - epel
+ - symphony
+symphony::nfsimports:
+ 'master1.prv.calculon.compute.estate:/users':
+   target: '/users'
+   options: intr,rsize=32768,wsize=32768,_netdev
+ 'symphony-app.mgt.symphony.local:/opt/gridware':
+   target: '/opt/gridware'
+   options: intr,rsize=32768,wsize=32768,_netdev
+```
+
+From node1, run `puppet agent -t --environment symphony`. The `/users` directory from `headnode1` etc should now be mounted.
