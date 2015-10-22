@@ -153,6 +153,7 @@ symphony::nfsimports:
  'symphony-app.mgt.symphony.local:/opt/gridware':
    target: '/opt/gridware'
    options: intr,rsize=32768,wsize=32768,_netdev
+EOF
 ```
 
 From node1, run `puppet agent -t --environment symphony`. The `/users` directory from `headnode1` etc should now be mounted.
