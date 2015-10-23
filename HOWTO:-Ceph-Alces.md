@@ -210,15 +210,33 @@ chkconfig ceph on
 # one pool = 1024
 # ten pools = 640
 # N.B. Set pgp_num to be equal to pg_num for current Ceph releases
-# Example below sets number of placement groups (PGs) and placement groups for placement (PGPs) to 1024
-ceph osd pool set rbd pg_num 1024
-ceph osd pool set rbd pgp_num 1024
+# Example below sets number of placement groups (PGs) and placement groups for placement (PGPs) to 512
+ceph osd pool set rbd pg_num 512
+ceph osd pool set rbd pgp_num 512
 
 # Give Ceph time to create and pair the placement groups before using the filesystem
 # Once ceph -s is healthy, run a quick benchmark - e.g. here on the default rbd pool
 rados --pool rbd bench 60 write
 
 ```
+
+##Configuring a Crush map
+```
+# By default, Crush map assigns equal weight to each OSD
+# You may want to configure some OSDs to have different properties to other
+# e.g. A set of 10 primary OSDs which are always replicated to a set of 10 secondary OSDs
+# N.B. OSDs don't need to be the same type (e.g. SSD primary and SATA secondary)
+
+# The following commands retrieve the current Crush map, and decompile it for editing
+ceph osd getcrushmap -o current_crush.compiled
+crushtool -d current_crush.compiled -o current_crush.base
+
+# Make edits to the Crush map as appropriate
+# Run these commands to recompile and set the Crush map (compiler will check syntax - do not ignore warnings!)
+crushtool -c new_crush.base -o new_crush.compiled 
+ceph osd setcrushmap -i new_crush.compiled
+```
+
 
 ##Recovering from lost OSDs
 
