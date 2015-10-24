@@ -269,3 +269,52 @@ touch /var/lib/ceph/osd/ceph-32/sysvinit
 ```
 
 * Use ```ceph -s``` on any Ceph server to view recovery I/O. Use ```ceph osd tree``` to check that the new OSD is part of the filesystem again and marked as up. 
+
+
+# RBD Cinder
+
+```
+ceph osd pool create cinder 128  
+ceph auth get-or-create client.cinder mon 'allow r' osd 'allow class-read object_prefix rbd_children, allow rwx pool=cinder'
+# add cinder repos to symphony-storage
+yum install ceph-common
+ceph auth get-or-create client.cinder and copy to /etc/ceph/ceph.client.cinder.keyring on symphony-stg
+
+copy ceph.conf and keyring to symphony-stg
+
+edit /etc/cinder/cinder.conf
+openstack volume type create RBD
+openstack volume type set --property volume_backend_name=RBD RBD
+
+```
+
+# RBD NOVA
+
+```
+# add cinder repos to symphony-storage
+yum install ceph-common
+copy ceph.conf and keyring to nova host
+
+cat << EOF > /tmp/secret.xml
+<secret ephemeral='no' private='no'>
+  <usage type='ceph'>
+    <name>client.cinder secret</name>
+  </usage>
+</secret>
+EOF
+virsh secret-define --file /tmp/secret.xml
+
+# keep resulting UUID, set in cinder and nova configs
+
+virsh secret-set-value --secret <UUID> --base64 $(cat /etc/ceph/ceph.client.cinder.keyring | grep key | awk ' { print $3 }')
+virsh secret-dumpxml ed037f4a-baac-484a-a082-8a0209c8a32a > /tmp/secret.xml
+
+all other novas:
+virsh secret-define /tmp/secret.xml
+virsh secret-set-value --secret <UUID> --base64 $(cat /etc/ceph/ceph.client.cinder.keyring | grep key | awk ' { print $3 }')
+
+edit nova.conf, add uuid, add uuid to cinder.conf on stg
+
+```
+
+
