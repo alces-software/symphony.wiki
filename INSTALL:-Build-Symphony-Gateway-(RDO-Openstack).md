@@ -248,6 +248,8 @@ yum -y install openvswitch
 systemctl start openvswitch
 systemctl enable openvswitch
 ovs-vsctl add-br br-int
+ovs-vsctl add-port br-prv prv -- set Interface prv type=internal
+ovs-vsctl add-port br-pub pub -- set Interface pub type=internal
 ```
 
 * Clone Symphony home
