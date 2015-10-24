@@ -396,7 +396,7 @@ cat << EOF > /etc/openvpn/manage.client.conf
 client
 dev tun
 proto tcp
-remote $FQDN 1194
+remote $FQDN 1195
 resolv-retry infinite
 nobind
 persist-key
