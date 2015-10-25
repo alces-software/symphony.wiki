@@ -366,64 +366,6 @@ useradd vpn
 passwd vpn
 usermod vpn -s /sbin/nologin
 
-cat << EOF > /etc/openvpn/manage.conf
-port 1194
-proto tcp
-dev tun3
-ca /etc/openvpn/easyrsa/keys/ca.crt
-cert /etc/openvpn/easyrsa/keys/server.crt
-key /etc/openvpn/easyrsa/keys/server.key
-dh /etc/openvpn/easyrsa/keys/dh2048.pem
-server 10.80.0.0 255.255.255.0
-ifconfig-pool-persist ipp.txt
-push "route 10.78.0.0 255.255.0.0"
-push "route 10.110.0.0 255.255.0.0"
-push "route 10.111.0.0 255.255.0.0"
-duplicate-cn
-keepalive 10 120
-comp-lzo
-persist-key
-persist-tun
-status openvpn-status.log
-log         /var/log/openvpn.log
-log-append  /var/log/openvpn.log
-verb 3
-client-cert-not-required
-username-as-common-name
-plugin /usr/lib64/openvpn/plugins/openvpn-plugin-auth-pam.so openvpn-manage
-EOF
-
-FQDN='symphony-gateway.mgt.symphony.cluster'
-cat << EOF > /etc/openvpn/manage.client.conf
-client
-dev tun
-proto tcp
-remote $FQDN 1195
-resolv-retry infinite
-nobind
-persist-key
-persist-tun
-ca ca.crt
-auth-user-pass
-ns-cert-type server
-comp-lzo
-verb 3
-EOF
-
-cat << EOF > /etc/openvpn/manage.users
-alces
-EOF
-
-#Only allow specific users
-sed -e "/^account    required     pam_nologin.so$/iauth       required     pam_listfile.so onerr=fail item=group sense=allow file=/etc/openvpn/manage.users" /etc/pam.d/login  > /etc/pam.d/openvpn-manage
-
-systemctl enable openvpn@manage.service
-systemctl start openvpn@manage.service
-
-#Create vpn user
-useradd alces
-passwd alces
-
 ```
 
 
