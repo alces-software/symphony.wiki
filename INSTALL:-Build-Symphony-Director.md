@@ -738,6 +738,31 @@ puppet agent -t --environment=symphony
 curl -sL http://git.io/metalware-installer | sudo alces_OS=el7 /bin/bash
 ```
 
+```
+cat << EOF > /opt/metalware/etc/genders
+################################################################################
+##
+## Alces Metalware - Genders configuration
+## Copyright (c) 2015 Alces Software Ltd
+##
+################################################################################
+# APPLIANCE
+symphony-director       symphony
+symphony-directory      symphony
+symphony-monitor        symphony
+symphony-repo           symphony
+symphony-app            symphony
+symphony-controller     symphony
+symphony-gateway        symphony
+symphony-storage        symphony
+
+# MASTER
+master1 master,masters,cluster,all
+
+# SLAVES
+slave[01-10] nodes,slave,cluster,all
+EOF
+
 * Symphony detector endpoint
 
   ```
