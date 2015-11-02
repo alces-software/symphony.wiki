@@ -255,7 +255,7 @@ sed -i -e "s/^#\$InputTCPServerRun 514.*$/\$InputTCPServerRun 514/g" /etc/rsyslo
 
 #log rotate
 cat << EOF > /etc/logrotate.d/rsyslog-remote
-/var/log/slave/*/* {
+/var/log/slave/*/*.log {
     sharedscripts
     compress
     rotate 2
@@ -265,6 +265,8 @@ cat << EOF > /etc/logrotate.d/rsyslog-remote
     endscript
 }
 EOF
+#fix bug with virt-sysprep cleaning /var/log/spooler
+sed -i -e "s/sharedscripts/missingok\n    sharedscripts/g" /etc/logrotate.d/syslog
 ```
 
 * Restart
