@@ -485,6 +485,8 @@ chown -R apache:apache /usr/share/openstack-dashboard/static
 
 firewall-cmd --add-service http --zone dmz --permanent
 firewall-cmd --reload
+
+tar -C / -xzf controller/share/alces-horizon-theme.tgz
 ```
 
 #Neutron (after symphony-gateway is configured)
