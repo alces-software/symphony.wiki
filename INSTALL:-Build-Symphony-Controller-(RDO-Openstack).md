@@ -116,6 +116,11 @@ puppet agent -t --environment=symphony
 
 ## (STAGE 4) Configure
 
+# security
+```
+echo "AllowUsers root" >> /etc/ssh/sshd_config
+```
+
 # NGINX
 ```
 yum -y install nginx
