@@ -184,6 +184,21 @@ EOF
 
 ```
 
+* private interface
+```
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-prv
+BOOTPROTO=none
+DEVICE=prv
+DEVICETYPE=ovs
+TYPE=OVSPort
+ONBOOT=yes
+IPADDR=10.110.254.11
+NETMASK=255.255.0.0
+NETWORK=10.110.0.0
+NM_CONTROLLED=no
+EOF
+```
+
 * public interface
 ```
 cat << EOF > /etc/sysconfig/network-scripts/ifcfg-pub
