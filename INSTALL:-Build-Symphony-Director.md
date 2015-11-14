@@ -175,6 +175,7 @@ dh /etc/openvpn/easyrsa/keys/dh2048.pem
 server 10.80.0.0 255.255.255.0
 ifconfig-pool-persist ipp.txt
 push "route 10.78.0.0 255.255.0.0"
+push "route 10.110.0.0 255.255.0.0"
 push "route 10.111.0.0 255.255.0.0"
 duplicate-cn
 keepalive 10 120
