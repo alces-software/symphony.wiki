@@ -531,3 +531,15 @@ neutron router-interface-add build port=buildrouter
 ```
 shutdown -r now
 ```
+
+* Package for image
+```
+#Delete testing stuff from DB
+mysql -u root -p
+use nova;
+SELECT id, created_at, updated_at, hypervisor_hostname FROM compute_nodes;
+delete from compute_nodes;
+delete from services where topic='compute';
+use neutron_ml2;
+delete from ml2_vxlan_endpoints where ip_address='10.78.10.1';
+```
