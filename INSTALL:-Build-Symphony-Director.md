@@ -227,6 +227,7 @@ firewall-cmd --zone trusted --add-interface tun0 --permanent
 firewall-cmd --add-port 1194/tcp --zone external --permanent
 firewall-cmd --add-rich-rule 'rule family="ipv4" source address="10.80.0.0/24" masquerade' --zone mgt --permanent
 firewall-cmd --add-rich-rule 'rule family="ipv4" source address="10.80.0.0/24" masquerade' --zone prv --permanent
+firewall-cmd --add-rich-rule 'rule family="ipv4" source address="10.80.0.0/24" masquerade' --zone build --permanent
 firewall-cmd --reload
 
 ln -sn /etc/openvpn/easyrsa/keys/ca.crt /etc/openvpn/.
