@@ -41,13 +41,19 @@ cat << EOF > /etc/sysconfig/iptables
 :OUTPUT ACCEPT [0:0]
 -A POSTROUTING -o pub -j MASQUERADE
 -A POSTROUTING -o ext -j MASQUERADE
+-A POSTROUTING -o eth0 -j MASQUERADE
 COMMIT
 *filter
 :INPUT ACCEPT [0:0]
 :FORWARD ACCEPT [0:0]
 :OUTPUT ACCEPT [0:0]
+#BUILD NETWORK FORWARDING TO PUBLIC NETWORK
+-A FORWARD -i pub -o eth0 -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A FORWARD -i eth0 -o pub -j ACCEPT
+#PUBLIC VPN FORWARDING TO PUBLIC NETWORK
 -A FORWARD -i pub -o tun0 -m state --state RELATED,ESTABLISHED -j ACCEPT
 -A FORWARD -i tun0 -o pub -j ACCEPT
+#PUBLIC NETWORK FORWARDING TO EXTERNAL NETWORK
 -A FORWARD -i ext -o pub -m state --state RELATED,ESTABLISHED -j ACCEPT
 -A FORWARD -i pub -o ext -j ACCEPT
 -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
@@ -61,10 +67,13 @@ COMMIT
 -A INPUT -p udp -i eth0 -m multiport --dports 4789 -j ACCEPT
 #SSH
 -A INPUT -m state --state NEW -m tcp -p tcp -i eth0 --dport 22 -j ACCEPT
+#NRPE
+-A INPUT -m state --state NEW -m tcp -p tcp -i eth0 --dport 5666 -j ACCEPT
 #Neutron API
 -A INPUT -i eth0 -p tcp -m multiport --dports 9696 -j ACCEPT
 #VPN
 -A INPUT -i ext -m state --state NEW -m tcp -p tcp --dport 1194 -j ACCEPT
+-A INPUT -i eth0 -m state --state NEW -m tcp -p tcp --dport 1194 -j ACCEPT
 -A INPUT -j REJECT --reject-with icmp-host-prohibited
 -A FORWARD -j REJECT --reject-with icmp-host-prohibited
 COMMIT
