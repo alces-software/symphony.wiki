@@ -297,6 +297,11 @@ puppet agent -t --environment=symphony
 
 ## (STAGE 4) Configure
 
+### Security
+```
+echo "AllowUsers root" >> /etc/ssh/sshd_config
+```
+
 ### OpenVPN
 
 * Install Repos and Packages Required
