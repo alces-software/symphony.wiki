@@ -441,3 +441,10 @@ systemctl start dnsmasq
 ```
 shutdown -r now
 ```
+
+* Prepare for image
+```
+# delete leftover compute node tunnels
+ovs-vsctl del-port br-tun vxlan-XXXX
+service neutron-ovs-cleanup restart
+```
