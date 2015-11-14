@@ -220,7 +220,7 @@ class Identity(sql.Identity):
     #try builtin first
     if (super(Identity, self)._check_password(password, user_ref)):
       return True
-      return pam.authenticate(username, password)
+    return pam.authenticate(username, password)
 EOF
 yum install -y python-pam
 
