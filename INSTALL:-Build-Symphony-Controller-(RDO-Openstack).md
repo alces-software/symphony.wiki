@@ -492,7 +492,7 @@ firewall-cmd --add-service http --zone dmz --permanent
 firewall-cmd --reload
 
 cd /tmp
-wget https://s3.amazonaws.com/kiloconfigs/controller/share/alces-horizon-theme.tgz
+wget https://s3-eu-west-1.amazonaws.com/packages.alces-software.com/openstack/kilo/alces-horizon-theme.tgz
 tar -C / -xzf /tmp/alces-horizon-theme.tgz
 rm alces-horizon-theme.tgz
 ```
