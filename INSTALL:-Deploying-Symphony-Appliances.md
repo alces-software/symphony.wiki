@@ -163,11 +163,9 @@ Set the cluster name:
 symphonydirector::clientname: clustername
 ```
 
-Configure mail settings: 
-
-```yaml
-symphonydirector::mail::externalrelay: smtp.sitedomain.com
-symphonydirector::mail::mailfrom: mail@sitedomain.com
+Update symphony checkout:
+```
+cd /var/lib/symphony; git pull
 ```
 
 Run Puppet on the symphony-director appliance to apply customisations: 
@@ -183,9 +181,14 @@ Install Alces Cobbler snippets to the environment:
 #All other installed appliances
 For each of the installed appliances, remove the existing Puppet certificates and sign up for a new certificate from symphony-director. Open a session on both symphony-director and the appliance to sign up. 
 
+Update symphony checkout:
+```
+cd /var/lib/symphony; git pull
+```
+
 Remove the Alces symphony repo: 
 
-`# rm /etc/yum.repos.d/symphony.repo`
+`# rm -fv /etc/yum.repos.d/symphony.repo`
 
 On each of the appliances to generate new certificates for: 
 
@@ -254,7 +257,7 @@ Customise Metalware for site preferences in `/opt/metalware/etc/ipmi.conf` - set
 Set the default root password for all machines deployed with Cobbler: 
 
 ```bash
-$ PASS=`openssl passwd -1` ; sed -i /etc/cobbler/settings -e "s|^default_password_crypted.*|default_password_crypted: \"$PASS\"|g"
+$ PASS=`openssl passwd -1` ; sed -i /etc/cobbler/settings -e "s|^default_password_crypted.*|default_password_crypted: \"$PASS\"|g"; service cobblerd restart
 ```
 
 Import some basic Cobbler repositories and information
