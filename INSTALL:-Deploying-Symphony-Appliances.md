@@ -176,29 +176,6 @@ Run Puppet on the symphony-director appliance to apply customisations:
 
 Set the preferred root password with the `passwd` command.
 
-Create a genders file with all nodes in the cluster, e.g.: 
-
-```bash
-cat << EOF > /opt/metalware/etc/genders
-################################################################################
-##
-## Alces Metalware - Genders configuration
-## Copyright (c) 2015 Alces Software Ltd
-##
-################################################################################
-# Appliances
-symphony-director          symphony
-symphony-directory        symphony
-symphony-monitor          symphony
-symphony-repo               symphony
-symphony-app	               symphony
-symphony-controller       symphony
-symphony-gateway         symphony
-symphony-storage          symphony
-
-EOF
-```
-
 Install Alces Cobbler snippets to the environment: 
 
 `# /var/lib/symphony/cobbler/bin/install_all.sh`
