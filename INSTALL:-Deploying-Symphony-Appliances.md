@@ -155,17 +155,17 @@ Remove the existing keys and generate new OpenVPN keys:
 
 `# sh /var/lib/symphony/director/bin/reset_openvpn_keys.sh`
 
+Update symphony checkout:
+```
+cd /var/lib/symphony; git pull
+```
+
 Open and edit the `/etc/puppet/environments/symphony/hieradata/site.yaml` configuration file to begin customising the environment. 
 
 Set the cluster name: 
 
 ```yaml
 symphonydirector::clientname: clustername
-```
-
-Update symphony checkout:
-```
-cd /var/lib/symphony; git pull
 ```
 
 Run Puppet on the symphony-director appliance to apply customisations: 
