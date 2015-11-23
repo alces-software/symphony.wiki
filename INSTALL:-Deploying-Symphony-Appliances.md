@@ -236,9 +236,13 @@ Write the configuration changes:
 ##Symphony-director
 On the symphony-director machine, edit the `/var/lib/symphony/etc/symphony.cfg` configuration file with the required customisations.
 
-Copy the configuration file to the symphony-directory node for later use: 
+Copy the configuration file to other appliances for later use: 
 
-`# scp /var/lib/symphony/etc/symphony.cfg symphony-directory:/var/lib/symphony/etc/symphony.cfg`
+```bash
+for app in directory controller gateway; do
+scp /var/lib/symphony/etc/symphony.cfg symphony-$app:/var/lib/symphony/etc/symphony.cfg;
+done
+```
 
 Run the customisation script: 
 
