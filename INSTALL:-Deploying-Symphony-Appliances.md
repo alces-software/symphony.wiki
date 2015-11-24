@@ -292,3 +292,60 @@ Set the preferred Nagios password:
 `# htpasswd /etc/nagios/passwd nagiosadmin`
 
 `# htpasswd /etc/nagios/passwd admin`
+
+#Optional: OpenStack deployments
+
+##Symphony-directory
+
+Add OpenStack hosts and user entries to IPA
+
+`# /var/lib/symphony/directory/bin/openstack.sh`
+
+##Symphony-controller
+
+Run the IPA enrol script: 
+
+`# /var/lib/symphony/controller/bin/customize.sh`
+
+##Symphony-gateway
+
+Run the IPA enrol script:
+
+`# /var/lib/symphony/gateway/bin/customize.sh`
+
+##Symphony-controller
+
+Generate certificates and add DNS entries for `openstack.<mycluster>.compute.estate`, place in `/etc/certs/`
+
+Copy <clientname>.crt.pem to /etc/certs/nova_crt.pem
+
+Copy <clientname>.key.pem to /etc/certs/nova_key.pem
+
+Customize `/var/lib/symphony/openstack/kilo/bin/vars/`:
+
+`CLUSTER=`: insert the cluster name used (shortname only)
+
+`GLANCEUUID=`: generate a new Glance unique id with `uuid -v4`
+
+`KEYSTONEADMINTOKEN=`: generate a new Keystone admin token with `openssl rand -hex 10`
+
+Run `/var/lib/symphony/openstack/kilo/bin/controller-config.sh` once all above steps are complete
+
+Copy `/var/lib/symphony/openstack/kilo/bin/vars` to both `symphony-gateway` and `symphony-storage` appliances
+
+Restart machine when complete
+
+##Symphony-gateway
+
+Run `/var/lib/symphony/openstack/kilo/bin/gateway-config.sh`
+
+Restart machine when complete
+
+##Symphony-storage
+
+Run `var/lib/symphony/openstack/kilo/bin/storage-config.sh`
+
+Restart machine when complete
+
+
+
