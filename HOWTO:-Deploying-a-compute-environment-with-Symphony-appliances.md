@@ -194,14 +194,71 @@ scp symphony-controller:/var/lib/symphony/openstack/kilo/bin/vars /var/lib/symph
 
 Modify `/var/lib/symphony/openstack/kilo/bin/install-nova-kilo.sh` with the following changes: 
 
-* Modify the network interface name in the `$BUILDINT` variable to match the hosts build network interface, e.g. `BUILDINT=`test -z "$1" && echo "em1" || echo "$1"``
-* Modify the network interface name in the `$PRVINT` variable to match the hosts private network interface, e.g. PRVINT=`test -z "$2" && echo "em2" || echo "$2"`
+* Modify the network interface name in the `$BUILDINT` variable to match the hosts build network interface, e.g. `echo "em1" || echo "$1"`
+* Modify the network interface name in the `$PRVINT` variable to match the hosts private network interface, e.g. `echo "em2" || echo "$2"`
+* Run the `/var/lib/symphony/openstack/kilo/bin/install-nova-kilo.sh` script
+
+Once the script has completed - from the nodes console, bring up the correct interfaces: 
 
 ```
-sh /var/lib/symphony/openstack/kilo/bin/install-nova-kilo.sh
-sh /var/lib/symphony/openstack/kilo/bin/nova-config.sh
-shutdown -r now
+ifdown em1
+ifdown em2
+ifup em1
+ifup em2
 ```
+
+Check the bridged interfaces now appear in `ifconfig`, e.g.: 
+
+```
+[root@nova01(demo) ~]# ifconfig
+br-build: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 10.78.20.1  netmask 255.255.0.0  broadcast 10.78.255.255
+        inet6 fe80::b283:feff:fee9:6147  prefixlen 64  scopeid 0x20<link>
+        ether b0:83:fe:e9:61:47  txqueuelen 0  (Ethernet)
+        RX packets 167816  bytes 989500018 (943.6 MiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 131056  bytes 13499999 (12.8 MiB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+br-int: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet6 fe80::6879:c7ff:fe70:a045  prefixlen 64  scopeid 0x20<link>
+        ether 6a:79:c7:70:a0:45  txqueuelen 0  (Ethernet)
+        RX packets 120  bytes 11300 (11.0 KiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 8  bytes 648 (648.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+br-prv: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 10.110.20.1  netmask 255.255.0.0  broadcast 10.110.255.255
+        inet6 fe80::b283:feff:fee9:6148  prefixlen 64  scopeid 0x20<link>
+        ether b0:83:fe:e9:61:48  txqueuelen 0  (Ethernet)
+        RX packets 6  bytes 546 (546.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 12  bytes 816 (816.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+em1: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet6 fe80::b283:feff:fee9:6147  prefixlen 64  scopeid 0x20<link>
+        ether b0:83:fe:e9:61:47  txqueuelen 1000  (Ethernet)
+        RX packets 692450  bytes 1026901852 (979.3 MiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 131545  bytes 14065773 (13.4 MiB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+        device interrupt 18
+
+em2: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet6 fe80::b283:feff:fee9:6148  prefixlen 64  scopeid 0x20<link>
+        ether b0:83:fe:e9:61:48  txqueuelen 1000  (Ethernet)
+        RX packets 329  bytes 29442 (28.7 KiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 9  bytes 754 (754.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+        device interrupt 19
+```
+
+* Run the `/var/lib/symphony/openstack/kilo/bin/nova-config.sh` script
+
+* Restart the machine
 
 ###Symphony-controller
 Verify nodes have successfully registered and started the OpenStack nova compute service with `nova hypervisor-list`: 
