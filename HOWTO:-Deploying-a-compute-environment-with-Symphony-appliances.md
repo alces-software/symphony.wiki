@@ -15,7 +15,7 @@ Each additionally deployed node will require -
 2. 1 x dedicated lights-out-management connection with VLAN1 connectivity
 3. BIOS setup as per Alces recommendations - see [knowledgebase](https://github.com/alces-software/knowledgebase/wiki) for different vendor BIOS settings
 
-#Deploying a compute environment with Symphony Appliances (v1.1.0)
+#Deploying a compute environment with Symphony Appliances (v1.2.0)
 
 ##Symphony-director
 Once the above steps have been completed, we can begin adding additional nodes to our environment. The symphony-director appliance includes the Cobbler provisioning tool with pre-installed scripts ready to deploy Alces Symphony compute environments. 
@@ -157,3 +157,60 @@ EOF
 ```
 
 From node1, run `puppet agent -t --environment symphony`. The `/users` directory from `headnode1` etc should now be mounted.
+
+#Deploying OpenStack nova hosts (v1.2.0)
+With the Alces Symphony OpenStack appliances installed and configured, Nova compute hosts can easily deployed using the available tools. 
+
+To begin deploying OpenStack Nova hosts in the Alces Symphony environment, create an initial Puppet configuration for the Nova hosts from the `symphony-director` appliance, e.g. 
+
+```
+cat << EOF > /etc/puppet/environments/symphony/hieradata/node01.yaml
+symphonyrepo::yum::enable_symphonyrepos:
+ - epel
+ - symphony
+ - rdo-kilo
+symphony::nfsimports:
+```
+
+Next, modify the `/var/lib/symphony/cobbler/bin/cobbler_helpers/config/osnode` file, making the following changes: 
+
+* Modify `BUILD_INT` to the interface connected to the build network
+* Modify `PRVINT` to the interface connected to the private network, or if using a single connection - tag from `BUILD_INT` interface e.g. `em1.2`
+
+We can then add the Nova host(s) Cobbler profiles (using the `/var/lib/symphony/cobbler/bin/cobbler_helpers/new_server.sh` script) and begin collecting MAC addresses for each of the deployed Nova hosts.
+
+Once the Nova hosts have successfully built, SSH to the Nova host to continue deployment. 
+
+##Nova host
+For each Nova host deployed - perform the following actions: 
+
+```
+rm -rf /var/lib/symphony/
+yum -y install git
+cd /var/lib
+git clone -b 1.2.0 https://github.com/alces-software/symphony.git
+scp symphony-controller:/var/lib/symphony/openstack/kilo/bin/vars /var/lib/symphony/openstack/kilo/bin/vars
+```
+
+Modify `/var/lib/symphony/openstack/kilo/bin/install-nova-kilo.sh` with the following changes: 
+
+* Modify the network interface name in the `$BUILDINT` variable to match the hosts build network interface, e.g. `BUILDINT=`test -z "$1" && echo "em1" || echo "$1"``
+* Modify the network interface name in the `$PRVINT` variable to match the hosts private network interface, e.g. PRVINT=`test -z "$2" && echo "em2" || echo "$2"`
+
+```
+sh /var/lib/symphony/openstack/kilo/bin/install-nova-kilo.sh
+sh /var/lib/symphony/openstack/kilo/bin/nova-config.sh
+shutdown -r now
+```
+
+###Symphony-controller
+Verify nodes have successfully registered and started the OpenStack nova compute service with `nova hypervisor-list`: 
+
+```
+[stackadmin] [root@symphony-controller(demo) ~]# nova hypervisor-list
++----+--------------------------------+-------+---------+
+| ID | Hypervisor hostname            | State | Status  |
++----+--------------------------------+-------+---------+
+| 2  | nova01.prv.demo.compute.estate | up    | enabled |
++----+--------------------------------+-------+---------+
+```
