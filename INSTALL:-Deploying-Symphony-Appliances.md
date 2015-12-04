@@ -141,6 +141,10 @@ The following configurations must be performed in the order specified.
 ##Symphony-director
 Remove the existing certificates and generate a new set for Puppet
 
+Update Symphony repository
+
+`# pdsh -g symphony 'cd /var/lib/symphony; git pull'
+
 `# service httpd stop; rm -rf /var/lib/puppet/ssl/*; service puppetmaster start; sleep 20; service puppetmaster stop; service httpd start`
 
 Remove the existing keys and generate new SSH keys: 
@@ -346,6 +350,5 @@ Restart machine when complete
 Run `var/lib/symphony/openstack/kilo/bin/storage-config.sh`
 
 Restart machine when complete
-
 
 
