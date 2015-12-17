@@ -1,15 +1,23 @@
-[[images/Alces-Symphony-nobg.png]]
 A set of discrete virtual machine appliances to run and monitor research compute environments.
 
-1. **[Overview](https://github.com/alces-software/symphony/wiki#overview)**
-2. **[Appliance installation](https://github.com/alces-software/symphony/wiki#appliance-installation)**
-3. **[Administrator guides](https://github.com/alces-software/symphony/wiki#administrator-guides)**
-4. **[User tutorials](https://github.com/alces-software/symphony/wiki#user-tutorials)**
+1. [What is Symphony?](https://github.com/alces-software/symphony/wiki#what-is-symphony)
+2. [Who is Symphony for?](https://github.com/alces-software/symphony/wiki#who-is-symphony-for)
+3. [Why should I use Symphony?](https://github.com/alces-software/symphony/wiki#why-should-i-use-symphony)
+4. [Symphony architecture](https://github.com/alces-software/symphony/wiki#symphony-architecture)
 
-##Overview
+##What is Symphony?
+The Alces Software Symphony deployment framework is a set of tools and conventions wrapped into a set of discrete virtual machine designed to deploy, manage and monitor both HPC and Cloud research compute environments. 
+
+##Who is Symphony for?
+Symphony is designed to deploy, manage and monitor research compute environments - it is designed for administrators to deploy persistent research compute environments either in the Cloud or on baremetal. 
+
+##Why should I use Symphony?
+The Symphony deployment framework is based upon years of experience and expertise deploying, managing and monitoring both HPC and Cloud clusters - the tools and applications provided include well-known working, secure configurations. 
+
+The Symphony set of virtual machine appliances reduce the time to research by simplifying cluster deployment and setup. 
+
+##Symphony architecture
 [[images/Alces-Symphony.png]]
-
-[Symphony architecture](https://github.com/alces-software/symphony/wiki/OVERVIEW%3A-Symphony-Architecture)
 
 ###Symphony-director (software deployment)
 Based on open-source tools Cobbler and Puppet, the deployment appliance is configured to provision each compute node in the environment. Cobbler allows comprehensive kickstart and DHCP server management, and is capable of deploying a wide range of Linux distributions. 
@@ -48,4 +56,3 @@ Home to the cluster application repository using both Alces Clusterware and Grid
 Read more about each of the key components in the *symphony-app* appliance:
 
 * [Alces Clusterware](https://github.com/alces-software/clusterware)
-
