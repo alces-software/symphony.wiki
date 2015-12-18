@@ -68,4 +68,4 @@ Read more about each of the key components in the *symphony-app* appliance:
 ##User/administrator guides
 * [Creating a CentOS 6 OpenStack ready image](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Ready-Image-CentOS6)
 * [Creating a CentOS 7 OpenStack ready image](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Ready-Image-CentOS7)
-* [Deploy an example Lustre cluster using OpenStack(https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Use-Cases-Create-A-Demonstration-Lustre-Cluster)
+* [Deploy an example Lustre cluster using OpenStack](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Use-Cases-Create-A-Demonstration-Lustre-Cluster)
