@@ -56,3 +56,16 @@ Home to the cluster application repository using both Alces Clusterware and Grid
 Read more about each of the key components in the *symphony-app* appliance:
 
 * [Alces Clusterware](https://github.com/alces-software/clusterware)
+
+##System administrator guides
+1. **Initial hardware/software setup**
+  * [Setup cluster master](https://github.com/alces-software/symphony/wiki/HOWTO:-Symphony-master-host-(VM-master))
+2. **Software deployment and configuration**
+  * [Deploy Symphony appliances](https://github.com/alces-software/symphony/wiki/INSTALL:-Deploying-Symphony-Appliances)
+  * [Deploy Alces Ceph](https://github.com/alces-software/symphony/wiki/HOWTO:-Ceph-Alces)
+  * [Configure Nagios monitoring](https://github.com/alces-software/symphony/wiki/HOWTO:-Setup-NAGIOS-for-an-HPC-cluster)
+
+##User/administrator guides
+* [Creating a CentOS 6 OpenStack ready image](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Ready-Image-CentOS6)
+* [Creating a CentOS 7 OpenStack ready image](https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Ready-Image-CentOS7)
+* [Deploy an example Lustre cluster using OpenStack(https://github.com/alces-software/symphony/wiki/TUTORIAL:-OpenStack-Use-Cases-Create-A-Demonstration-Lustre-Cluster)
