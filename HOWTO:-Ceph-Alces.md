@@ -277,10 +277,7 @@ touch /var/lib/ceph/osd/ceph-32/sysvinit
 ```
 ceph osd pool create cinder 128  
 ```
-or with erasure coding:
-```
-ceph osd pool create cinder 12 12 erasure
-```
+N.B. RBD cannot store data on an erasure coded pool by default; use a replicated cache tier in front of the EC pool if you want block devices to use EC. 
 
 ```
 ceph auth get-or-create client.cinder mon 'allow r' osd 'allow class-read object_prefix rbd_children, allow rwx pool=cinder'
