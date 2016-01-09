@@ -316,7 +316,7 @@ virsh secret-define --file /tmp/secret.xml
 # keep resulting UUID, set in cinder and nova configs
 
 virsh secret-set-value --secret <UUID> --base64 $(cat /etc/ceph/ceph.client.cinder.keyring | grep key | awk ' { print $3 }')
-virsh secret-dumpxml ed037f4a-baac-484a-a082-8a0209c8a32a > /tmp/secret.xml
+virsh secret-dumpxml <UUID> > /tmp/secret.xml
 
 all other novas:
 virsh secret-define /tmp/secret.xml
