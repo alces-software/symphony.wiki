@@ -288,7 +288,8 @@ ceph auth get-or-create client.cinder mon 'allow r' osd 'allow class-read object
 yum install ceph-common
 ceph auth get-or-create client.cinder and copy to /etc/ceph/ceph.client.cinder.keyring on symphony-stg
 
-copy ceph.conf and keyring to symphony-stg
+copy ceph.conf the cinder.keyring and the admin.keyring to symphony-stg
+edit /etc/ceph/ceph.conf and set the keyring to cinder.keyrind
 
 edit /etc/cinder/cinder.conf
 openstack volume type create RBD
