@@ -469,6 +469,55 @@ chown apache:apache /etc/certs/apache_*
 chown nova:nova /etc/certs/nova_*
 chown nginx:nginx /etc/certs/nginx_*
 ```
+#Heat
+```
+CLUSTER=fabian
+echo "CREATE DATABASE heat" | mysql -u root -p 
+
+. keystonerc_stackadmin
+openstack role create heat_stack_owner
+openstack role add --project private --user prvadmin heat_stack_owner
+openstack role create heat_stack_user
+openstack role add --project private --user prvadmin heat_stack_user
+openstack service create --name heat   --description "Orchestration" orchestration
+openstack service create --name heat-cfn   --description "Orchestration"  cloudformation
+openstack endpoint create --publicurl https://openstack.$CLUSTER.compute.estate:8080/heat/v1/%\(tenant_id\)s --internalurl http://10.78.254.10:8004/v1/%\(tenant_id\)s --adminurl http://10.78.254.10:8004/v1/%\(tenant_id\)s orchestration
+openstack endpoint create --publicurl https://openstack.$CLUSTER.compute.estate:8080/heat/v1/%\(tenant_id\)s --internalurl http://10.78.254.10:8004/v1/%\(tenant_id\)s --adminurl http://10.78.254.10:8004/v1/%\(tenant_id\)s orchestration
+openstack endpoint create --publicurl https://openstack.$CLUSTER.compute.estate:8080/cloudformation/v1 --internalurl http://10.78.254.10:8000/v1 --adminurl http://10.78.254.10:8000/v1 cloudformation
+
+bin/install.sh controller/etc/nginx/nginx.conf /etc/nginx/nginx.conf
+service nginx restart
+
+firewall-cmd --add-port 8000/tcp --zone build --permanent
+firewall-cmd --add-port 8000/tcp --zone build
+firewall-cmd --add-port 8004/tcp --zone build --permanent
+firewall-cmd --add-port 8004/tcp --zone build
+firewall-cmd --add-port 8003/tcp --zone build
+firewall-cmd --add-port 8003/tcp --zone build  --permanent
+
+yum install -y openstack-heat-api openstack-heat-api-cfn openstack-heat-engine   python-heatclient
+
+bin/install.sh controller/etc/heat/heat.conf /etc/heat/heat.conf
+
+#openstack user create --password-prompt heat
+#openstack role add --project service --user heat admin
+#openstack role add --project primary --user heat admin
+
+
+su -s /bin/sh -c "heat-manage db_sync" heat
+systemctl enable openstack-heat-api.service openstack-heat-api-cfn.service   openstack-heat-engine.service
+systemctl start openstack-heat-api.service openstack-heat-api-cfn.service   openstack-heat-engine.service
+
+heat-keystone-setup-domain   --stack-user-domain-name heat_user_domain   --stack-domain-admin heat_domain_admin   --stack-domain-admin-password <admin password>
+
+edit heat.conf and do what above says
+
+cat << EOF > /etc/httpd/conf.d/15-horizon_vhost.conf
+Alias /static "/usr/share/openstack-dashboard/static"
+EOF
+
+```
+
 
 #Horizon
 ```
