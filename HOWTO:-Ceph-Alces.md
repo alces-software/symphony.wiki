@@ -280,10 +280,13 @@ ceph osd pool create cinder 128
 N.B. RBD cannot store data on an erasure coded pool by default; use a replicated cache tier in front of the EC pool if you want block devices to use EC. 
 
 ```
-ceph auth get-or-create client.cinder mon 'allow r' osd 'allow class-read object_prefix rbd_children, allow rwx pool=cinder'
 # add cinder repos to symphony-storage
 yum install ceph-common
+
+ceph auth get-or-create client.cinder mon 'allow r' osd 'allow class-read object_prefix rbd_children, allow rwx pool=cinder'
+
 ceph auth get-or-create client.cinder and copy to /etc/ceph/ceph.client.cinder.keyring on symphony-stg
+chown cinder:cinder /etc/ceph/ceph.client.glance.keyring
 
 copy ceph.conf the cinder.keyring and the admin.keyring to symphony-stg
 edit /etc/ceph/ceph.conf and set the keyring to cinder.keyrind
@@ -292,6 +295,33 @@ edit /etc/cinder/cinder.conf
 openstack volume type create RBD
 openstack volume type set --property volume_backend_name=RBD RBD
 
+```
+
+# RBD GLANCE
+
+* Create a pool for use by glance, the exact parameters will be dependents on your ceph layout, for example
+```
+ceph osd pool create glance 16  
+```
+N.B. RBD cannot store data on an erasure coded pool by default; use a replicated cache tier in front of the EC pool if you want block devices to use EC. 
+
+```
+ceph auth get-or-create client.glance mon 'allow r' osd 'allow class-read object_prefix rbd_children, allow rwx pool=glance'
+
+ceph auth get-or-create client.glance and copy to /etc/ceph/ceph.client.glance.keyring on symphony-stg
+chown glance:glance /etc/ceph/ceph.client.glance.keyring
+
+/etc/glance/glance-api.conf
+under [glance_store]
+default_store=rbd
+stores=glance.store.filesystem.Store,
+         glance.store.http.Store,
+         glance.store.rbd.Store
+rbd_store_ceph_conf=/etc/ceph/ceph.conf
+rbd_store_user=glance
+rbd_store_pool=glance
+
+service openstack-glance-api restart
 ```
 
 # RBD NOVA
