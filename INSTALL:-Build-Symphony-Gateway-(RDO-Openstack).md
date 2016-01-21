@@ -381,7 +381,7 @@ verb 3
 EOF
 
 cat << EOF > /etc/openvpn/public.users
-vpn
+admin
 EOF
 
 #Only allow specific users
@@ -390,10 +390,10 @@ sed -e "/^account    required     pam_nologin.so$/iauth       required     pam_l
 systemctl enable openvpn@public.service
 systemctl start openvpn@public.service
 
-#Create vpn user
-useradd vpn
-passwd vpn
-usermod vpn -s /sbin/nologin
+#Create admin user
+useradd admin
+passwd admin
+usermod admin -s /sbin/nologin
 
 ```
 
