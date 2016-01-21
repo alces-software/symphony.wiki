@@ -143,6 +143,7 @@ systemctl enable nginx
 systemctl start nginx
 firewall-cmd --add-port 8080/tcp --zone pub --permanent
 firewall-cmd --add-service https --zone pub --permanent
+firewall-cmd --add-service http --zone pub --permanent
 firewall-cmd --reload
 ```
 
