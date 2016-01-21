@@ -500,9 +500,9 @@ yum install -y openstack-heat-api openstack-heat-api-cfn openstack-heat-engine  
 
 bin/install.sh controller/etc/heat/heat.conf /etc/heat/heat.conf
 
-#openstack user create --password-prompt heat
-#openstack role add --project service --user heat admin
-#openstack role add --project primary --user heat admin
+openstack user create --password-prompt heat
+openstack role add --project services --user heat admin
+openstack role add --project primary --user heat admin
 
 
 su -s /bin/sh -c "heat-manage db_sync" heat
