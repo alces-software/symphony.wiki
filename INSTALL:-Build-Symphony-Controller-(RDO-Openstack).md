@@ -479,10 +479,9 @@ echo "CREATE DATABASE heat" | mysql -u root -p
 openstack role create heat_stack_owner
 openstack role add --project private --user prvadmin heat_stack_owner
 openstack role create heat_stack_user
-openstack role add --project private --user stackadmin heat_stack_owner
+openstack role add --project primary --user stackadmin heat_stack_owner
 openstack service create --name heat   --description "Orchestration" orchestration
 openstack service create --name heat-cfn   --description "Orchestration"  cloudformation
-openstack endpoint create --publicurl https://openstack.$CLUSTER.compute.estate:8080/heat/v1/%\(tenant_id\)s --internalurl http://10.78.254.10:8004/v1/%\(tenant_id\)s --adminurl http://10.78.254.10:8004/v1/%\(tenant_id\)s orchestration
 openstack endpoint create --publicurl https://openstack.$CLUSTER.compute.estate:8080/heat/v1/%\(tenant_id\)s --internalurl http://10.78.254.10:8004/v1/%\(tenant_id\)s --adminurl http://10.78.254.10:8004/v1/%\(tenant_id\)s orchestration
 openstack endpoint create --publicurl https://openstack.$CLUSTER.compute.estate:8080/cloudformation/v1 --internalurl http://10.78.254.10:8000/v1 --adminurl http://10.78.254.10:8000/v1 cloudformation
 
