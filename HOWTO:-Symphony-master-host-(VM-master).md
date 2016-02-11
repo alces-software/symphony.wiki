@@ -19,25 +19,27 @@
 * Configure base
 ```
 MASTER1=master1
-IPMASTER1=10.110.0.11
+IPMASTER1=192.168.254.1
 MASTER2=master2
-IPMASTER2=10.110.0.12
+IPMASTER2=192.168.254.2
 STGALIAS=storage
 IPSTGALIAS=10.110.0.15
-DOMAIN=prv.mycluster.compute.estate
+DOMAIN=ha
 
 
 cat << EOF >> /etc/hosts
-$IPMASTER1     $MASTER1.$DOMAIN $MASTER1
-$IPMASTER2     $MASTER2.$DOMAIN $MASTER2
+$IPMASTER1     $MASTER1.$DOMAIN
+$IPMASTER2     $MASTER2.$DOMAIN
 $IPSTGALIAS     $STGALIAS.$DOMAIN $STGALIAS
 EOF
 
 #Configure firewalls
+systemctl enable firewalld 
+systemctl start firewalld
+
 firewall-cmd --new-zone build --permanent
 firewall-cmd --new-zone prv --permanent
 firewall-cmd --new-zone mgt --permanent
-firewall-cmd --new-zone ib --permanent
 firewall-cmd --new-zone ext --permanent
 firewall-cmd --new-zone pub --permanent
 
@@ -49,14 +51,12 @@ firewall-cmd --add-service ssh --zone build --permanent
 
 PRV=prv
 MGT=mgt
-IB=ib0
 EXT=ext
 PUB=pub
 BUILD=build
 
 firewall-cmd --add-interface $PRV --zone prv --permanent
 firewall-cmd --add-interface $MGT --zone mgt --permanent
-firewall-cmd --add-interface $IB --zone ib --permanent
 firewall-cmd --add-interface $EXT --zone ext --permanent
 firewall-cmd --add-interface $PUB --zone pub --permanent
 firewall-cmd --add-interface $BUILD --zone build --permanent
@@ -64,7 +64,6 @@ firewall-cmd --add-interface $BUILD --zone build --permanent
 firewall-cmd --set-target 'ACCEPT' --zone ib --permanent
 
 echo 'ZONE=ext' >>  /etc/sysconfig/network-scripts/ifcfg-$EXT
-echo 'ZONE=ib' >>  /etc/sysconfig/network-scripts/ifcfg-$IB
 echo 'ZONE=prv' >>  /etc/sysconfig/network-scripts/ifcfg-$PRV
 echo 'ZONE=mgt' >>  /etc/sysconfig/network-scripts/ifcfg-$MGT
 echo 'ZONE=pub' >>  /etc/sysconfig/network-scripts/ifcfg-$PUB
@@ -72,7 +71,7 @@ echo 'ZONE=build' >>  /etc/sysconfig/network-scripts/ifcfg-$BUILD
 
 
 cat << 'EOF' >> /etc/rc.local
-for br in prv mgt build pub ext stg; do
+for br in prv mgt build pub ext; do
   echo 0 > /sys/class/net/$br/bridge/multicast_snooping
   echo 1 > /sys/class/net/$br/bridge/multicast_querier
 done
@@ -103,14 +102,14 @@ systemctl enable pcsd.service
 * Setup pcs on one of the 2 hosts
 ```
 MASTER1=master1
-IPMASTER1=10.110.0.11
+IPMASTER1=192.168.254.1
 IPMASTER1BMC=10.111.0.11
 MASTER2=master2
-IPMASTER2=10.110.0.12
+IPMASTER2=192.168.254.2
 STGALIAS=storage
 IPSTGALIAS=10.110.0.15
 IPMASTER2BMC=10.111.0.12
-DOMAIN=prv.mycluster.compute.estate
+DOMAIN=ha
 CLUSTER=myclusterMASTERS
 
 BMCPASSWORD=letmein
@@ -146,7 +145,7 @@ yum -y install gfs2-utils dlm lvm2-cluster
 ```
 lvmconf --enable-cluster
 ```
- - edit lvm.conf, set auto_acivation_volume_list = [ "system" ] (only activate volumes here)
+ - edit lvm.conf, set auto_activation_volume_list = [ "system" ] (only activate volumes here)
 
 * Create dlm spaces
 ```
@@ -161,7 +160,7 @@ pcs constraint colocation add clvmd-clone with dlm-clone
 pvcreate /dev/mapper/ha
 pvcreate /dev/mapper/shared
 
-vgcreate -c y  ha /dev/mapper/ha
+vgcreate -c y  haVG /dev/mapper/ha
 vgcreate -c y  sharedVG /dev/mapper/shared
 
 ```
@@ -169,20 +168,21 @@ vgcreate -c y  sharedVG /dev/mapper/shared
 * lvcreate required volumes
  - ha
  - users?
+ - gridware?
  - apps?
 
 * Create required resources
 ```
 pcs resource create sharedVG LVM volgrpname=sharedVG exclusive=true --group=storage
-pcs resource create haVG LVM volgrpname=ha exclusive=false  clone interleave=true ordered=true
+pcs resource create haVG LVM volgrpname=haVG exclusive=false  clone interleave=true ordered=true
 pcs property set no-quorum-policy=freeze
 ```
 
 * Format ha volume
 ```
-mkfs.gfs2 -p lock_dlm -t $CLUSTER:ha -j 4 /dev/ha/ha
+mkfs.gfs2 -p lock_dlm -t $CLUSTER:ha -j 4 /dev/haVG/ha
 mkdir /opt/ha
-pcs resource create haFS Filesystem device="/dev/ha/ha" directory="/opt/ha" fstype="gfs2" "options=noatime,nodiratime" op monitor interval=10s on-fail=fence clone interleave=true
+pcs resource create haFS Filesystem device="/dev/haVG/ha" directory="/opt/ha" fstype="gfs2" "options=noatime,nodiratime" op monitor interval=10s on-fail=fence clone interleave=true
 pcs constraint order start haVG-clone then haFS-clone
 pcs constraint colocation add haFS-clone with haVG-clone
 pcs constraint order start clvmd-clone then haVG-clone
@@ -191,11 +191,15 @@ pcs constraint order start clvmd-clone then haVG-clone
 * Format SharedVG volumes
 ```
 mkfs.ext4 -L users /dev/sharedVG/users
-pcs resource create usersFS Filesystem device="/dev/sharedVG/users" directory="/users" fstype="ext4" "options=defaults" op monitor interval=30s on-fail=fence --group='storage'
-pcs resource create appsFS Filesystem device="/dev/sharedVG/apps" directory="/opt/apps" fstype="ext4" "options=defaults" op monitor interval=30s on-fail=fence --group='storage'
+mkfs.ext4 -L gridware /dev/sharedVG/gridware
+mkfs.ext4 -L apps /dev/sharedVG/apps
+pcs resource create usersFS Filesystem device="/dev/sharedVG/users" directory="/export/users" fstype="ext4" "options=defaults" op monitor interval=30s on-fail=fence --group='storage'
+pcs resource create appsFS Filesystem device="/dev/sharedVG/apps" directory="/export/apps" fstype="ext4" "options=defaults" op monitor interval=30s on-fail=fence --group='storage'
+pcs resource create gridwareFS Filesystem device="/dev/sharedVG/gridware" directory="/export/gridware" fstype="ext4" "options=defaults" op monitor interval=30s on-fail=fence --group='storage'
 pcs resource create NFS Nfsserver nfs_ip='$IPSTGALIAS' nfsd_args="32" --group='storage'
-pcs resource create exportUsers exportfs options="rw,no_root_squash,no_subtree_check,sync" clientspec="10.110.0.0/255.255.0.0" directory="/users" fsid="10" unlock_on_stop="true" wait_for_leasetime_on_stop="true" --group='storage'
-pcs resource create exportApps exportfs options="rw,no_root_squash,no_subtree_check,sync" clientspec="10.110.0.0/255.255.0.0" directory="/opt/apps" fsid="11" unlock_on_stop="true" wait_for_leasetime_on_stop="true" --group='storage'
+pcs resource create exportUsers exportfs options="rw,no_root_squash,no_subtree_check,sync" clientspec="10.110.0.0/255.255.0.0" directory="/export/users" fsid="10" unlock_on_stop="true" wait_for_leasetime_on_stop="true" --group='storage'
+pcs resource create exportApps exportfs options="rw,no_root_squash,no_subtree_check,sync" clientspec="10.110.0.0/255.255.0.0" directory="/export/apps" fsid="11" unlock_on_stop="true" wait_for_leasetime_on_stop="true" --group='storage'
+pcs resource create exportGridware exportfs options="rw,no_root_squash,no_subtree_check,sync" clientspec="10.110.0.0/255.255.0.0" directory="/export/gridware" fsid="12" unlock_on_stop="true" wait_for_leasetime_on_stop="true" --group='storage'
 pcs resource create storageIP IPaddr ip=$IPSTGALIAS cidr_netmask=24 --group storage
 pcs resource create NFSnotify nfsnotify source_host='$IPSTGALIAS' --group 'storage'
 pcs constraint location storage prefers $MASTER2.$DOMAIN
@@ -237,36 +241,12 @@ service libvirtd restart
 * Add Virtual Domains
 ```
 CLUSTER=mycluster
-pcs resource create symphony-director VirtualDomain config=/opt/ha/vmconfigs/symphony-director-v1.0.3-$CLUSTER.xml migration_transport="ssh" hypervisor=qemu:///system
-pcs resource meta symphony-director allow-migrate=true
-pcs constraint colocation add symphony-director with haFS-clone
-pcs constraint order start haFS-clone then symphony-director
-
-pcs resource create symphony-repo VirtualDomain config=/opt/ha/vmconfigs/symphony-repo-v1.0.3-$CLUSTER.xml migration_transport="ssh" hypervisor=qemu:///system
-pcs resource meta symphony-repo allow-migrate=true
-pcs constraint colocation add symphony-repo with haFS-clone
-pcs constraint order start haFS-clone then symphony-repo
-
-pcs resource create symphony-monitor VirtualDomain config=/opt/ha/vmconfigs/symphony-monitor-v1.0.3-$CLUSTER.xml migration_transport="ssh" hypervisor=qemu:///system
-pcs resource meta symphony-monitor allow-migrate=true
-pcs constraint colocation add symphony-monitor with haFS-clone
-pcs constraint order start haFS-clone then symphony-monitor
-
-pcs resource create directory1 VirtualDomain config=/opt/ha/vmconfigs/directory1.$CLUSTER.xml migration_transport="ssh" hypervisor=qemu:///system
-pcs resource meta directory1 allow-migrate=true
-pcs constraint colocation add directory1 with haFS-clone
-pcs constraint order start haFS-clone then directory1
-
-pcs resource create symphony-app VirtualDomain config=/opt/ha/vmconfigs/symphony-app-v1.0.3-$CLUSTER.xml migration_transport="ssh" hypervisor=qemu:///system
-pcs resource meta symphony-app allow-migrate=true
-pcs constraint colocation add symphony-app with haFS-clone
-pcs constraint order start haFS-clone then symphony-app
-
-MACHINE=headnode1
-pcs resource create $MACHINE VirtualDomain config=/opt/ha/vmconfigs/$MACHINE.$CLUSTER.xml migration_transport="ssh" hypervisor=qemu:///system
-pcs resource meta $MACHINE allow-migrate=true
-pcs constraint colocation add $MACHINE with haFS-clone
-pcs constraint order start haFS-clone then $MACHINE
+VERSION=1.3.0
+APPLIANCE=symphony-director
+pcs resource create $APPLIANCE VirtualDomain config=/opt/ha/vmconfigs/$APPLIANCE-$VERSION-$CLUSTER.xml migration_transport="ssh" hypervisor=qemu:///system op migrate_to interval=0s timeout=300
+pcs resource meta $APPLIANCE allow-migrate=true
+pcs constraint colocation add $APPLIANCE with haFS-clone
+pcs constraint order start haFS-clone then $APPLIANCE
 
 ```
 
