@@ -200,7 +200,7 @@ pcs resource create NFS Nfsserver nfs_ip='$IPSTGALIAS' nfsd_args="32" --group='s
 pcs resource create exportUsers exportfs options="rw,no_root_squash,no_subtree_check,sync" clientspec="10.110.0.0/255.255.0.0" directory="/export/users" fsid="10" unlock_on_stop="true" wait_for_leasetime_on_stop="true" --group='storage'
 pcs resource create exportApps exportfs options="rw,no_root_squash,no_subtree_check,sync" clientspec="10.110.0.0/255.255.0.0" directory="/export/apps" fsid="11" unlock_on_stop="true" wait_for_leasetime_on_stop="true" --group='storage'
 pcs resource create exportGridware exportfs options="rw,no_root_squash,no_subtree_check,sync" clientspec="10.110.0.0/255.255.0.0" directory="/export/gridware" fsid="12" unlock_on_stop="true" wait_for_leasetime_on_stop="true" --group='storage'
-pcs resource create storageIP IPaddr ip=$IPSTGALIAS cidr_netmask=24 --group storage
+pcs resource create storageIP IPaddr ip=$IPSTGALIAS cidr_netmask=16 --group storage
 pcs resource create NFSnotify nfsnotify source_host='$IPSTGALIAS' --group 'storage'
 pcs constraint location storage prefers $MASTER2.$DOMAIN
 pcs constraint order start clvmd-clone then storage
