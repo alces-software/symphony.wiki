@@ -96,6 +96,6 @@ pcs resource defaults resource-stikiness=100
 
 * Create the resources
 ```
-pcs resource create mdt1 lustrefs device="/dev/mapper/mdt" mountpoint="/mnt/lustre/mdt" force_fsck="0" force_unmount="1" self_fence="1" op monitor interval=30s on-fail=fence
+pcs resource create mdt1 Filesystem device="/dev/mapper/mdt" directory="/mnt/lustre/mdt" fstype="lustre" "options=defaults" op monitor interval=30s on-fail=fence
 pcs constraint location mdt1 prefers $MASTER1.$DOMAIN
 ```
