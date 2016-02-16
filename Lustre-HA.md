@@ -41,10 +41,6 @@ EOF
 yum install -y pcs fence-agents-all
 yum -y install pacemaker-libs pacemaker-cluster-libs pacemaker-cli pacemaker-libs corosync corosynclib pacemaker
 yum -y groupinstall "High Availability"
-
-#Create users
-groupadd -g 189 haclient
-useradd -u 189 -s /sbin/nologin -c "cluster user" -N -g 189 hacluster
 ```
 
 * Set hacluster password (secure admin)
