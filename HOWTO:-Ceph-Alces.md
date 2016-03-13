@@ -342,17 +342,17 @@ virsh secret-define --file /tmp/secret.xml
 
 # keep resulting UUID, set in cinder and nova configs
 
-virsh secret-set-value --secret <UUID> --base64 $(cat /etc/ceph/ceph.client.cinder.keyring | grep key | awk ' { print $3 }')
-virsh secret-dumpxml <UUID> > /tmp/secret.xml
+virsh secret-set-value --secret $UUID --base64 $CEPHCINDERKEY
+virsh secret-dumpxml $UUID > /tmp/secret.xml
 
 all other novas:
 virsh secret-define /tmp/secret.xml
-virsh secret-set-value --secret <UUID> --base64 $(cat /etc/ceph/ceph.client.cinder.keyring | grep key | awk ' { print $3 }')
+virsh secret-set-value --secret $UUID --base64 $CEPHCINDERKEY
 
 edit nova.conf, add uuid, add uuid to cinder.conf on stg
 sed -i -e 's/^#images_rbd_pool=.*$/images_rbd_pool=cinder/g' /etc/nova/nova.conf
 sed -i -e 's/^#rbd_user=.*$/rbd_user=cinder/g' /etc/nova/nova.conf
-sed -i -e 's/^#rbd_secret_uuid=.*$/rbd_secret_uuid=<UUID>/g' /etc/nova/nova.conf
+sed -i -e "s/^#rbd_secret_uuid=.*$/rbd_secret_uuid=<UUID>/g" /etc/nova/nova.conf
 ```
 
 
